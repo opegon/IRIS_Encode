@@ -1,6 +1,6 @@
 ---
 type: synthese
-maj: 2026-11-13
+maj: 2026-11-26
 sources:
   - "[[source-spec]]"
   - "[[source-2026-09-24-diagnostic]]"
@@ -29,6 +29,7 @@ release est sortie quand la revue de code a été entièrement traitée.
 |---|---|---|
 | Quel débit le réglage « Auto » du client webOS laisse-t-il passer ? (manuel : 8 à 120 Mb/s) | lire un remux UHD (40-80 Mb/s) en « Auto », relever la méthode de lecture | 2026-09-24 |
 | Un DVD converti (pixels carrés, `setsar=1`) passe-t-il en lecture directe ? | lire sur le G3 une sortie de DVD anamorphique (CR-14, v0.8.9.113) | 2026-10-09 |
+| En HDR10 1080p, 2 500k et 3 500k se distinguent-ils à l'œil dans les scènes sombres ? VMAF n'y voit que +0,5 point ([[2026-11-26-vmaf-debits]]), mais il est entraîné sur du SDR | comparer sur le G3 la même scène sombre aux deux débits | 2026-11-26 |
 
 ## Dolby Vision
 

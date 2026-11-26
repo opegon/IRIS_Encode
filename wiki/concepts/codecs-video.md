@@ -1,6 +1,6 @@
 ---
 type: concept
-maj: 2026-11-16
+maj: 2026-11-26
 sources:
   - "[[source-spec]]"
   - "[[source-changelog]]"
@@ -152,6 +152,28 @@ RTX A4500, ffmpeg de `bin/`)*
 Reste ouvert : passer `movie_1080p_basic` de `fast` à `medium` (+0,9 VMAF
 sur l'extrait sombre), après une mesure de vitesse propre — celles en `fast`
 étaient bruitées.
+
+## Débit cible en 1080p : ce que mesure le VMAF
+
+Mesuré le 2026-11-26 ([[2026-11-26-vmaf-debits]]) : `hevc_nvenc` `medium`
+main10, règle de débit IRIS, 2 000 à 5 000k, sur les quatre extraits SDR
+d'IE-201 et quatre extraits HDR10 1080p tirés d'un épisode WEB 2160p en Dolby
+Vision profil 5 (référence sans perte par le filtre `libplacebo` d'IRIS).
+*(mesuré, RTX A4500, ffmpeg BtbN n8.1.3)*
+
+| De 2 500k à 3 500k | VMAF moyen | 1 % des pires images |
+|---|---|---|
+| HDR10 (quatre extraits) | +0,5 | +0,7 à +1,3 |
+| SDR, scènes claires | +0,7 à +1,0 | +2,5 à +2,7 |
+| SDR, scènes sombres | +1,3 à +1,8 | +1,7 à **+6,7** |
+
+- Le débit pèse bien plus que le preset : `slow` contre `medium` ne
+  rapportait que 0,1 à 0,25 point à débit égal (IE-201).
+- La moyenne reste sous le seuil d'écart visible (≈ 6 points) ; les pires
+  images d'une scène sombre difficile l'atteignent sous 3 500k en SDR.
+- En HDR, la courbe est presque plate. VMAF, entraîné sur du SDR, pourrait
+  mal voir les défauts dans un signal PQ *(supposé)* : ce chiffre ne suffit
+  pas à baisser le débit des profils HDR. Voir [[questions-ouvertes]].
 
 ## Contrôle de débit
 

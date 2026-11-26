@@ -740,3 +740,13 @@ Non. `build_strip_mp4` impose `hvc1` à une copie, mais `dovi_rpu=strip=1`
 réécrit l'en-tête depuis les paramètres du flux : `hvcC` complète, sortie
 décodée sans erreur, sur la source fabriquée à `hvcC` vide. Sans le filtre,
 même copie illisible. Test de garde ajouté. Page modifiée : [[conteneurs]].
+
+## [2026-11-26] ingest | VMAF de NVENC selon le débit, 1080p SDR et HDR10
+
+Relevé brut [[2026-11-26-vmaf-debits]] : 40 encodages `hevc_nvenc` `medium`
+main10 de 2 000 à 5 000k, sur les extraits SDR d'IE-201 et quatre extraits
+HDR10 1080p d'un épisode WEB en DV profil 5 (référence FFV1 par le filtre
+`libplacebo` d'IRIS). De 2 500k à 3 500k : +0,5 VMAF en HDR, +0,7 à +1,8
+en SDR, +6,7 sur le 1er centile d'une scène sombre SDR. Courbe HDR presque
+plate, peut-être par insensibilité de VMAF au PQ (supposé). Pages
+modifiées : [[codecs-video]], [[questions-ouvertes]].

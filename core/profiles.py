@@ -164,11 +164,13 @@ class Profile:
 # Les noms des presets livrés (`data/profiles.default.toml`), traduits à
 # l'affichage — décision de l'utilisateur, 2026-11-29.
 NOMS_LIVRES = (N_("Series"), N_("Series 4K"), N_("Movie 1080p"),
-               N_("Movie 4K HDR10"), N_("Video Basic"))
-# Les noms français qu'écrivait le fichier livré avant (v0.9.3.17 à .20) :
-# un fichier déjà migré les garde.
+               N_("Movie 4K"), N_("Video Basic"))
+# Les noms qu'écrivait le fichier livré avant, qu'un fichier déjà migré
+# garde : français de v0.9.3.17 à .20, « Movie 4K HDR10 » en v0.9.3.21
+# (renommé « Movie 4K », décision de l'utilisateur du 2026-12-03).
 _NOMS_LIVRES_AVANT = {"Série": "Series", "Série 4K": "Series 4K",
-                      "Film 1080p": "Movie 1080p", "Film 4K HDR10": "Movie 4K HDR10"}
+                      "Film 1080p": "Movie 1080p", "Film 4K HDR10": "Movie 4K",
+                      "Movie 4K HDR10": "Movie 4K"}
 
 
 # ─── Preset, niveaux, session (IE-208) ────────────────────────────────────────

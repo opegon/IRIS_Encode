@@ -1,6 +1,6 @@
 # IRIS ENCODE — User guide
 
-**Version**: 0.9.3.21
+**Version**: 0.9.3.22
 **Date**: 2026-11-09
 
 *[Version française : GUIDE.fr.md](GUIDE.fr.md)*
@@ -552,7 +552,7 @@ deleted except the last one in the list. Renaming a profile is done in the
 file: the form's **Identifier** field can only be typed at creation.
 
 **Presets and levels.** IRIS ships four presets — **Series**,
-**Series 4K**, **Movie 1080p**, **Movie 4K HDR10** — and **Video Basic**,
+**Series 4K**, **Movie 1080p**, **Movie 4K** — and **Video Basic**,
 which re-encodes the video but copies every audio and subtitle track as it is,
 whatever its language (the form's "copy all tracks as they are" box).
 Each preset has three levels, basic, standard and high, which change the

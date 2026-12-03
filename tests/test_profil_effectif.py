@@ -96,8 +96,8 @@ def test_nom_affiche():
 
 # Décision de l'utilisateur (2026-11-29) : les noms des presets livrés se
 # traduisent ; un nom donné par l'utilisateur s'affiche tel quel.
-_NOMS = {"en": ["Series", "Series 4K", "Movie 1080p", "Movie 4K HDR10", "Video Basic"],
-         "fr": ["Série", "Série 4K", "Film 1080p", "Film 4K HDR10", "Video Basic"]}
+_NOMS = {"en": ["Series", "Series 4K", "Movie 1080p", "Movie 4K", "Video Basic"],
+         "fr": ["Série", "Série 4K", "Film 1080p", "Film 4K", "Video Basic"]}
 
 
 def test_noms_des_presets_livres_traduits(langue):
@@ -105,10 +105,15 @@ def test_noms_des_presets_livres_traduits(langue):
     assert [p.nom for p in livres.values()] == _NOMS[langue]
 
 
-@pytest.mark.parametrize("ecrit", _NOMS["fr"][:4])
-def test_nom_francais_d_un_fichier_migre_traduit(langue, ecrit):
-    """Un fichier migré avant la traduction porte les noms français."""
-    i = _NOMS["fr"].index(ecrit)
+# Les noms qu'un fichier déjà migré porte encore : français de v0.9.3.17 à
+# v0.9.3.20, « Movie 4K HDR10 » en v0.9.3.21 (renommé « Movie 4K » ensuite,
+# décision de l'utilisateur du 2026-12-03).
+_NOMS_ECRITS_AVANT = [("Série", 0), ("Série 4K", 1), ("Film 1080p", 2),
+                      ("Film 4K HDR10", 3), ("Movie 4K HDR10", 3)]
+
+
+@pytest.mark.parametrize("ecrit, i", _NOMS_ECRITS_AVANT)
+def test_nom_d_un_fichier_migre_avant_traduit(langue, ecrit, i):
     assert Profile(id="x", data={"nom": ecrit}).nom == _NOMS[langue][i]
 
 

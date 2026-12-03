@@ -292,7 +292,7 @@ class WizardScreen(TableNavMixin, Screen):
                                  n_audio).format(count=n_audio)
                  + " · " + ngettext("{count} subtitle", "{count} subtitles",
                                     n_st).format(count=n_st) + "\n\n")
-        t.append(f"  {_('Active profile')}   {d.profile.id}\n", style="bold")
+        t.append(f"  {_('Active profile')}   {d.profile.nom}\n", style="bold")
         return t, "", False
 
     # ── Étape 2 — codec, débit, pistes ────────────────────────────────────────

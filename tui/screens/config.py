@@ -259,9 +259,11 @@ class ConfigScreen(TableNavMixin, Screen[bool]):
         self.query_one(ProfileForm).remove_class("hidden")
         self.query_one("#config-actions").display = False
         # Header contextuel
-        lbl = (_("Copy of {profile}").format(profile=profile_id) if copie else
+        # Le nom affiché, pas l'identifiant (2026-12-03).
+        nom = self._app.profiles[profile_id].nom if profile_id else ""
+        lbl = (_("Copy of {profile}").format(profile=nom) if copie else
                _("New profile") if is_new
-               else _("Editing — {profile}").format(profile=profile_id))
+               else _("Editing — {profile}").format(profile=nom))
         self.query_one("#config-header-bar", Static).update(
             f" {lbl}   —   " + raccourcis([("ctrl+s", N_("Save")),
                                           ("escape", N_("Cancel"))])
@@ -326,7 +328,8 @@ class ConfigScreen(TableNavMixin, Screen[bool]):
     def _show_save_notice(self, profile_id: str) -> None:
         self._flash_header(
             _("Configuration — Encoding profiles") + "   ✓ "
-            + _("Profile [{profile}] saved and active").format(profile=profile_id)
+            + _("Profile [{profile}] saved and active").format(
+                profile=self._app.profiles[profile_id].nom)
         )
 
     def _delete_profile(self, name: str) -> None:

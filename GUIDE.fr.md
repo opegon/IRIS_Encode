@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'utilisation
 
-**Version** : 0.9.3.21
+**Version** : 0.9.3.22
 **Date** : 2026-11-09
 
 *[English version: GUIDE.md](GUIDE.md)*
@@ -558,10 +558,10 @@ service. La liste est exactement celle
 de `profiles.toml`, dans l'ordre du fichier : vous pouvez l'éditer à la main,
 l'application ne rajoute ni ne réordonne rien. Tous les profils s'effacent,
 sauf le dernier de la liste. Renommer un profil se fait dans le fichier : le
-champ **Nom** du formulaire ne se saisit qu'à la création.
+champ **Identifiant** du formulaire ne se saisit qu'à la création.
 
 **Presets et niveaux.** IRIS livre quatre presets — **Série**, **Série 4K**,
-**Film 1080p**, **Film 4K HDR10** — et **Video Basic**, qui réencode la vidéo
+**Film 1080p**, **Film 4K** — et **Video Basic**, qui réencode la vidéo
 mais recopie toutes les pistes audio et de sous-titres telles quelles, toutes
 langues comprises (case « recopier toutes les pistes telles quelles » du
 formulaire). Chaque preset a trois

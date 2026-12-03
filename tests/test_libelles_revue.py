@@ -121,6 +121,42 @@ def test_defaut_suit_le_drapeau_de_la_source(tmp_path):
     assert porteuses == ["s:2"], lignes
 
 
+def test_l_ecran_pistes_nomme_le_profil(tmp_path):
+    """La barre d'état donne le nom affiché du profil, pas son identifiant
+    (captures du 2026-12-03)."""
+    from textual.widgets import Static
+    from tui.app import IrisEncodeApp
+    from tui.screens.tracks import TracksScreen
+
+    dec = _decision(tmp_path, [], nom="Movie 1080p")
+    assert dec.profile.id == "test"
+
+    async def _scenario():
+        app = IrisEncodeApp(start_path=dec.info.path.parent)
+        async with app.run_test(size=(180, 50)) as pilot:
+            await pilot.pause(0.3)
+            app.push_screen(TracksScreen(dec))
+            await pilot.pause(0.4)
+            return str(app.screen.query_one("#status-bar", Static).render())
+    etat = asyncio.run(_scenario())
+    attendu = _("Profile: {profile}").format(profile=_("Movie 1080p"))
+    assert attendu in etat, etat
+
+
+@pytest.mark.parametrize("fichier, ancien", [
+    ("run.py", "Text(dec.profile.id"),               # colonne Profil de l'Encodage
+    ("run.py", "s.decision.profile.id"),
+    ("wizard.py", "{d.profile.id}"),                 # « Profil actif » de l'assistant
+    ("browser.py", "RecursiveConfirmModal(path, self._app.active_profile_id"),
+    ("config.py", "format(profile=profile_id)"),     # « Édition — », « Copie de »
+])
+def test_aucun_ecran_n_affiche_l_identifiant_du_profil(fichier, ancien):
+    """L'identifiant (`film_4k_hdr10`) est technique ; l'interface montre le
+    nom (`Profile.nom`, traduit pour un preset livré) — 2026-12-03."""
+    texte = (RACINE / "tui" / "screens" / fichier).read_text(encoding="utf-8")
+    assert ancien not in texte
+
+
 def test_la_cible_annonce_le_vrai_conteneur(tmp_path):
     dec = _decision(tmp_path, [
         SubtitleTrack(index=0, codec="subrip", language="fre"),

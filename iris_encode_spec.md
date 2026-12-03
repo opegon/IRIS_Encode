@@ -1,6 +1,6 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.21 — document de référence courant
+**Version** : 0.9.3.22 — document de référence courant
 **Date** : 2026-11-29
 **Statut** : stable
 
@@ -675,9 +675,14 @@ niveau × suppression). Ils sont remplacés par quatre **presets** et un profil
 (débits, `preset_encoder`). La clé `nom` donne le nom affiché ; l'identifiant
 reste technique (`ID_PATTERN`). Les noms des presets livrés sont en anglais
 dans le fichier et traduits à l'affichage (`profiles.NOMS_LIVRES`, « Movie
-1080p » → « Film 1080p » en français, v0.9.3.21) ; les noms français
-qu'écrivait le fichier livré de v0.9.3.17 à v0.9.3.20 sont reconnus
-(`_NOMS_LIVRES_AVANT`). Un nom donné par l'utilisateur s'affiche tel quel. Aucun profil livré ne porte
+1080p » → « Film 1080p » en français, v0.9.3.21) ; les noms qu'écrivait le
+fichier livré avant sont reconnus (`_NOMS_LIVRES_AVANT`) : français de
+v0.9.3.17 à v0.9.3.20, « Movie 4K HDR10 » en v0.9.3.21 (renommé « Movie 4K »
+en v0.9.3.22, identifiant `film_4k_hdr10` inchangé). Un nom donné par
+l'utilisateur s'affiche tel quel. L'interface ne montre que le nom, jamais
+l'identifiant, sauf le champ **Identifiant** du formulaire (v0.9.3.22) : barre
+d'état des volumes et de l'écran Pistes, colonne Profil de l'écran Encodage,
+assistant, confirmation du parcours récursif, en-têtes de l'écran Profils. Aucun profil livré ne porte
 `delete_source` ni `upscale` : ce sont des choix de session (§ 6.3).
 
 | Preset | `keep_4k` | basic (720p / 1080p / 4K, preset) | standard | high | audio multicanal |
@@ -685,7 +690,7 @@ qu'écrivait le fichier livré de v0.9.3.17 à v0.9.3.20 sont reconnus
 | `serie` « Series » | non | 1500 / 2000 / —, `medium` | 2000 / 2500 / —, `medium` | 2500 / 3500 / —, `slow` | AC3 448 / 640k |
 | `serie_4k` « Series 4K » | oui | 1500 / 2000 / 4000, `medium` | 2000 / 2500 / 6000, `medium` | 2500 / 3500 / 8000, `slow` | AC3 448 / 640k |
 | `film_1080p` « Movie 1080p » | non | 2000 / 2000 / —, `medium` | 3000 / 3500 / —, `medium` | 4000 / 5000 / —, `slow` | E-AC3 640 / 768k |
-| `film_4k_hdr10` « Movie 4K HDR10 » | oui | 2000 / 2000 / 4000, `medium` | 3000 / 3500 / 8000, `medium` | 4000 / 5000 / 12000, `slow` | E-AC3 640 / 768k |
+| `film_4k_hdr10` « Movie 4K » | oui | 2000 / 2000 / 4000, `medium` | 3000 / 3500 / 8000, `medium` | 4000 / 5000 / 12000, `slow` | E-AC3 640 / 768k |
 | `video_basic` « Video Basic » | non | 1500 / 2000 / —, `fast` (sans niveaux) | | | toutes les pistes recopiées (`copier_pistes`, § 6.1) |
 
 Tous retirent le Dolby Vision et gardent le HDR10 (`dolby_vision = "hdr10"`,
@@ -4827,6 +4832,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.22 | 2026-12-03 | **Nom des profils à l'écran** (§ 6) : le nom affiché remplace l'identifiant partout dans l'interface ; preset « Movie 4K HDR10 » renommé « Movie 4K » (« Film 4K »), ancien nom reconnu. |
 | 0.9.3.21 | 2026-12-03 | **Suites de la revue des presets** (§ 6, IE-208) : noms des presets livrés en anglais, traduits à l'affichage (anciens noms français reconnus) ; Video Basic livré ; outil `libplacebo` sondé au lancement sur les encodeurs du principal, refus de pilote → tone mapping au processeur, profil 5 et agrandissement refusés dès la décision. |
 | 0.9.3.20 | 2026-11-29 | **Corrections de la revue des presets** (§ 6, § 8.4, IE-208) : migration reconnue à tout preset livré ou table `niveaux` ; surcharges réservées au preset actif et retirées par un formulaire sans écart ; scan récursif gardé vidé à tout choix de session ; tone mapping GPU après essai Vulkan (`dovi.vulkan_ok`) ; SD = petit côté ≤ 576 et grand côté ≤ 1 024. Arbre de décision relevé en 0.9.3.20 ; `docs/conception-debits.md`. |
 | 0.9.3.19 | 2026-11-29 | **Tone mapping SDR sur la carte graphique** (§ 8.4, § 4, IE-208) : `encoder.filtre_tonemap_sdr` — tout SDR tiré d'un HDR10 ou d'un DV passe par `libplacebo` (Vulkan, BT.2390, RPU appliqué pour un DV) quand `dovi.ffmpeg_dv()` existe, repli sur Hable au processeur sinon ; l'outil Dolby Vision devient l'outil libplacebo (preflight, raisons) ; planches comparatives validées par l'utilisateur |

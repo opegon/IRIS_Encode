@@ -1,5 +1,30 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.22] — 2026-12-03
+
+### Les profils se montrent par leur nom (IE-208)
+
+- **Nom affiché partout** : plusieurs écrans montraient l'identifiant
+  technique du profil (`film_1080p`) au lieu de son nom (« Film 1080p »,
+  « Movie 1080p » en anglais) — relevé sur les captures de l'accueil. Corrigés :
+  - la barre d'état des volumes ;
+  - la barre d'état de l'écran Pistes ;
+  - la colonne Profil de l'écran Encodage ;
+  - le « Profil actif » de l'assistant ;
+  - la confirmation du parcours récursif ;
+  - les en-têtes « Édition — », « Copie de » et le message d'enregistrement
+    de l'écran Profils.
+
+  Seul le champ **Identifiant** du formulaire montre encore l'identifiant.
+- **« Film 4K HDR10 » devient « Film 4K »** (« Movie 4K » en anglais),
+  demande de l'utilisateur. L'identifiant `film_4k_hdr10` ne change pas : la
+  configuration et les fichiers déjà migrés le gardent. Un fichier qui porte
+  encore « Film 4K HDR10 » ou « Movie 4K HDR10 » s'affiche sous le nouveau nom.
+- Tests : `test_l_ecran_pistes_nomme_le_profil`,
+  `test_aucun_ecran_n_affiche_l_identifiant_du_profil`
+  (`test_libelles_revue`) ; `test_profils_et_options_depuis_les_volumes`
+  attend le nom ; noms des presets et anciens noms dans `test_profil_effectif`.
+
 ## [v0.9.3.21] — 2026-12-03
 
 ### Suites de la revue des presets (IE-208)

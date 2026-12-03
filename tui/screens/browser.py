@@ -816,7 +816,7 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
                                     m).format(count=m) if m else "",
                            # F4 le change d'ici : on le nomme.
                            _("Profile: {profile}").format(
-                               profile=self._app.active_profile_id))
+                               profile=self._active_profile().nom))
             )
             return
         sel_count   = len(self._selected)
@@ -2220,7 +2220,7 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
                 self._recursif_en_cours = True
                 self._recursif_pret = None
                 self._launch_recursive_scan(path)
-        self.app.push_screen(RecursiveConfirmModal(path, self._app.active_profile_id),
+        self.app.push_screen(RecursiveConfirmModal(path, self._active_profile().nom),
                              _on_confirm)
 
     @work(thread=True, name="recursive-scan")

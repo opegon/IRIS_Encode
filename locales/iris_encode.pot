@@ -1044,21 +1044,21 @@ msgid "Movie 1080p"
 msgstr ""
 
 #: core/profiles.py:167
-msgid "Movie 4K HDR10"
+msgid "Movie 4K"
 msgstr ""
 
 #: core/profiles.py:167
 msgid "Video Basic"
 msgstr ""
 
-#: core/profiles.py:416
+#: core/profiles.py:418
 #, python-brace-format
 msgid "profiles.toml unreadable ({error}). Session running on the {count} built-in profile — your file was not touched."
 msgid_plural "profiles.toml unreadable ({error}). Session running on the {count} built-in profiles — your file was not touched."
 msgstr[0] ""
 msgstr[1] ""
 
-#: core/profiles.py:423
+#: core/profiles.py:425
 #, python-brace-format
 msgid "profiles.toml unreadable ({error}). Loading the built-in profile [{profile}]."
 msgstr ""
@@ -1393,7 +1393,7 @@ msgstr[1] ""
 
 #: tui/app.py:342
 #, python-brace-format
-msgid "Profiles replaced by the built-in presets (Series, Series 4K, Movie 1080p, Movie 4K HDR10, Video Basic). Removed: {removed}. Your previous file is kept as {copy}."
+msgid "Profiles replaced by the built-in presets (Series, Series 4K, Movie 1080p, Movie 4K, Video Basic). Removed: {removed}. Your previous file is kept as {copy}."
 msgstr ""
 
 #: tui/app.py:349
@@ -2627,7 +2627,7 @@ msgstr ""
 
 #: tui/screens/ancrage.py:64
 #: tui/screens/ancrage.py:89
-#: tui/screens/config.py:267
+#: tui/screens/config.py:269
 #: tui/screens/confirm.py:86
 #: tui/screens/confirm.py:87
 #: tui/screens/confirm.py:106
@@ -2808,7 +2808,7 @@ msgstr ""
 
 #: tui/screens/browser.py:436
 #: tui/screens/browser.py:708
-#: tui/screens/recursive_confirm.py:27
+#: tui/screens/recursive_confirm.py:28
 msgid "Encode the folder"
 msgstr ""
 
@@ -3279,7 +3279,7 @@ msgid "Recursive scan of {folder}…"
 msgstr ""
 
 #: tui/screens/cles.py:69
-#: tui/screens/config.py:266
+#: tui/screens/config.py:268
 #: tui/screens/emplacements.py:185
 #: tui/screens/emplacements.py:222
 #: tui/screens/emplacements.py:225
@@ -3374,7 +3374,7 @@ msgid "Copy"
 msgstr ""
 
 #: tui/screens/config.py:99
-#: tui/screens/config.py:263
+#: tui/screens/config.py:265
 msgid "New profile"
 msgstr ""
 
@@ -3420,26 +3420,26 @@ msgstr ""
 msgid "The profile will be removed from profiles.toml for good."
 msgstr ""
 
-#: tui/screens/config.py:262
+#: tui/screens/config.py:264
 #, python-brace-format
 msgid "Copy of {profile}"
 msgstr ""
 
-#: tui/screens/config.py:264
+#: tui/screens/config.py:266
 #, python-brace-format
 msgid "Editing — {profile}"
 msgstr ""
 
-#: tui/screens/config.py:328
+#: tui/screens/config.py:330
 msgid "Configuration — Encoding profiles"
 msgstr ""
 
-#: tui/screens/config.py:329
+#: tui/screens/config.py:331
 #, python-brace-format
 msgid "Profile [{profile}] saved and active"
 msgstr ""
 
-#: tui/screens/config.py:350
+#: tui/screens/config.py:353
 #: tui/screens/options_session.py:132
 #, python-brace-format
 msgid "Profiles not saved, kept for this session only: {error}"
@@ -3470,7 +3470,7 @@ msgid "Size: {size}"
 msgstr ""
 
 #: tui/screens/delete_confirm.py:23
-#: tui/screens/recursive_confirm.py:18
+#: tui/screens/recursive_confirm.py:19
 #, python-brace-format
 msgid "Folder: {folder}"
 msgstr ""
@@ -4229,20 +4229,20 @@ msgstr ""
 msgid "No task in progress."
 msgstr ""
 
-#: tui/screens/recursive_confirm.py:19
+#: tui/screens/recursive_confirm.py:20
 #, python-brace-format
 msgid "Active profile: {profile}"
 msgstr ""
 
-#: tui/screens/recursive_confirm.py:21
+#: tui/screens/recursive_confirm.py:22
 msgid "Every video file in this folder and its subfolders (no depth limit) will be scanned and sent to the dry run with the active profile."
 msgstr ""
 
-#: tui/screens/recursive_confirm.py:24
+#: tui/screens/recursive_confirm.py:25
 msgid "No manual track selection — automatic decisions."
 msgstr ""
 
-#: tui/screens/recursive_confirm.py:29
+#: tui/screens/recursive_confirm.py:30
 msgid "Start the scan"
 msgstr ""
 

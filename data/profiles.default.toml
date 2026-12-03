@@ -106,7 +106,7 @@ bitrate_1080p_kbps = 5000
 preset_encoder = "slow"
 
 [film_4k_hdr10]
-nom = "Movie 4K HDR10"
+nom = "Movie 4K"
 keep_4k = true
 dolby_vision = "hdr10"
 hdr10_quality = "compat"

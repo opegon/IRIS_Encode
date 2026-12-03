@@ -292,7 +292,7 @@ class RunScreen(TableNavMixin, Screen):
 
         names    = [s.decision.info.path.name for s in self._statuses]
         actions  = [s.decision.video.label()  for s in self._statuses]
-        profils  = [s.decision.profile.id     for s in self._statuses]
+        profils  = [s.decision.profile.nom    for s in self._statuses]
         durees   = [fmt_duration(s.decision.info.duration) for s in self._statuses]
         tailles  = [self._taille(s.decision)  for s in self._statuses]
         # La chaîne prévue se calcule hors du fil d'interface (CR-124) : elle
@@ -348,7 +348,7 @@ class RunScreen(TableNavMixin, Screen):
                 # d'épisode (`S01E02`) gardé en entier.
                 Text(tronquer_nom(name, largeur_nom), overflow="ellipsis",
                      no_wrap=True),
-                Text(dec.profile.id, style="dim"),
+                Text(profils[i], style="dim"),
                 Text(durees[i], style="dim"),
                 tailles[i],
                 Text(action_label, style=dec.video.style()),

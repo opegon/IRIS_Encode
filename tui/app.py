@@ -340,7 +340,7 @@ class IrisEncodeApp(App):
             # de l'utilisateur) — dit une fois, avec où les retrouver.
             copie, retires = prof_mod.migration()
             self.notify(_("Profiles replaced by the built-in presets (Series, "
-                          "Series 4K, Movie 1080p, Movie 4K HDR10, Video Basic). "
+                          "Series 4K, Movie 1080p, Movie 4K, Video Basic). "
                           "Removed: {removed}. Your previous file is kept as "
                           "{copy}.").format(removed=", ".join(retires) or "—",
                                             copy=copie),

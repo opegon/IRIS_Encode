@@ -178,13 +178,16 @@ def test_profils_et_options_depuis_les_volumes(monkeypatch):
             pied = [cle for cle, _lib in ecran.query_one(KeyFooter)._nav]
             etat = str(ecran.query_one("#status-bar", Static).render())
             actif = app.active_profile_id
+            nom = app.profiles[actif].nom
             await pilot.press("ctrl+o")
             await pilot.pause(0.6)
-            return pied, etat, actif, type(app.screen).__name__
+            return pied, etat, actif, nom, type(app.screen).__name__
 
-    pied, etat, actif, ouvert = asyncio.run(releve())
+    pied, etat, actif, nom, ouvert = asyncio.run(releve())
     assert {"f4", "f5", "ctrl+o"} <= set(pied), pied
-    assert f"Profil : {actif}" in etat, etat
+    # Le nom affiché du profil (« Film 1080p »), pas son identifiant (2026-12-03).
+    assert nom != actif, "le profil actif n'a pas de nom distinct de son identifiant"
+    assert f"Profil : {nom}" in etat, etat
     assert ouvert == "OptionsScreen", ouvert
 
 

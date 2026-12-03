@@ -436,7 +436,8 @@ async def scenario_external_tracks() -> None:
             # Le nom du profil actif etait invisible : ecrit « [serie_basic] »,
             # Rich le prenait pour une balise et le supprimait.
             barre = str(app.screen.query_one("#status-bar", Static).render())
-            actif = app.active_profile_id
+            # Son nom affiché, pas son identifiant (2026-12-03).
+            actif = app.profiles[app.active_profile_id].nom
             assert actif in barre, f"profil absent de la barre -> {barre!r}"
             print(f"[9d] TracksScreen : le profil [{actif}] apparait dans la barre")
 
@@ -882,7 +883,7 @@ async def scenario_wizard() -> None:
             assert len(wiz._lignes) == 0, "l'etape 1 n'affiche pas de table"
             corps = str(wiz.query_one("#wiz-corps", Static).render())
             assert "clip0.mkv" in corps, corps[:120]
-            assert app.active_profile_id in corps, "le profil doit etre nomme"
+            assert app.profiles[app.active_profile_id].nom in corps, "le profil doit etre nomme"
             print("[15b] Etape 1 : le fichier et le profil sont nommes")
 
             # Etape 2 : codec, debit et pistes sur un seul ecran

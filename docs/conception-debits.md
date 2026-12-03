@@ -633,7 +633,7 @@ trois niveaux.
 | Série | 2 000 / 2 500 / 3 500k | — | → 1080p | 1 500 / 2 000 / 2 500k |
 | Série 4K | 2 000 / 2 500 / 3 500k | 4 000 / 6 000 / 8 000k | gardée | 1 500 / 2 000 / 2 500k |
 | Film 1080p | 2 000 / 3 500 / 5 000k | — | → 1080p | 2 000 / 3 000 / 4 000k |
-| Film 4K HDR10 | 2 000 / 3 500 / 5 000k | 4 000 / 8 000 / 12 000k | gardée | 2 000 / 3 000 / 4 000k |
+| Film 4K | 2 000 / 3 500 / 5 000k | 4 000 / 8 000 / 12 000k | gardée | 2 000 / 3 000 / 4 000k |
 | Video Basic | 2 000k, `fast`, un seul niveau | — | → 1080p | 1 500k |
 
 Communs : `medium` en basic et standard, `slow` en high ; Dolby Vision →

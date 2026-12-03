@@ -543,12 +543,12 @@ class TracksScreen(TableNavMixin, ColumnResizeMixin, Screen["TracksSelection | N
 
     def _update_status(self) -> None:
         fname   = self._decision.info.path.name
-        prof_id = self._decision.profile.id
-        n_a     = len(self._sel_audio);  tot_a = len(self._decision.audio)
+        prof_nom = self._decision.profile.nom
+        n_a    = len(self._sel_audio);  tot_a = len(self._decision.audio)
         n_s     = len(self._sel_subs);   tot_s = len(self._decision.info.subtitle_tracks)
         ovr_str = "★ " + _("video modified") if self._has_override() else ""
         self.query_one("#status-bar", Static).update(barre_etat(
-            "", fname, _("Profile: {profile}").format(profile=prof_id),
+            "", fname, _("Profile: {profile}").format(profile=prof_nom),
             _("Audio: {selected}/{total}").format(selected=n_a, total=tot_a),
             _("Subtitles: {selected}/{total}").format(selected=n_s, total=tot_s),
             ovr_str,

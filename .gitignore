@@ -1,6 +1,8 @@
 # Configuration personnelle (clés API, préférences utilisateur)
 config.toml
 profiles.toml
+# Copie des profils faite par la migration vers les presets (v0.9.3.17)
+profiles.toml.avant-presets
 
 # Cache Python
 __pycache__/

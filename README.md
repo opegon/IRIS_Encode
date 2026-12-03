@@ -1,6 +1,6 @@
 # IRIS ENCODE — Installation guide
 
-**Version**: 0.9.3.15 — Windows (macOS/Linux support planned)
+**Version**: 0.9.3.21 — Windows (macOS/Linux support planned)
 
 *[Version française : README.fr.md](README.fr.md)*
 
@@ -107,18 +107,22 @@ the rest says how.
 
 ```mermaid
 flowchart TD
-    Q1{"Video bitrate > tier target + 10 %?"}
+    Q0{"H264 ≥ [h264_min_kbps], HEVC output<br/>and [convert_h264]?"}
+    Q0 -->|yes| E0["Convert to HEVC<br/>at 0.70 to 0.85 × the source,<br/>never above the tier"]
+    Q0 -->|no| Q1{"Video bitrate > tier target + 10 %?"}
     Q1 -->|yes| E1["Re-encode<br/>at the target bitrate"]
     Q1 -->|no| Q2{"Resolution > target?"}
-    Q2 -->|yes| E2["Re-encode<br/>at the source bitrate"]
+    Q2 -->|yes| E2["Re-encode · 4K → 1080p:<br/>0.85 × the source (2,000k min.,<br/>tier max.); otherwise source bitrate"]
     Q2 -->|no| Q3{"Codec other than H264 / HEVC?<br/>(MPEG-2, VC-1, AV1, VP9…)"}
-    Q3 -->|yes| E2
+    Q3 -->|yes| E3["Re-encode<br/>at the source bitrate"]
     Q3 -->|no| Q4{"Dolby Vision<br/>and dolby_vision = hdr10?"}
     Q4 -->|"yes, profile 8.1 or 7,<br/>dovi_tool and mkvmerge present"| STRIP["DV REMOVAL · .hdr10-iris<br/>RPU removed, bit-identical picture,<br/>HDR10+ kept, no re-encoding"]
     Q4 -->|no| SKIP["SKIP<br/>file left as it is"]
 
-    E1 --> DV{"Dolby Vision source?<br/>what does [dolby_vision] ask?"}
+    E0 --> DV{"Dolby Vision source?<br/>what does [dolby_vision] ask?"}
+    E1 --> DV
     E2 --> DV
+    E3 --> DV
     DV -->|"no DV, HDR source"| H0["HDR encode kept<br/>HEVC / AV1 in 10 bits<br/>(H264 stays 8 bits)"]
     DV -->|"no DV, SDR source"| S0["Standard encode<br/>NVENC, otherwise libx265 / x264<br/>(VideoToolbox on macOS)"]
     DV -->|"dv"| R{"HEVC, same resolution,<br/>profile 8.1 or 7,<br/>dovi_tool and mkvmerge?"}
@@ -127,20 +131,29 @@ flowchart TD
     DV -->|"hdr10"| H10{"[hdr10_quality]"}
     H10 -->|compat| H1["NVENC 10 bits<br/>RPU lost, HDR10"]
     H10 -->|quality| H2["libx265 on the processor<br/>HDR10 metadata re-injected"]
-    DV -->|"sdr (default)"| SDR["Tone mapping to SDR<br/>processor, 8 bits, slow ⚠"]
+    DV -->|"sdr (default)"| SDR["Tone mapping to SDR, 8 bits<br/>graphics card (libplacebo),<br/>otherwise processor, slow ⚠"]
 ```
 
 AV1 is never chosen automatically: you ask for it by hand, file by file. A
 Dolby Vision source that nothing pushes to re-encoding stays SKIP, Dolby Vision
-included, unless removal is possible.
+included, unless removal is possible. The shipped presets ask for `hdr10`. A
+Dolby Vision **profile 5** source, whose picture is not HDR10, can only be
+converted with the libplacebo tool: without it, or when the tool needs a newer
+NVIDIA driver than the one installed (said at startup), the file stays SKIP.
 
-**Upscaling** (super-resolution, off unless the profile or the dry run asks
-for it): a source below 1080p goes up to the highest frame it reaches at ×2.7
-at most — a DVD goes to 1080p — through `libplacebo` on Vulkan and the ArtCNN
-shader, at the bitrate of the tier reached. Two passes (×2, ×2, then down to
+**Upscaling** (super-resolution, a session choice, off at each launch:
+`Ctrl+U` on the Home screen, or file by file in the dry run): an SD source (576 lines at most) goes up to the highest frame it
+reaches at ×2.7 at most — a DVD goes to 1080p — through `libplacebo` on Vulkan
+and the ArtCNN shader, at the bitrate of the tier reached (2,500k in 1080p). A
+720p source is not upscaled: once encoded, it would do no better than left to
+the player. Two passes (×2, ×2, then down to
 the 1080p frame) are sharper on a DVD and 4 to 5 times slower; the dry run's
 `K` builds a side-by-side sample to judge before choosing. HDR sources are not
-upscaled.
+upscaled, nor any source when the libplacebo tool is missing or refused by the
+NVIDIA driver.
+
+Where the tiers and target bitrates come from, with measurements and curves:
+[Choosing the right bitrate](docs/determination-debit.md).
 
 ### ② Audio, track by track
 
@@ -218,7 +231,7 @@ when something would be lost. A track is never sacrificed silently.
 | Dolby Vision kept (re-encoded or copied) | `.dv-iris` | `Movie.2160p.DV.mkv` → `Movie.2160p.DV-iris.mp4` |
 | Dolby Vision removal | `.hdr10-iris` | `Movie.2160p.DV.mkv` → `Movie.2160p.HDR10-iris.mp4` |
 | SKIP with added tracks | `.mux-iris` | `Movie.mkv` → `Movie.mux-iris.mkv` |
-| Upscaled | `upscaled` after the new resolution | `Movie.720p.BluRay.mkv` → `Movie.1080p.upscaled.BluRay.hevc-iris.mp4` |
+| Upscaled | `upscaled` after the new resolution | `Movie.576p.DVDRip.mkv` → `Movie.1080p.upscaled.DVDRip.hevc-iris.mp4` |
 
 The name says what the file **is**, not what the source was: the codec,
 resolution (`2160p` → `1080p`), HDR (`DV` → `HDR10`, all removed in SDR) and
@@ -240,7 +253,7 @@ overwritten: a collision gives `(2)`.
 | mkvmerge  | 99.x            | ✗ (optional — adding external tracks) |
 | mpv       | recent          | ✗ (optional — playback) |
 | DVD tool  | ffmpeg BtbN 7+  | ✗ (optional — DVD titles) |
-| Dolby Vision tool | ffmpeg BtbN 7+ | ✗ (optional — converting Dolby Vision profile 5) |
+| libplacebo tool | ffmpeg BtbN 7+ | ✗ (optional — SDR tone mapping on the GPU, upscaling, Dolby Vision profile 5) |
 | NVIDIA GPU | recent driver  | ✗ (recommended — hardware encoding) |
 | AMD Radeon (AMF) | recent graphics driver | ✗ (without NVIDIA — hardware encoding, used if it opens; **experimental**, see below) |
 | Intel Quick Sync | recent graphics driver | ✗ (without NVIDIA or AMD — hardware encoding, used if it opens) |
@@ -454,7 +467,7 @@ feature is turned off; startup is never blocked.
 | `mkvmerge` | **adding external tracks** (dubs, subtitles), **joining parts** (`J`) and check samples | ~22 MB |
 | `mpv` | **playing** a file or checking a resync | ~50 MB |
 | DVD tool | reading a **DVD's titles** (`VIDEO_TS`) | ~320 MB |
-| Dolby Vision tool | converting **Dolby Vision profile 5** to HDR10 or SDR | ~165 MB |
+| libplacebo tool | **SDR tone mapping** on the graphics card, **upscaling**, converting **Dolby Vision profile 5** | ~165 MB |
 | Super-resolution shader | **upscaling** (ArtCNN C4F16, needs an ffmpeg with `libplacebo`) | ~210 KB |
 | OCR tool | **PGS and DVD subtitles converted to SRT** (Subtitle Edit `seconv`, Windows) | ~45 MB |
 | YouTube tools | **downloading a YouTube video** (`U` on the Home screen): `yt-dlp` and `deno`, Windows | ~65 MB |
@@ -465,16 +478,20 @@ only extracts a DVD title, losslessly; the encode stays with the main ffmpeg.
 It is not offered when the main ffmpeg already reads DVDs (a BtbN build on the
 PATH, for instance).
 
-The **Dolby Vision tool** is the same BtbN build, installed into `bin/dv/`. Its
+The **libplacebo tool** is the same BtbN build, installed into `bin/dv/`. Its
 `libplacebo` filter (Vulkan) applies the Dolby Vision metadata of a
 **profile 5** source — common on streaming releases — whose picture is stored
 in a Dolby-specific color space: without it, an HDR10 or SDR conversion comes
-out green and purple. Without the tool, such a file is skipped. It is not
+out green and purple. Without the tool, such a file is skipped. Since v0.9.3.19
+it also does every tone mapping to SDR on the graphics card (BT.2390 curve,
+Dolby Vision metadata applied); without it, or when Vulkan does not answer
+on this computer (tested once per session), the processor does it (Hable
+curve), more slowly. It is not
 offered when the main ffmpeg already has `libplacebo`.
 
 The **super-resolution shader** (ArtCNN C4F16, MIT licence) goes into
 `bin/shaders/`. It is offered at startup when an ffmpeg with `libplacebo` is
-present (the Dolby Vision tool, or the main ffmpeg). IRIS stores it without
+present (the libplacebo tool, or the main ffmpeg). IRIS stores it without
 its `//!WHEN` lines: otherwise it would not run below ×1.3, and a PAL DVD
 would be announced as upscaled without being so. A short Vulkan test, at the
 first file to upscale, checks that the graphics card can run it.
@@ -491,7 +508,7 @@ into `bin/yt-dlp/`, checked against their pinned SHA256. They are offered at
 startup on Windows, then kept up to date like the other tools: YouTube changes
 often, and an old yt-dlp stops working.
 
-For the DVD and Dolby Vision tools, the startup list says so: `[✓] ffmpeg_dvd — provided by the
+For the DVD and libplacebo tools, the startup list says so: `[✓] ffmpeg_dvd — provided by the
 main ffmpeg` (likewise for `ffmpeg_dv`). Nothing needs installing.
 
 ### Option A — Automatic installation (recommended)
@@ -689,13 +706,21 @@ The setting keys (`taille`, `resolution`…) are identifiers: they are written a
 shown, whatever the interface language.
 
 **`profiles.toml`** — encoding profiles (bitrate, resolution, audio, Dolby
-Vision):
+Vision). A preset holds its common settings, then one level per sub-table;
+the level is chosen on the Home screen (`N`), for the session:
 ```toml
-[series_basic]
+[serie]
+nom          = "Série"
+keep_4k      = false
+dolby_vision = "hdr10"
+
+[serie.niveaux.standard]
+bitrate_720p_kbps  = 2000
 bitrate_1080p_kbps = 2500
-keep_4k            = false
-dolby_vision       = "hdr10"
+preset_encoder     = "medium"
 ```
+When updating to v0.9.3.17, an older `profiles.toml` is kept as
+`profiles.toml.avant-presets`, then replaced by the built-in presets.
 
 ---
 
@@ -716,6 +741,10 @@ The main ones; the full list, screen by screen, is in [`GUIDE.md`](GUIDE.md)
 | `F2` | Encode the checked files |
 | `R` | Encode the folder under the cursor and all its subfolders |
 | `F4` | Change the encoding profile |
+| `N` | Profile level: basic, standard, high (for the session) |
+| `Ctrl+U` | Upscale SD sources to 1080p (for the session) |
+| `X` | Delete the sources after encoding (for the session, confirmed) |
+| `B` | Manual mode: profile options for the session |
 | `F5` | Manage profiles (create `N`, edit `E`, delete `D`) |
 | `J` | Join the checked files end to end into one (`part1` + `part2`) |
 | `I` | Movie Info card: AlloCiné, then IMDB with `Tab` |

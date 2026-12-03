@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 450" width="820" height="450">
+<style>
+.fond{fill:#ffffff}.ink{fill:#191919}.ink2{fill:#666666}.grille{stroke:#ececec}
+.axe{stroke:#bdbdbd}.c0{stroke:#84b9f3}.c1{stroke:#338ced}.c2{stroke:#1b64be}.c3{stroke:#0e3d7e}
+.f0{fill:#84b9f3}.f1{fill:#338ced}.f2{fill:#1b64be}.f3{fill:#0e3d7e}
+.cgris{stroke:#9c9c9c}.corange{stroke:#eb6f1f}.forange{fill:#eb6f1f}.anneau{stroke:#ffffff}
+@media (prefers-color-scheme: dark){
+.fond{fill:#191919}.ink{fill:#efefef}.ink2{fill:#9c9c9c}.grille{stroke:#2e2e2e}
+.axe{stroke:#4d4d4d}.c0{stroke:#1757ac}.c1{stroke:#257de0}.c2{stroke:#6aabf1}.c3{stroke:#b6d5f8}
+.f0{fill:#1757ac}.f1{fill:#257de0}.f2{fill:#6aabf1}.f3{fill:#b6d5f8}
+.cgris{stroke:#7a7a7a}.corange{stroke:#f2894a}.forange{fill:#f2894a}.anneau{stroke:#191919}}
+text{font-family:Segoe UI,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+</style>
+<rect class="fond" width="820" height="450"/>
+<text x="16.0" y="28.0" class="ink" font-size="16" text-anchor="start" font-weight="600">H.264 → HEVC conversion: worst frames (VMAF 1st percentile)</text>
+<text x="16.0" y="48.0" class="ink2" font-size="12" text-anchor="start" font-weight="normal">Reference: the decoded H.264 source. Each point: the source's worst clip at that ratio.</text>
+<circle class="f0" cx="21" cy="62" r="4.5"/>
+<circle class="f1" cx="33" cy="62" r="4.5"/>
+<circle class="f2" cx="45" cy="62" r="4.5"/>
+<circle class="f3" cx="57" cy="62" r="4.5"/>
+<text x="72.0" y="66.0" class="ink2" font-size="11" text-anchor="start" font-weight="normal">H.264 source bitrate: darker = tighter · solid: real source · dashed: fabricated</text>
+<text x="58.0" y="98.0" class="ink" font-size="13" text-anchor="start" font-weight="600">Real sources (WEB 1080p SDR)</text>
+<line class="grille" x1="58" x2="408" y1="380.0" y2="380.0" stroke-width="1"/>
+<text x="52.0" y="384.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">76</text>
+<line class="grille" x1="58" x2="408" y1="326.4" y2="326.4" stroke-width="1"/>
+<text x="52.0" y="330.4" class="ink2" font-size="11" text-anchor="end" font-weight="normal">80</text>
+<line class="grille" x1="58" x2="408" y1="272.8" y2="272.8" stroke-width="1"/>
+<text x="52.0" y="276.8" class="ink2" font-size="11" text-anchor="end" font-weight="normal">84</text>
+<line class="grille" x1="58" x2="408" y1="219.2" y2="219.2" stroke-width="1"/>
+<text x="52.0" y="223.2" class="ink2" font-size="11" text-anchor="end" font-weight="normal">88</text>
+<line class="grille" x1="58" x2="408" y1="165.6" y2="165.6" stroke-width="1"/>
+<text x="52.0" y="169.6" class="ink2" font-size="11" text-anchor="end" font-weight="normal">92</text>
+<line class="grille" x1="58" x2="408" y1="112.0" y2="112.0" stroke-width="1"/>
+<text x="52.0" y="116.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">96</text>
+<line class="axe" x1="58" x2="408" y1="380" y2="380" stroke-width="1"/>
+<text x="150.0" y="398.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0.55</text>
+<text x="271.0" y="398.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0.70</text>
+<text x="392.0" y="398.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0.85</text>
+<text x="279.0" y="418.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">HEVC bitrate ÷ H.264 source bitrate</text>
+<path class="c0" d="M150.0,275.2 L271.0,259.4 L392.0,242.4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f0 anneau" cx="150.0" cy="275.2" r="5" stroke-width="2"/>
+<circle class="f0 anneau" cx="271.0" cy="259.4" r="5" stroke-width="2"/>
+<circle class="f0 anneau" cx="392.0" cy="242.4" r="5" stroke-width="2"/>
+<text x="140.0" y="279.2" class="ink" font-size="11" text-anchor="end" font-weight="normal">10 Mb/s · 83.8</text>
+<path class="c1" d="M150.0,158.2 L271.0,145.9 L392.0,138.8" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f1 anneau" cx="150.0" cy="158.2" r="5" stroke-width="2"/>
+<circle class="f1 anneau" cx="271.0" cy="145.9" r="5" stroke-width="2"/>
+<circle class="f1 anneau" cx="392.0" cy="138.8" r="5" stroke-width="2"/>
+<text x="140.0" y="162.2" class="ink" font-size="11" text-anchor="end" font-weight="normal">5 Mb/s · 92.5</text>
+<path class="c3" d="M150.0,239.4 L271.0,213.8 L392.0,197.1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f3 anneau" cx="150.0" cy="239.4" r="5" stroke-width="2"/>
+<circle class="f3 anneau" cx="271.0" cy="213.8" r="5" stroke-width="2"/>
+<circle class="f3 anneau" cx="392.0" cy="197.1" r="5" stroke-width="2"/>
+<text x="140.0" y="243.4" class="ink" font-size="11" text-anchor="end" font-weight="normal">2.9 Mb/s · 86.5</text>
+<text x="462.0" y="98.0" class="ink" font-size="13" text-anchor="start" font-weight="600">Fabricated sources (x264 slow, 2-pass)</text>
+<line class="grille" x1="462" x2="812" y1="380.0" y2="380.0" stroke-width="1"/>
+<text x="456.0" y="384.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">76</text>
+<line class="grille" x1="462" x2="812" y1="326.4" y2="326.4" stroke-width="1"/>
+<text x="456.0" y="330.4" class="ink2" font-size="11" text-anchor="end" font-weight="normal">80</text>
+<line class="grille" x1="462" x2="812" y1="272.8" y2="272.8" stroke-width="1"/>
+<text x="456.0" y="276.8" class="ink2" font-size="11" text-anchor="end" font-weight="normal">84</text>
+<line class="grille" x1="462" x2="812" y1="219.2" y2="219.2" stroke-width="1"/>
+<text x="456.0" y="223.2" class="ink2" font-size="11" text-anchor="end" font-weight="normal">88</text>
+<line class="grille" x1="462" x2="812" y1="165.6" y2="165.6" stroke-width="1"/>
+<text x="456.0" y="169.6" class="ink2" font-size="11" text-anchor="end" font-weight="normal">92</text>
+<line class="grille" x1="462" x2="812" y1="112.0" y2="112.0" stroke-width="1"/>
+<text x="456.0" y="116.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">96</text>
+<line class="axe" x1="462" x2="812" y1="380" y2="380" stroke-width="1"/>
+<text x="554.0" y="398.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0.55</text>
+<text x="675.0" y="398.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0.70</text>
+<text x="796.0" y="398.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0.85</text>
+<text x="683.0" y="418.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">HEVC bitrate ÷ H.264 source bitrate</text>
+<path class="c1" d="M554.0,238.2 L675.0,213.6 L796.0,202.5" fill="none" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f1 anneau" cx="554.0" cy="238.2" r="5" stroke-width="2"/>
+<circle class="f1 anneau" cx="675.0" cy="213.6" r="5" stroke-width="2"/>
+<circle class="f1 anneau" cx="796.0" cy="202.5" r="5" stroke-width="2"/>
+<text x="544.0" y="242.2" class="ink" font-size="11" text-anchor="end" font-weight="normal">5 Mb/s · 86.6</text>
+<path class="c2" d="M554.0,258.6 L675.0,206.2 L796.0,201.8" fill="none" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f2 anneau" cx="554.0" cy="258.6" r="5" stroke-width="2"/>
+<circle class="f2 anneau" cx="675.0" cy="206.2" r="5" stroke-width="2"/>
+<circle class="f2 anneau" cx="796.0" cy="201.8" r="5" stroke-width="2"/>
+<text x="544.0" y="262.6" class="ink" font-size="11" text-anchor="end" font-weight="normal">4 Mb/s · 85.1</text>
+<path class="c3" d="M554.0,348.0 L675.0,266.9 L796.0,211.0" fill="none" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="f3 anneau" cx="554.0" cy="348.0" r="5" stroke-width="2"/>
+<circle class="f3 anneau" cx="675.0" cy="266.9" r="5" stroke-width="2"/>
+<circle class="f3 anneau" cx="796.0" cy="211.0" r="5" stroke-width="2"/>
+<text x="544.0" y="352.0" class="ink" font-size="11" text-anchor="end" font-weight="normal">3 Mb/s · 78.4</text>
+</svg>

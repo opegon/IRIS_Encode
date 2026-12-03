@@ -131,3 +131,11 @@ ingestion. Conventions et opérations : [[SCHEMA]]. Historique : [[log]].
 | [[2026-11-13-sous-titres-ffmpeg-81]] | `.srt` UTF-16 (LE, BE) et `mov_text` vers MKV sous ffmpeg 8.1.2 et mkvmerge v103.0 : commandes et résultats |
 | [[2026-11-16-nvenc-options-vmaf]] | IE-201 : VMAF de `hevc_nvenc` à 3500k, main10 SDR et options de qualité une à une, presets `fast`/`medium`/`slow` (RTX A4500, *Tears of Steel*, *Sintel*) |
 | [[2026-11-26-vmaf-debits]] | VMAF de `hevc_nvenc` `medium` de 2 000 à 5 000k, 1080p SDR (extraits d'IE-201) et HDR10 (épisode DV P5 via `libplacebo`) |
+| [[2026-11-27-vmaf-debits-complement]] | Les 56 encodages du banc du 2026-11-26, 2 200k et 8 000k compris : débit obtenu, VMAF moyen, 5e et 1er centiles, PSNR-Y |
+| [[2026-11-28-vmaf-debits-4k]] | VMAF de `hevc_nvenc` `medium` de 3 000 à 20 000k en 2160p HDR10 (mêmes extraits DV P5), modèles 4K et HD |
+| [[2026-11-28-debits-basic]] | *En cours.* Palier « basic » : HDR 1080p et 4K vers le bas, planches à l'œil (1 500k / 3 000k retenus), banc SDR 1080p et 4K (*Tears of Steel*), points de reprise |
+| [[2026-11-29-reduction-4k-1080p]] | Débit d'une 4K peu dense ramenée en 1080p (*Equalizer 2* HDR10, *Jurassic World Rebirth* SDR), 1 600–3 300k, planches ; « source ÷ 2 » trop agressif en SDR, proposition 0,75 × source |
+| [[2026-11-29-agrandissement-720p]] | Super-résolution 720p et SD → 1080p : 720p fabriquée (VMAF contre la vraie 1080p), SD et vraies 720p (planches) ; ne paie pas en 720p, paie en SD vers 2 500k |
+| [[2026-11-29-conversion-h264-hevc]] | Rapport de débit d'une conversion H.264 → HEVC (IE-202) : sources réelles 2,9–10 Mb/s et x264 fabriquées 3–5 Mb/s, 0,85 / 0,70 / 0,55, planches ; 0,70 se voit sous 4 Mb/s, 0,85 proposé ; rapport daté à la racine |
+| [[2026-11-29-palier-720p]] | Palier de débit 720p (sortie H.264, aussi SD gardées natives) : 720p propres réduites d'une 1080p, vraies 720p et SD, h264_nvenc 750–4 000k ; coude 2 000–3 000k ; décidé : films 2 000 / 3 000 / 4 000k, séries 1 500 / 2 000 / 2 500k |
+| [[2026-11-29-cadence-declaree-fausse]] | MKV déclarant 200 i/s pour 25 : `hevc_nvenc` sort à 1/8 du débit cible ; `-r` corrige (IE-209) |

@@ -23,7 +23,7 @@ from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import DataTable, ProgressBar, Static
 
-from core.i18n import N_, _, ngettext, texte_erreur
+from core.i18n import N_, _, ngettext, pgettext, texte_erreur
 from core import config as cfg_mod
 from core import emplacements as emp_mod
 from core import preview
@@ -443,6 +443,13 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
         Binding("f1",       "open_dryrun",        N_("Dry run"),  show=True),
         Binding("f2",        "open_run",           N_("Encode"),   show=True),
         Binding("f4",        "open_profile_picker",N_("Profile"),  show=True),
+        # Choix du lancement, pour la session (IE-208). `U` est YouTube, `G`
+        # les segments du recalage (une lettre, un sens : UX-12).
+        Binding("n",         "niveau",             N_("Level"),    show=True),
+        Binding("ctrl+u",    "agrandir",           N_("Upscale"),  show=True),
+        Binding("x",         "supprimer",          N_("Delete sources"), show=True),
+        # Options du preset pour la session : mode manuel seulement.
+        Binding("b",         "options_session",    N_("Session options"), show=True),
         Binding("f5",        "open_config",        N_("Manage"),   show=True),
         # Les options sans passer par la gestion des profils (2026-11-08).
         Binding("ctrl+o",    "open_options",       N_("Options"),  show=True),
@@ -583,7 +590,8 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
         return self.app  # type: ignore[return-value]
 
     def _active_profile(self):
-        return self._app.profiles[self._app.active_profile_id]
+        # Le profil effectif : preset, niveau et choix de la session (IE-208).
+        return self._app.profil_actif()
 
     # ─── Composition ──────────────────────────────────────────────────────────
 
@@ -704,6 +712,10 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
         ("l",         N_("Filter")),
         ("o",         N_("Sort")),
         ("z",         N_("Hide SKIP")),
+        ("n",         N_("Level")),
+        ("ctrl+u",    N_("Upscale")),
+        ("x",         N_("Delete sources")),
+        ("b",         N_("Session options")),
         ("u",         N_("YouTube")),
         ("backspace", N_("Up")),
     ]
@@ -850,10 +862,14 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
             # dire tant qu'aucun n'est en vue.
             self.query_one("#profile-bar", Static).update("")
             return
-        pid  = self._app.active_profile_id
-        prof = self._app.profiles.get(pid)
-        if prof is None:
+        pid    = self._app.active_profile_id
+        preset = self._app.profiles.get(pid)
+        if preset is None:
             return
+        # Ce qui s'appliquera : le preset au niveau et avec les choix de la
+        # session (IE-208).
+        prof = self._app.profil_actif()
+        r    = self._app.reglages
         f = prof.summary_fields()
 
         keep_4k  = prof.data.get("keep_4k", False)
@@ -871,9 +887,15 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
                      style="bold cyan" if assistant else "bold")
         line1.append("  │  ", style="dim")
         line1.append(f"{touche('f4')} ", style="dim")
-        if prof.data.get("delete_source", False):
+        if r.supprimer:
             line1.append("⚠ ", style="bold dark_orange")
-        line1.append(f"🎬 {pid} 🎬 ", style="bold yellow")
+        line1.append(f"🎬 {preset.nom} 🎬 ", style="bold yellow")
+        if r.surcharges:
+            # Options changées pour la session (`B`, mode manuel).
+            line1.append("✎ ", style="bold")
+        line1.append(" • ", style="dim")
+        line1.append(f"{touche('n')} ", style="dim")
+        line1.append(r.niveau if preset.a_niveaux else "—", style="bold")
         line1.append(" • ", style="dim")
         line1.append("1080p ", style="dim"); line1.append(f["1080p"], style="bold")
         line1.append("  ·  ")
@@ -886,10 +908,18 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
         # Ligne 2 : autres infos
         line2 = Text()
         line2.append(_("HD audio") + " ", style="dim"); line2.append(f["hd_audio"], style="bold")
-        if prof.data.get("delete_source", False):
-            line2.append("  ·  ")
-            # TRANSLATORS: the profile deletes the source files; shown in capitals.
+        line2.append("  ·  ")
+        line2.append(f"{touche('ctrl+u')} " + _("SD upscale") + " ", style="dim")
+        line2.append(pgettext("profile value", "yes") if r.agrandir
+                     else pgettext("profile value", "no"),
+                     style="bold" if r.agrandir else "dim")
+        line2.append("  ·  ")
+        line2.append(f"{touche('x')} ", style="dim")
+        if r.supprimer:
+            # TRANSLATORS: the source files are deleted; shown in capitals.
             line2.append("⚠ " + _("Deletion").upper(), style="bold dark_orange")
+        else:
+            line2.append(_("sources kept"), style="dim")
 
         txt = Text()
         txt.append(line1)
@@ -1330,7 +1360,7 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
                 reglages = self._reglages.get(vpath)
                 if reglages is not None:
                     dec = appliquer_reglages(
-                        info, profile, reglages, self._app.profiles,
+                        info, profile, reglages, self._app.profils_effectifs(),
                         self._audio_overrides.get(vpath),
                         self._subtitle_overrides.get(vpath))
                 else:
@@ -1398,9 +1428,70 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
             self._update_profile_bar()
             self._refresh_view()
         self.app.push_screen(
-            ProfilePickerScreen(self._app.profiles, self._app.active_profile_id),
+            ProfilePickerScreen(self._app.profils_effectifs(), self._app.active_profile_id),
             _on_pick,
         )
+
+    # ─── Choix du lancement : niveau, agrandissement, suppression (IE-208) ────
+
+    def _choix_session_change(self) -> None:
+        # Un scan récursif gardé a décidé avec les choix d'avant : l'ouvrir
+        # supprimerait des sources après que la suppression a été coupée
+        # (revue IE-208, I1). `R` réanalysera.
+        self._recursif_pret = None
+        self._update_profile_bar()
+        self._refresh_view()
+
+    def action_niveau(self) -> None:
+        """basic → standard → high → basic. Sans effet sur un profil sans
+        niveaux, qui n'en a qu'un."""
+        from core.profiles import NIVEAUX
+        if not self._app.profiles[self._app.active_profile_id].a_niveaux:
+            self.notify(_("This profile has a single level."), timeout=4)
+            return
+        r = self._app.reglages
+        r.niveau = NIVEAUX[(NIVEAUX.index(r.niveau) + 1) % len(NIVEAUX)]
+        self._choix_session_change()
+
+    def action_options_session(self) -> None:
+        """Le formulaire du preset, pour la session (mode manuel)."""
+        if getattr(self._app, "wizard_mode", True):
+            return
+        from .options_session import OptionsSessionScreen
+
+        def _apres(surcharges: dict | None) -> None:
+            if surcharges is None:
+                return
+            # Vide : tout est revenu au preset, les surcharges partent (I3).
+            self._app.reglages.surcharges = surcharges
+            self._choix_session_change()
+        self.app.push_screen(OptionsSessionScreen(), _apres)
+
+    def action_agrandir(self) -> None:
+        self._app.reglages.agrandir = not self._app.reglages.agrandir
+        self._choix_session_change()
+
+    def action_supprimer(self) -> None:
+        """La suppression des sources : l'activer se confirme, la couper non."""
+        r = self._app.reglages
+        if r.supprimer:
+            r.supprimer = False
+            self._choix_session_change()
+            return
+
+        from .confirm import ConfirmModal
+
+        def _apres(oui: bool | None) -> None:
+            if oui:
+                r.supprimer = True
+                self._choix_session_change()
+        self.app.push_screen(ConfirmModal(
+            title=_("Delete the sources?"),
+            body=_("For this session, each source file is deleted after a "
+                   "successful encode. Nothing is written: the next launch "
+                   "keeps the sources again."),
+            confirm_label=_("Delete sources"),
+            danger=True), _apres)
 
     # ─── Resize colonnes (ColumnResizeMixin) ──────────────────────────────────
 

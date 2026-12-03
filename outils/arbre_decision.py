@@ -43,7 +43,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 
 # Version du code sur laquelle le contenu des pièces a été relevé et vérifié.
-RELEVE = "0.9.3.15"
+RELEVE = "0.9.3.21"
 
 # Corps minimal accepté pour le texte d'un diagramme, une fois mis à l'échelle.
 CORPS_MIN_PT = 7.5
@@ -94,7 +94,7 @@ flowchart LR
     direction TB
     L["Mise en file<br/>noms figés"] --> M["Aiguillage<br/>mux, DV, ffmpeg"]
     M --> N{"Sortie<br/>conforme ?"}
-    N -->|oui| P["Source supprimée<br/>si delete_source"]
+    N -->|oui| P["Source supprimée<br/>si la suppression<br/>est choisie"]
     N -->|non| Q["Sortie partielle<br/>effacée"]
   end
   PREP --> DEC
@@ -105,7 +105,8 @@ flowchart LR
   class Q err
   class P ok
 """,
-      ["Toute modification de piste ou de réglage (écran Pistes, Assistant, Aperçu) relance toute la phase de décision.",
+      ["Le profil qui décide est le profil effectif : le preset, au niveau choisi au lancement (basic, standard, high), avec les choix de session (agrandissement, suppression des sources) et, en mode manuel, les options de session.",
+       "Toute modification de piste ou de réglage (écran Pistes, Assistant, Aperçu, choix de session) relance toute la phase de décision.",
        "Les pièces suivantes détaillent chaque bloc dans l'ordre d'évaluation du code."],
       "core/decision.py (decide) · tui/screens/run.py (_encoder_suivant)")
 
@@ -130,7 +131,7 @@ flowchart TD
   class STOP err
   class XS off
 """,
-      ["Fonctions fermées par un outil absent — dovi_tool ou mkvmerge : ni STRIP_DV ni ENCODE_DV · mkvmerge : ni mux ni greffe étirée · ffmpeg à libplacebo : profil 5 en SKIP, pas d'agrandissement · seconv : pas d'OCR · ffmpeg DVD : titres de DVD non lus.",
+      ["Fonctions fermées par un outil absent — dovi_tool ou mkvmerge : ni STRIP_DV ni ENCODE_DV · mkvmerge : ni mux ni greffe étirée · ffmpeg à libplacebo (outil libplacebo), absent ou refusé par le pilote NVIDIA au sondage du lancement : profil 5 en SKIP, pas d'agrandissement, tone mapping SDR au processeur · seconv : pas d'OCR · ffmpeg DVD : titres de DVD non lus.",
        "Ordre de recherche : PATH système, puis le dossier ./bin de l'installation.",
        "Au lancement, les encodeurs matériels sont aussi sondés (hevc_nvenc en 10 bits, par exemple) : le résultat conditionne la chaîne tout-carte et la sortie HEVC SDR en 10 bits (chapitre 9)."],
       "core/preflight.py · main.py · decision.set_strip_dv_available")
@@ -225,26 +226,27 @@ flowchart TD
 
 # ── 4. Décision vidéo ─────────────────────────────────────────────────────────
 piece("Décision vidéo", "4.1", "port",
-      "La super-résolution ne s'applique qu'aux petites sources SDR, sans repli sur une interpolation",
-      "Premier temps de decide_video : agrandissement demandé, palier atteint, refus",
+      "La super-résolution ne s'applique qu'aux sources SD non HDR, sans repli sur une interpolation",
+      "Premier temps de decide_video : agrandissement demandé, source SD, palier atteint, refus",
       """
 flowchart TD
-  S(["decide_video"]) --> UP{"Agrandissement demandé ?<br/>clé upscale ou touche U"}
+  S(["decide_video"]) --> UP{"Agrandissement demandé ?<br/>session Ctrl+U<br/>ou par fichier, Aperçu U"}
   UP -->|non| CL(["Décision classique<br/>pièce 4.2"])
-  UP -->|oui| K4{"Source 4K ?<br/>côtés ≥ 3200 ou ≥ 1700"}
-  K4 -->|oui| CL
-  K4 -->|non| PAL{"palier_cible<br/>largeur affichée"}
+  UP -->|oui| SD{"Source SD ?<br/>hors 4K, petit côté ≤ 576<br/>grand côté ≤ 1 024"}
+  SD -->|non| CL
+  SD -->|oui| PAL{"palier_cible<br/>largeur affichée"}
   PAL -->|touche le cadre 1080p| CL
   PAL -->|facteur sous 1,2<br/>ou au-delà de 2,7| CLN(["Classique<br/>définition d'origine"])
-  PAL -->|agrandir| REF{"Refus ?<br/>source HDR · pas de libplacebo<br/>shader absent · Vulkan KO"}
+  PAL -->|agrandir| REF{"Refus ?<br/>source HDR · pas de libplacebo<br/>pilote refusé à l'outil<br/>shader absent · Vulkan KO"}
   REF -->|oui| CLR(["Classique + raison<br/>pas d'agrandissement"])
-  REF -->|non| UPS(["HEVC, ou H.264 sous 1080p<br/>débit du palier atteint<br/>480p, 720p ou 1080p<br/>1 ou 2 passes"])
-  class UP,K4,PAL,REF test
+  REF -->|non| UPS(["1080p : HEVC à 2 500k<br/>bitrate_upscale_sd_kbps<br/>480p, 720p : H.264 au palier<br/>1 ou 2 passes"])
+  class UP,SD,PAL,REF test
   class UPS enc
 """,
-      ["Aucun profil livré n'active l'agrandissement : il se demande par la clé de profil upscale ou par fichier dans l'Aperçu.",
+      ["L'agrandissement est un choix de session, désactivé au lancement (Ctrl+U à l'accueil) ; l'Aperçu le règle par fichier.",
+       "Une 720p n'est jamais agrandie, même recadrée en scope (1280×536) : encodée, elle ne fait pas mieux que la 720p laissée au lecteur (mesuré, docs/conception-debits.md § 8). Une SD agrandie vise 2 500k, qui garde presque tout l'apport de la super-résolution.",
        "Les facteurs 1,2 (zone morte) et 2,7 (plafond) se règlent dans la section [decision] de config.toml."],
-      "core/decision.py:1097 decide_video · :1067 _refus_agrandissement · core/super_resolution.py")
+      "core/decision.py:1136 decide_video · :1103 _refus_agrandissement · SEUIL_AGRANDISSEMENT_SD(_LARGEUR) · core/super_resolution.py · core/dovi.py refus_pilote")
 
 piece("Décision vidéo", "4.2", "port",
       "Le cadre de sortie et le sort du Dolby Vision sont fixés avant d'examiner les cas",
@@ -258,9 +260,9 @@ flowchart TD
   LIM -->|reste| L4["1280×720 · tranche 720"]
   L1 & L2 & L3 & L4 --> DV{"Dolby Vision ?"}
   DV -->|non| DVN["dv_action NONE"]
-  DV -->|oui| DVA["Profil : dv, hdr10 ou sdr<br/>défaut sdr"]
-  DVN & DVA --> P5{"Profil 5 vers HDR10/SDR<br/>sans libplacebo ?"}
-  P5 -->|oui| SK1(["SKIP<br/>outil DV manquant"])
+  DV -->|oui| DVA["Profil : dv, hdr10 ou sdr<br/>presets livrés : hdr10<br/>clé absente : sdr"]
+  DVN & DVA --> P5{"Profil 5 vers HDR10/SDR<br/>sans libplacebo, ou outil<br/>refusé par le pilote ?"}
+  P5 -->|oui| SK1(["SKIP<br/>outil libplacebo manquant<br/>ou pilote trop ancien"])
   P5 -->|non| ACT["Action de base<br/>tranche sous 1080 et non HDR → H.264<br/>sinon HEVC"]
   ACT --> KDV{"dv_action DV<br/>et HEVC ?"}
   KDV -->|non| NEXT(["Cas 1 à 3<br/>pièce 4.3"])
@@ -277,7 +279,7 @@ flowchart TD
       ["Une source est 4K dès que son grand côté atteint 3 200 px ou son petit côté 1 700 px (un scope 3832×1600 compris).",
        "Une source verticale est jugée sur son grand et son petit côté ; le cadre se pose dans son orientation.",
        "Aucune sortie HDR n'est confiée à H.264 : la décision automatique garde une source HDR en HEVC."],
-      "core/decision.py:1154 _decide_video_classique · :964 _resolve_limits · :1082 _decide_dv · :124 peut_reencoder_en_dv")
+      "core/decision.py:1201 _decide_video_classique · :1212-1240 profil 5 · :991 _resolve_limits · :1121 _decide_dv · :124 peut_reencoder_en_dv")
 
 piece("Décision vidéo", "4.3", "port",
       "Le premier cas qui répond l'emporte ; le SKIP n'intervient qu'en dernier",
@@ -286,12 +288,12 @@ piece("Décision vidéo", "4.3", "port",
 flowchart TD
   S(["Action et cadre<br/>pièce 4.2"]) --> C1B{"CAS 1 bis<br/>débit inconnu ?"}
   C1B -->|oui| R1B(["Réencodage<br/>au débit cible"])
-  C1B -->|non| C1{"CAS 1<br/>débit au-dessus de<br/>la cible + 10 % ?"}
+  C1B -->|non| C1T{"CAS 1 ter<br/>profil convert_h264<br/>H.264 ≥ h264_min_kbps<br/>sortie HEVC ?"}
+  C1T -->|oui| R1T(["HEVC à min(palier ;<br/>max(0,70 s ; min(0,85 s ;<br/>4 250k)))"])
+  C1T -->|non| C1{"CAS 1<br/>débit au-dessus de<br/>la cible + 10 % ?"}
   C1 -->|oui| R1(["Réencodage<br/>au débit cible"])
-  C1 -->|non| C1T{"CAS 1 ter<br/>profil convert_h264<br/>H.264 ≥ h264_min_kbps<br/>sortie HEVC ?"}
-  C1T -->|oui| R1T(["HEVC à 70 % du débit<br/>source, plafonné à la cible"])
-  C1T -->|non| C2{"CAS 2<br/>au-delà du cadre ?"}
-  C2 -->|oui| R2(["Réduction<br/>débit source gardé"])
+  C1 -->|non| C2{"CAS 2<br/>au-delà du cadre ?"}
+  C2 -->|oui| R2(["Réduction · 4K → 1080p :<br/>min(palier ; max(2 000k ;<br/>0,85 × source))<br/>autres : débit source"])
   C2 -->|non| C3{"CAS 3<br/>codec ni h264 ni hevc ?"}
   C3 -->|oui| R3(["Réencodage<br/>débit source gardé"])
   C3 -->|non| ST{"dv_action HDR10<br/>RPU retirable (8.1 ou 7)<br/>dovi_tool + mkvmerge ?"}
@@ -303,10 +305,11 @@ flowchart TD
   class SKIP off
 """,
       ["La tolérance de 10 % ne joue que vers le haut : une source sous la cible n'est jamais réencodée pour son débit.",
+       "Le cas 1 ter passe avant le cas 1 : la règle H.264 est continue de part et d'autre du palier. Plancher h264_min_kbps : 3 000k par défaut ; dessous, un H.264 au-dessus du palier + 10 % reste au cas 1.",
+       "Rapports et plancher mesurés (docs/conception-debits.md § 7 et § 9) : 0,85 est le plus bas rapport sans défaut visible sur aucune planche.",
        "Le cas 3 vaut quelle que soit la définition : VP9, AV1, VC-1, MPEG-2 ou DivX sont réencodés.",
-       "Les cas 1 à 3 l'emportent sur le retrait du RPU : un réencodage le supprime déjà.",
-       "Un SKIP peut encore devenir REMUX au chapitre 6."],
-      "core/decision.py:1221-1321 · TOLERANCE_DEBIT_PCT · cible_conversion_h264 · CODECS_LISIBLES")
+       "Les cas 1 à 3 l'emportent sur le retrait du RPU : un réencodage le supprime déjà. Un SKIP peut encore devenir REMUX au chapitre 6."],
+      "core/decision.py:1281-1384 · :904 cible_conversion_h264 · :937 cible_reduction_4k · TOLERANCE_DEBIT_PCT · CODECS_LISIBLES")
 
 # ── 5. Audio ──────────────────────────────────────────────────────────────────
 piece("Décision audio", "5.1", "port",
@@ -320,7 +323,9 @@ flowchart TD
   MAN -->|oui| M2{"Cochée ?"}
   M2 -->|oui| KEEP
   M2 -->|non| EX2(["Exclue"])
-  MAN -->|non| PAIR{"Paire HD + cœur<br/>même PID ?"}
+  MAN -->|non| CPY{"copier_pistes ?"}
+  CPY -->|oui| KEEP
+  CPY -->|non| PAIR{"Paire HD + cœur<br/>même PID ?"}
   PAIR -->|HD sans<br/>preserve_hd_audio| EX3(["Exclue<br/>au profit du cœur"])
   PAIR -->|cœur avec<br/>preserve_hd_audio| EX4(["Exclue<br/>la HD la porte"])
   PAIR -->|sinon| ORI{"Piste originale ?<br/>index 0 ou son cœur"}
@@ -330,21 +335,24 @@ flowchart TD
   LNG -->|oui| LW{"Dans<br/>audio_languages ?"}
   LW -->|oui| KEEP(["Retenue<br/>pièce 5.2"])
   LW -->|non| EX5(["Exclue<br/>langue non voulue"])
-  class U,MAN,M2,PAIR,ORI,LNG,LW test
+  class U,MAN,M2,CPY,PAIR,ORI,LNG,LW test
   class KEEP ok
   class EX1,EX2,EX3,EX4,EX5 off
 """,
       ["Une TrueHD et son cœur AC-3 de Blu-ray apparaissent en deux pistes de même PID ; la règle automatique n'en garde qu'une.",
        "Les codes « fre » et « fra » désignent la même langue (normalize_language).",
-       "Si la piste 0 est illisible, le rôle de piste originale passe à la première piste lisible."],
-      "core/decision.py:1460 decide_audio · :1672 _paires_coeur")
+       "Si la piste 0 est illisible, le rôle de piste originale passe à la première piste lisible.",
+       "copier_pistes (Video Basic) garde toutes les pistes lisibles, toutes langues, sans regrouper HD et cœur."],
+      "core/decision.py:1508 decide_audio · :1738 _paires_coeur")
 
 piece("Décision audio", "5.2", "port",
       "Les pistes compatibles sont recopiées ; les autres sont transcodées selon leurs canaux",
       "Recopie ou transcodage d'une piste retenue — même règle pour une piste greffée",
       """
 flowchart TD
-  K(["Piste retenue"]) --> LL{"Sans perte ?<br/>TrueHD, MLP, DTS-HD MA,<br/>FLAC, PCM"}
+  K(["Piste retenue"]) --> CPA{"copier_pistes ?"}
+  CPA -->|oui| CP0(["COPY<br/>telle quelle"])
+  CPA -->|non| LL{"Sans perte ?<br/>TrueHD, MLP, DTS-HD MA,<br/>FLAC, PCM"}
   LL -->|oui| PH{"preserve_hd_audio ?"}
   PH -->|oui| CP1(["COPY"])
   PH -->|non| TR
@@ -357,20 +365,20 @@ flowchart TD
   CH -->|2| A2(["AAC<br/>audio_stereo_kbps"])
   CH -->|3 à 6| A6(["AC3 ou E-AC3<br/>audio_surround_kbps"])
   CH -->|7 et +| A8(["AC3 ou E-AC3<br/>surround_7_1_kbps<br/>replié en 5.1"])
-  class LL,PH,CC,TR,CH test
+  class CPA,LL,PH,CC,TR,CH test
   class HD,A1,A2,A6,A8 enc
-  class CP1,CP2 ok
+  class CP0,CP1,CP2 ok
 """,
       ["Le multicanal sort en E-AC3 quand le profil fixe audio_hd_codec = eac3, en AC3 sinon.",
        "Une piste transcodée voit son titre corrigé (codec, disposition, mention Atmos retirée) ; une piste recopiée n'est jamais retitrée."],
-      "core/decision.py:1594 decide_codec_audio · :1432 _transcode_spec · :1643 audio_greffee")
+      "core/decision.py:1658 decide_codec_audio · :1480 _transcode_spec · :1709 audio_greffee")
 
 piece("Décision audio", "5.3", "port",
       "Une piste qui ne sort pas en AAC est précédée d'un AAC stéréo, lu par défaut",
       "Piste AAC de secours (audio_aac_fallback), posée sur les pistes retenues après 5.2",
       """
 flowchart TD
-  G(["Piste retenue<br/>et sa décision 5.2"]) --> K{"audio_aac_fallback ?"}
+  G(["Piste retenue<br/>et sa décision 5.2"]) --> K{"audio_aac_fallback<br/>sans copier_pistes ?"}
   K -->|non| N1(["Pas de secours<br/>drapeaux de la source"])
   K -->|oui| C{"Sort en AAC ?<br/>recopiée ou transcodée"}
   C -->|oui| N2(["Pas de secours"])
@@ -387,7 +395,7 @@ flowchart TD
        "Le secours lit la même piste source ; son titre est corrigé (« FR E-AC3 5.1 Atmos » → « FR AAC 2.0 »).",
        "Une piste audio externe marquée par défaut garde la priorité. Les pistes greffées ne reçoivent pas de secours.",
        "Clé absente d'un profil : pas de secours. Les profils livrés l'activent."],
-      "core/decision.py:1559 _poser_secours_aac · :1537 sorties_audio · core/encoder.py:719 drapeaux_secours")
+      "core/decision.py:1623 _poser_secours_aac · :1601 sorties_audio · core/encoder.py:743 drapeaux_secours")
 
 # ── 6. Sous-titres, remux, conteneur ──────────────────────────────────────────
 piece("Sous-titres, remux et conteneur", "6.1", "port",
@@ -399,25 +407,28 @@ flowchart TD
   MAN -->|oui| KEEP
   MAN -->|non| TT{"Télétexte ?"}
   TT -->|oui| X1(["Écarté<br/>non transportable"])
-  TT -->|non| LG{"subtitle_languages<br/>défini ?"}
+  TT -->|non| CPS{"copier_pistes ?"}
+  CPS -->|oui| KEEP2
+  CPS -->|non| LG{"subtitle_languages<br/>défini ?"}
   LG -->|oui| LG2{"Langue inconnue<br/>ou voulue ?"}
   LG2 -->|non| X2(["Écarté"])
   LG2 -->|oui| DBL
   LG -->|non| DBL{"Image doublée par un texte<br/>même langue, même nature ?"}
   DBL -->|oui| X3(["PGS écarté"])
   DBL -->|non| KEEP["Retenu"]
-  KEEP --> OCR{"PGS ou VobSub fr/en<br/>seconv présent<br/>hors disque et DV ?"}
+  KEEP --> OCR{"PGS ou VobSub fr/en<br/>seconv présent, hors disque,<br/>DV et copier_pistes ?"}
   OCR -->|oui| OCR2(["SRT par OCR<br/>repli : PGS gardé"])
-  OCR -->|non| ASS{"ASS/SSA et ass_to_srt<br/>hors panneaux, chansons<br/>hors disque et DV ?"}
+  OCR -->|non| ASS{"ASS/SSA et ass_to_srt<br/>hors panneaux, chansons,<br/>disque, DV, copier_pistes ?"}
   ASS -->|oui| ASS2(["SRT converti<br/>repli : ASS gardé"])
   ASS -->|non| KEEP2(["Gardé tel quel"])
-  class MAN,TT,LG,LG2,DBL,OCR,ASS test
+  class MAN,TT,CPS,LG,LG2,DBL,OCR,ASS test
   class OCR2,ASS2,KEEP2 ok
   class X1,X2,X3 off
 """,
       ["Nature : un SRT forcé ne double qu'un PGS forcé, un SRT complet qu'un PGS complet. Sans langue déclarée, un PGS n'est jamais dit doublé.",
-       "« Hors DV » : ni STRIP_DV ni ENCODE_DV, chemins qui écrivent la sortie sans build_command."],
-      "core/decision.py:1974 decide_subtitles · :2027 _pgs_doubles · :2003 ocr_prevu · :2015 ass_converti · core/ocr.py · core/ass.py")
+       "« Hors DV » : ni STRIP_DV ni ENCODE_DV, chemins qui écrivent la sortie sans build_command.",
+       "copier_pistes garde tous les sous-titres transportables, PGS doublés compris, sans aucune conversion."],
+      "core/decision.py:2040 decide_subtitles · :2100 _pgs_doubles · :2073 ocr_prevu · :2086 ass_converti · core/ocr.py · core/ass.py")
 
 piece("Sous-titres, remux et conteneur", "6.2", "port",
       "Un SKIP devient REMUX dès qu'une piste ferait transcoder la chaîne de lecture",
@@ -440,7 +451,7 @@ flowchart TD
 """,
       ["Une piste écartée pour sa langue ne déclenche rien : le lecteur ne la choisit pas.",
        "Rappelé par chaque écran qui change les pistes (Pistes, Assistant, Aperçu)."],
-      "core/decision.py:2071 motifs_remux · :2100 ajuster_remux")
+      "core/decision.py:2144 motifs_remux · :2173 ajuster_remux")
 
 piece("Sous-titres, remux et conteneur", "6.3", "port",
       "Le MP4 est retenu quand tout y tient ; il cède au MKV plutôt que de perdre une piste",
@@ -465,8 +476,9 @@ flowchart TD
   class MKV,MP4 ok
 """,
       ["Un mux sans réencodage (SKIP + pistes greffées) sort toujours en .mux-iris.mkv, seul format de mkvmerge.",
-       "En sortie MKV, un mov_text de la source est converti en SRT : le muxeur Matroska de ffmpeg le refuse."],
-      "core/decision.py:628 needs_mkv · :598 sous_titres_ecartes · :580 _mkv_impose_par_l_audio")
+       "En sortie MKV, un mov_text de la source est converti en SRT : le muxeur Matroska de ffmpeg le refuse.",
+       "Une greffe sans perte n'est recopiée, donc n'impose le MKV, qu'avec preserve_hd_audio ou copier_pistes."],
+      "core/decision.py:630 needs_mkv · :600 sous_titres_ecartes · :580 _mkv_impose_par_l_audio")
 
 # ── 7. Nommage ────────────────────────────────────────────────────────────────
 piece("Nom de sortie", "7.1", "port",
@@ -507,7 +519,7 @@ flowchart TD
   F -->|oui| F2["TrueHD, DTS → AC3, E-AC3<br/>7.1 → 5.1, Atmos retiré"]
   F -->|non| G
   F2 --> G{"Super-<br/>résolution ?"}
-  G -->|oui| G2["720p → 1080p.upscaled"]
+  G -->|oui| G2["Définition du palier atteint<br/>+ upscaled : 480p → 1080p.upscaled"]
   G -->|non| H
   G2 --> H["Suffixe sans redite :<br/>.hevc-iris .h264-iris .av1-iris<br/>.dv-iris .hdr10-iris .remux-iris"]
   H --> J{"Collision ?<br/>source, disque ou lot"}
@@ -519,7 +531,7 @@ flowchart TD
 """,
       ["Exemple : Film.2160p.DV.HDR10.x265.TrueHD.7.1-GROUP devient Film.1080p.HDR10.E-AC3.5.1.hevc-iris.",
        "Le nom n'est jamais relu sur le disque après coup : figé une fois, il sert aussi à effacer une sortie partielle sans risque."],
-      "core/decision.py:705 _stem_a_jour · :418 suffixe_sans_redite · :1695 resoudre_sorties · core/scanner.py (stem_*)")
+      "core/decision.py:707 _stem_a_jour · :418 suffixe_sans_redite · :1761 resoudre_sorties · core/scanner.py (stem_*)")
 
 # ── 8. Exécution ──────────────────────────────────────────────────────────────
 piece("Exécution", "8.1", "port",
@@ -605,7 +617,7 @@ flowchart TD
       ["« Commande refusée » : sortie identique à la source, ou encodeur que le sondage du lancement a déjà refusé (la cause du sondage est affichée au lieu de l'erreur ffmpeg).",
        "Relance hors puce : un fichier fait de deux encodages collés change de paramètres en route ; les filtres sur la carte ne savent pas se reconstruire (« Error reinitializing filters »).",
        "Pas de relance si le fichier a été passé (S) ou le lot arrêté."],
-      "tui/screens/run.py:751-833 · core/encoder.py relancer_hors_puce")
+      "tui/screens/run.py:751-833 · core/encoder.py:532 relancer_hors_puce")
 
 piece("Exécution", "8.4", "land",
       "Les chemins Dolby Vision passent par dovi_tool et mkvmerge plutôt que par build_command",
@@ -653,6 +665,7 @@ flowchart TD
   N1 -->|non| N2{"Exécutable"}
   N2 -->|agrandissement| F1["ffmpeg à libplacebo<br/>+ Vulkan"]
   N2 -->|profil 5 converti| F1
+  N2 -->|SDR, Vulkan OK<br/>pilote accepté| F1
   N2 -->|autres cas| F3["ffmpeg principal"]
   F1 --> HW
   F3 --> HW{"Décodage"}
@@ -671,10 +684,11 @@ flowchart TD
   class E0 off
 """,
       ["Tout-carte exclu pour : SDR, Dolby Vision, hdr10_quality, désentrelacement, pixels non carrés, dimension impaire, source non décodable par la puce.",
-       "-hwaccel exclu pour : SDR (zscale), profil 5, agrandissement, vidéo recopiée, hdr10_quality.",
+       "-hwaccel exclu pour : SDR (libplacebo ou zscale), profil 5, agrandissement, vidéo recopiée, hdr10_quality.",
        "HEVC NVENC sort aussi en 10 bits en SDR si le sondage l'a ouvert ainsi (+0,1 à +0,4 point VMAF mesuré).",
+       "Tone mapping SDR sur la carte : ffmpeg à libplacebo présent, accepté par le pilote au lancement (dovi.ffmpeg_dv_pret) et essai Vulkan réussi (une fois par session, dovi.vulkan_ok) ; sinon Hable au processeur. RPU appliqué pour une source DV.",
        "hevc_mp4toannexb sur une copie : depuis le flux Annex B, le muxeur MP4 reconstruit un en-tête hvcC complet ; sans lui, ffmpeg en écrivait un vide, code de retour nul (IE-205)."],
-      "core/encoder.py:1117 build_command · :1592 hevc_mp4toannexb · filtre_tout_puce · regle_debit · _hdr10_quality")
+      "core/encoder.py:1142 build_command · :151 filtre_tonemap_sdr · :1621 hevc_mp4toannexb · core/dovi.py vulkan_ok, ffmpeg_dv_pret · filtre_tout_puce · regle_debit · _hdr10_quality")
 
 # ── 10. Contrôle ──────────────────────────────────────────────────────────────
 piece("Contrôle et fin", "10", "port",
@@ -691,7 +705,7 @@ flowchart TD
   C2 -->|oui| OK["Succès · vitesse<br/>mesurée enregistrée"]
   OK --> SKP{"Passé par S<br/>entre-temps ?"}
   SKP -->|oui| KEEPS(["Source gardée"])
-  SKP -->|non| DEL{"delete_source ?"}
+  SKP -->|non| DEL{"Suppression<br/>choisie ?"}
   DEL -->|non| KEEPS
   DEL -->|oui| DISC{"Titre de<br/>disque ?"}
   DISC -->|oui| KEEPS
@@ -706,8 +720,9 @@ flowchart TD
 """,
       ["ffmpeg peut rendre un code nul avec une piste audio amputée : le contrôle relit la sortie.",
        "Une sortie que ffprobe refuse d'ouvrir est un échec et la source reste (IE-205) ; un ffprobe absent ou une durée illisible ne font pas échouer.",
+       "Suppression choisie : X à l'accueil pour la session (confirmée, jamais écrite), ou le choix par fichier de l'écran Pistes, qui l'emporte.",
        "Les intermédiaires (audio à part, porteur, chapitres, SRT refaits, mux préalable) sont effacés dans tous les cas ; les pistes recalées seulement après un succès."],
-      "tui/screens/run.py:833-893 · :915 _supprimer_source · :896 _audio_vide · core/encoder.py:605 defaut_sortie")
+      "tui/screens/run.py:833-893 · :915 _supprimer_source · :896 _audio_vide · core/encoder.py:629 defaut_sortie")
 
 
 # ─── Rendu HTML ───────────────────────────────────────────────────────────────
@@ -720,9 +735,9 @@ SYNTHESE = [
     ("Deux outils bloquants",
      "Sans ffmpeg ni ffprobe, l'application s'arrête. Chaque outil optionnel absent (dovi_tool, mkvmerge, ffmpeg à libplacebo, seconv) ferme une branche précise de la décision, avec un message."),
     ("Un débit mesuré sur la vidéo seule",
-     "Le débit comparé à la cible exclut l'audio et les sous-titres. Une tolérance de 10 % ne joue que vers le haut : une source sous la cible n'est jamais réencodée pour son débit."),
+     "Le débit comparé à la cible exclut l'audio et les sous-titres. Une tolérance de 10 % ne joue que vers le haut : une source sous la cible n'est jamais réencodée pour son débit. Paliers et règles (H.264, 4K réduite, SD agrandie) sont mesurés."),
     ("Un ordre strict des cas vidéo",
-     "Débit inconnu, débit trop élevé, H.264 à convertir, définition trop grande, codec non lisible, puis retrait du RPU : le premier cas qui répond l'emporte. Le SKIP vient en dernier."),
+     "Débit inconnu, H.264 à convertir, débit trop élevé, définition trop grande, codec non lisible, puis retrait du RPU : le premier cas qui répond l'emporte. Le SKIP vient en dernier."),
     ("Un SKIP n'est pas définitif",
      "Il devient REMUX dès qu'une piste ferait transcoder la chaîne de lecture : audio à convertir, secours AAC à ajouter, sous-titre image doublé ou à l'OCR, ASS converti, SAR à déclarer."),
     ("Aucune piste perdue en silence",
@@ -918,10 +933,11 @@ def construire_html(date_doc: str) -> str:
 <section class="page text">
   <div class="run"><span>IRIS Encode · Arbre de décision</span><span>Annexe</span></div>
   <div class="exhibit">Annexe A</div>
-  <h2 class="action">Six gestes manuels modifient l'arbre ; chacun relance la décision</h2>
+  <h2 class="action">Sept gestes manuels modifient l'arbre ; chacun relance la décision</h2>
   <p class="sub">Les réglages explicites sont reposés avant chaque réanalyse (appliquer_reglages)</p>
   <table class="man">
     <tr><th>Écran</th><th>Geste</th><th>Effet sur l'arbre</th></tr>
+    <tr><td>Accueil</td><td>N · Niveau, Ctrl+U · Agrandir, X · Supprimer, B · Options</td><td>Choix de session, jamais écrits : niveau du preset (basic, standard, high), agrandissement des SD, suppression des sources (confirmée), options du preset en mode manuel. Le profil effectif en découle.</td></tr>
     <tr><td>Accueil</td><td>Cocher une ligne SKIP</td><td>Forcée en HEVC, ou en H.264 sous la tranche 1080p hors HDR, au débit source (<code>force_skip_to_encode</code>). Une ligne REMUX cochée part en remux.</td></tr>
     <tr><td>Pistes, Assistant</td><td>Cocher ou décocher des pistes</td><td>La sélection manuelle fait foi, sauf codec audio inconnu et télétexte ; l'ajustement SKIP ⇄ REMUX est refait.</td></tr>
     <tr><td>Pistes, Assistant</td><td>Changer le codec ou le débit</td><td><code>choisir_codec</code> ; H.264 sur une source HDR la fait passer en SDR.</td></tr>

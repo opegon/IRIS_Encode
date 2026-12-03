@@ -807,12 +807,14 @@ class TracksScreen(TableNavMixin, ColumnResizeMixin, Screen["TracksSelection | N
     def action_change_profile(self) -> None:
         """Ouvre le sélecteur de profils (même table que l'écran d'accueil)."""
         from .profile_picker import ProfilePickerScreen
-        profiles = self.app.profiles  # type: ignore[attr-defined]
+        profiles = self.app.profils_effectifs()  # type: ignore[attr-defined]
 
         def _on_pick(pid: str | None) -> None:
             if pid is None:
                 return
-            new_profile = profiles[pid]
+            # Le profil choisi pour ce fichier, avec les choix de la session
+            # (niveau, suppression…), comme le profil actif (IE-208).
+            new_profile = self.app.profil_effectif_de(pid)  # type: ignore[attr-defined]
             d = self._decision
             d.profile = new_profile
             d.video = decide_video(d.info, new_profile)

@@ -16,7 +16,6 @@ from core.decision import decide
 from core.profiles import Profile
 from core.scanner import AudioTrack, VideoInfo, stem_agrandi
 from tui.common import cellules_profil
-from tui.widgets.profile_form import _agrandir_cles, _agrandir_depuis_cles
 
 FF_DV  = "C:/iris/bin/dv/ffmpeg.exe"
 SHADER = Path("C:/iris/bin/shaders/ArtCNN_C4F16.glsl")
@@ -71,10 +70,17 @@ def test_marque_upscaled(stem, attendu):
 
 
 def test_nom_de_sortie_d_un_fichier_agrandi(tmp_path):
-    dec = decide(_info(tmp_path, "Film.720p.BluRay.x264-GRP.mkv", 1280, 720),
+    # Une SD (IE-207 : une 720p n'est plus agrandie).
+    dec = decide(_info(tmp_path, "Film.576p.DVDRip.x264-GRP.mkv", 720, 576),
                  _profil())
     assert dec.video.upscale is not None
-    assert dec.output_path.name == "Film.1080p.upscaled.BluRay.hevc-iris.mp4"
+    assert dec.output_path.name == "Film.1080p.upscaled.DVDRip.hevc-iris.mp4"
+
+
+def test_une_720p_n_est_plus_agrandie(tmp_path):
+    dec = decide(_info(tmp_path, "Film.720p.BluRay.x264-GRP.mkv", 1280, 720),
+                 _profil())
+    assert dec.video.upscale is None
 
 
 def test_nom_inchange_sans_agrandissement(tmp_path):
@@ -86,21 +92,8 @@ def test_nom_inchange_sans_agrandissement(tmp_path):
 
 
 # ─── Profil (D23, D24) ────────────────────────────────────────────────────────
-
-@pytest.mark.parametrize("choix, cles", [
-    ("off", {"upscale": False, "upscale_passes": 1}),
-    ("1",   {"upscale": True,  "upscale_passes": 1}),
-    ("2",   {"upscale": True,  "upscale_passes": 2}),
-])
-def test_un_choix_pour_deux_cles(choix, cles):
-    assert _agrandir_cles(choix) == cles
-    assert _agrandir_depuis_cles(cles["upscale"], cles["upscale_passes"]) == choix
-
-
-def test_deux_passes_sans_agrandissement_se_lit_non():
-    """Une clé `upscale_passes = 2` posée à la main sur un profil qui
-    n'agrandit pas ne vaut rien : le formulaire montre « non »."""
-    assert _agrandir_depuis_cles(False, 2) == "off"
+# Le choix « agrandir » a quitté le formulaire : c'est un réglage de session
+# (`G`, IE-208, tests/test_choix_session.py).
 
 
 @pytest.mark.parametrize("data, attendu, terne", [

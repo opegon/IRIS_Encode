@@ -148,6 +148,31 @@ _SDR_TONEMAP_FILTER = (
     "format=yuv420p"
 )
 
+def filtre_tonemap_sdr(decision: FileDecision) -> str:
+    """Le tone mapping d'un HDR10 ou d'un Dolby Vision vers le SDR (IE-208).
+
+    Sur la carte graphique par `libplacebo` (Vulkan, courbe BT.2390, RPU
+    appliqué pour un DV), comme le profil 5, quand le ffmpeg qui l'a est
+    installé et que Vulkan répond ; sinon sur le processeur
+    (`_SDR_TONEMAP_FILTER`, Hable).
+    """
+    from . import dovi
+    # Pas l'outil libplacebo si le pilote lui refuse l'encodeur (`dovi.refus_pilote`).
+    ffmpeg = dovi.ffmpeg_dv_pret()
+    if ffmpeg is None or not dovi.vulkan_ok(ffmpeg):
+        return _SDR_TONEMAP_FILTER
+    opts = (["apply_dolbyvision=1"] if decision.info.dv_profile is not None else [])
+    opts += ["tonemapping=bt.2390", "colorspace=bt709", "color_primaries=bt709",
+             "color_trc=bt709", "range=tv", "format=yuv420p"]
+    return "libplacebo=" + ":".join(opts)
+
+
+def _tonemap_gpu(decision: FileDecision) -> bool:
+    """Le tone mapping SDR passe-t-il par `libplacebo` ?"""
+    return (decision.video.dv_action == DVAction.SDR
+            and filtre_tonemap_sdr(decision) != _SDR_TONEMAP_FILTER)
+
+
 def filtre_p5(decision: FileDecision) -> str:
     """`libplacebo` d'un profil 5 converti : applique le RPU, réduit au besoin
     et rend du HDR10 (BT.2020, PQ) ou du SDR (BT.709, tone mapping BT.2390).
@@ -1170,9 +1195,13 @@ def build_command(
         from . import dovi
         if dovi.ffmpeg_dv() is None:
             raise ErreurAffichable(N_(
-                "{dv} → HDR10/SDR needs the Dolby Vision tool (ffmpeg with "
+                "{dv} → HDR10/SDR needs the libplacebo tool (ffmpeg with "
                 "libplacebo, in ./bin/dv/): without it, the colors come out "
                 "wrong."), dv=info.dv_label)
+        cmd = [dovi.ffmpeg_dv(), "-init_hw_device", "vulkan"]
+    elif _tonemap_gpu(decision) and vid.dv_action != DVAction.DV and not remux:
+        # Le tone mapping SDR sur la carte (IE-208) : même ffmpeg, même Vulkan.
+        from . import dovi
         cmd = [dovi.ffmpeg_dv(), "-init_hw_device", "vulkan"]
     else:
         cmd = [_ffmpeg_path]
@@ -1347,7 +1376,7 @@ def build_command(
         elif not info.pixels_non_carres and (info.width % 2 or info.height % 2):
             filtres.append("scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1")
         if vid.dv_action == DVAction.SDR:
-            filtres.append(_SDR_TONEMAP_FILTER)
+            filtres.append(filtre_tonemap_sdr(decision))
         if filtres:
             cmd += ["-vf", ",".join(filtres)]
 

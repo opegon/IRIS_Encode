@@ -1,317 +1,154 @@
-[movie_4k_high]
-bitrate_720p_kbps = 4000
-bitrate_1080p_kbps = 8000
-bitrate_4k_kbps = 12000
-keep_4k = true
-preset_encoder = "slow"
-hdr10_quality = "quality"
-dolby_vision = "hdr10"
-delete_source = false
-preserve_hd_audio = false
-audio_copy_compatible = true
-audio_aac_fallback = true
-container = "auto"
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
-audio_stereo_kbps = 192
-audio_surround_kbps = 640
-audio_surround_7_1_kbps = 768
-audio_hd_codec = "eac3"
+# Profils livrés (IE-208, `conception_presets_2026-11-29.md` § 2).
+# Quatre presets à niveaux et un profil à plat. Le niveau, l'agrandissement et
+# la suppression de la source se choisissent au lancement, pour la session.
+# Débits mesurés : docs/determination-debit.fr.md.
 
-[movie_4k_std]
-bitrate_720p_kbps = 3000
-bitrate_1080p_kbps = 5000
-bitrate_4k_kbps = 8000
-keep_4k = true
-preset_encoder = "medium"
-hdr10_quality = "compat"
-dolby_vision = "hdr10"
-delete_source = false
-preserve_hd_audio = false
-audio_copy_compatible = true
-audio_aac_fallback = true
-container = "auto"
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
-audio_stereo_kbps = 192
-audio_surround_kbps = 640
-audio_surround_7_1_kbps = 768
-audio_hd_codec = "eac3"
-
-[movie_4k_basic]
-bitrate_720p_kbps = 2000
-bitrate_1080p_kbps = 3500
-bitrate_4k_kbps = 5000
-keep_4k = true
-preset_encoder = "fast"
-hdr10_quality = "compat"
-dolby_vision = "hdr10"
-delete_source = false
-preserve_hd_audio = false
-audio_copy_compatible = true
-audio_aac_fallback = true
-container = "auto"
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
-audio_stereo_kbps = 192
-audio_surround_kbps = 640
-audio_surround_7_1_kbps = 768
-audio_hd_codec = "eac3"
-
-[movie_1080p_high]
-bitrate_720p_kbps = 4000
-bitrate_1080p_kbps = 8000
-bitrate_4k_kbps = 8000
+[serie]
+nom = "Series"
 keep_4k = false
-preset_encoder = "slow"
-hdr10_quality = "compat"
 dolby_vision = "hdr10"
-delete_source = false
+hdr10_quality = "compat"
+convert_h264 = true
 preserve_hd_audio = false
 audio_copy_compatible = true
 audio_aac_fallback = true
+ass_to_srt = true
 container = "auto"
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
-audio_stereo_kbps = 192
-audio_surround_kbps = 640
-audio_surround_7_1_kbps = 768
-audio_hd_codec = "eac3"
-
-[movie_1080p_std]
-bitrate_720p_kbps = 3000
-bitrate_1080p_kbps = 5000
-bitrate_4k_kbps = 5000
-keep_4k = false
-preset_encoder = "medium"
-hdr10_quality = "compat"
-dolby_vision = "hdr10"
-delete_source = false
-preserve_hd_audio = false
-audio_copy_compatible = true
-audio_aac_fallback = true
-container = "auto"
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
-audio_stereo_kbps = 192
-audio_surround_kbps = 640
-audio_surround_7_1_kbps = 768
-audio_hd_codec = "eac3"
-
-[movie_1080p_basic]
-bitrate_720p_kbps = 2000
-bitrate_1080p_kbps = 3500
-bitrate_4k_kbps = 3500
-keep_4k = false
-preset_encoder = "fast"
-hdr10_quality = "compat"
-dolby_vision = "hdr10"
-delete_source = false
-preserve_hd_audio = false
-audio_copy_compatible = true
-audio_aac_fallback = true
-container = "auto"
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
-audio_stereo_kbps = 192
-audio_surround_kbps = 640
-audio_surround_7_1_kbps = 768
-audio_hd_codec = "eac3"
-
-[series_high]
-bitrate_720p_kbps = 2000
-bitrate_1080p_kbps = 3000
-bitrate_4k_kbps = 3000
-keep_4k = false
-preset_encoder = "slow"
-hdr10_quality = "compat"
-dolby_vision = "hdr10"
-delete_source = false
-preserve_hd_audio = false
-audio_copy_compatible = true
-audio_aac_fallback = true
-container = "auto"
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
+audio_languages = ["fre", "eng"]
+subtitle_languages = ["fre", "eng"]
 audio_stereo_kbps = 192
 audio_surround_kbps = 448
 audio_surround_7_1_kbps = 640
 audio_hd_codec = "ac3"
-ass_to_srt = true
 
-[series_std]
+[serie.niveaux.basic]
 bitrate_720p_kbps = 1500
+bitrate_1080p_kbps = 2000
+preset_encoder = "medium"
+
+[serie.niveaux.standard]
+bitrate_720p_kbps = 2000
 bitrate_1080p_kbps = 2500
-bitrate_4k_kbps = 2500
-keep_4k = false
 preset_encoder = "medium"
-hdr10_quality = "compat"
-dolby_vision = "hdr10"
-delete_source = false
-preserve_hd_audio = false
-audio_copy_compatible = true
-audio_aac_fallback = true
-container = "auto"
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
-audio_stereo_kbps = 192
-audio_surround_kbps = 448
-audio_surround_7_1_kbps = 640
-audio_hd_codec = "ac3"
-ass_to_srt = true
 
-[series_basic]
-bitrate_720p_kbps = 1500
-bitrate_1080p_kbps = 2200
-bitrate_4k_kbps = 2200
-keep_4k = false
-preset_encoder = "fast"
-hdr10_quality = "compat"
-dolby_vision = "hdr10"
-delete_source = false
-preserve_hd_audio = false
-audio_copy_compatible = true
-audio_aac_fallback = true
-container = "auto"
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
-audio_stereo_kbps = 192
-audio_surround_kbps = 448
-audio_surround_7_1_kbps = 640
-audio_hd_codec = "ac3"
-ass_to_srt = true
-
-[anime]
-bitrate_720p_kbps = 1500
-bitrate_1080p_kbps = 2000
-bitrate_4k_kbps = 2000
-keep_4k = false
-preset_encoder = "fast"
-hdr10_quality = "compat"
-dolby_vision = "hdr10"
-delete_source = false
-preserve_hd_audio = false
-audio_copy_compatible = true
-audio_aac_fallback = true
-container = "auto"
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
-audio_stereo_kbps = 192
-audio_surround_kbps = 448
-audio_surround_7_1_kbps = 640
-audio_hd_codec = "ac3"
-ass_to_srt = true
-
-[upscale_1080p]
-bitrate_720p_kbps = 2000
+[serie.niveaux.high]
+bitrate_720p_kbps = 2500
 bitrate_1080p_kbps = 3500
-bitrate_4k_kbps = 3500
-keep_4k = false
-preset_encoder = "medium"
-hdr10_quality = "compat"
+preset_encoder = "slow"
+
+[serie_4k]
+nom = "Series 4K"
+keep_4k = true
 dolby_vision = "hdr10"
-delete_source = false
+hdr10_quality = "compat"
+convert_h264 = true
 preserve_hd_audio = false
 audio_copy_compatible = true
 audio_aac_fallback = true
+ass_to_srt = true
 container = "auto"
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
+audio_languages = ["fre", "eng"]
+subtitle_languages = ["fre", "eng"]
 audio_stereo_kbps = 192
 audio_surround_kbps = 448
 audio_surround_7_1_kbps = 640
 audio_hd_codec = "ac3"
-upscale = true
-upscale_passes = 1
-bitrate_480p_kbps = 1500
 
-[video_basic_delete]
+[serie_4k.niveaux.basic]
 bitrate_720p_kbps = 1500
 bitrate_1080p_kbps = 2000
-bitrate_4k_kbps = 2000
+bitrate_4k_kbps = 4000
+preset_encoder = "medium"
+
+[serie_4k.niveaux.standard]
+bitrate_720p_kbps = 2000
+bitrate_1080p_kbps = 2500
+bitrate_4k_kbps = 6000
+preset_encoder = "medium"
+
+[serie_4k.niveaux.high]
+bitrate_720p_kbps = 2500
+bitrate_1080p_kbps = 3500
+bitrate_4k_kbps = 8000
+preset_encoder = "slow"
+
+[film_1080p]
+nom = "Movie 1080p"
 keep_4k = false
-delete_source = true
-preset_encoder = "fast"
-dolby_vision = "sdr"
+dolby_vision = "hdr10"
+hdr10_quality = "compat"
+convert_h264 = true
 preserve_hd_audio = false
-audio_languages = [
-    "fre",
-    "eng",
-]
-subtitle_languages = [
-    "fre",
-    "eng",
-]
-audio_stereo_kbps = 192
-audio_surround_kbps = 448
-audio_surround_7_1_kbps = 640
 audio_copy_compatible = true
 audio_aac_fallback = true
-audio_hd_codec = "none"
+ass_to_srt = true
 container = "auto"
+audio_languages = ["fre", "eng"]
+subtitle_languages = ["fre", "eng"]
+audio_stereo_kbps = 192
+audio_surround_kbps = 640
+audio_surround_7_1_kbps = 768
+audio_hd_codec = "eac3"
+
+[film_1080p.niveaux.basic]
+bitrate_720p_kbps = 2000
+bitrate_1080p_kbps = 2000
+preset_encoder = "medium"
+
+[film_1080p.niveaux.standard]
+bitrate_720p_kbps = 3000
+bitrate_1080p_kbps = 3500
+preset_encoder = "medium"
+
+[film_1080p.niveaux.high]
+bitrate_720p_kbps = 4000
+bitrate_1080p_kbps = 5000
+preset_encoder = "slow"
+
+[film_4k_hdr10]
+nom = "Movie 4K HDR10"
+keep_4k = true
+dolby_vision = "hdr10"
+hdr10_quality = "compat"
+convert_h264 = true
+preserve_hd_audio = false
+audio_copy_compatible = true
+audio_aac_fallback = true
+ass_to_srt = true
+container = "auto"
+audio_languages = ["fre", "eng"]
+subtitle_languages = ["fre", "eng"]
+audio_stereo_kbps = 192
+audio_surround_kbps = 640
+audio_surround_7_1_kbps = 768
+audio_hd_codec = "eac3"
+
+[film_4k_hdr10.niveaux.basic]
+bitrate_720p_kbps = 2000
+bitrate_1080p_kbps = 2000
+bitrate_4k_kbps = 4000
+preset_encoder = "medium"
+
+[film_4k_hdr10.niveaux.standard]
+bitrate_720p_kbps = 3000
+bitrate_1080p_kbps = 3500
+bitrate_4k_kbps = 8000
+preset_encoder = "medium"
+
+[film_4k_hdr10.niveaux.high]
+bitrate_720p_kbps = 4000
+bitrate_1080p_kbps = 5000
+bitrate_4k_kbps = 12000
+preset_encoder = "slow"
+
+[video_basic]
+nom = "Video Basic"
+bitrate_720p_kbps = 1500
+bitrate_1080p_kbps = 2000
+keep_4k = false
+preset_encoder = "fast"
+dolby_vision = "hdr10"
+hdr10_quality = "compat"
+convert_h264 = true
+container = "auto"
+copier_pistes = true

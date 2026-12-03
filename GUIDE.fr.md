@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'utilisation
 
-**Version** : 0.9.3.15
+**Version** : 0.9.3.21
 **Date** : 2026-11-09
 
 *[English version: GUIDE.md](GUIDE.md)*
@@ -199,6 +199,10 @@ chemin  = '\\10.0.0.10\Films'
 | `F1` / `F2` | Aperçu / Encoder la sélection |
 | `R` | Encoder récursivement le dossier sous le curseur |
 | `F4` / `F5` | Choisir un profil / gérer les profils |
+| `N` | **Niveau** du profil : basic → standard → high, pour la session (§ 2.7) |
+| `Ctrl+U` | **Agrandir** les sources SD en 1080p, pour la session |
+| `X` | **Supprimer les sources** après un encodage réussi, pour la session — demande confirmation |
+| `B` | Mode manuel : **options du profil pour la session**, ou les enregistrer comme profil (§ 2.7) |
 | `Ctrl+O` | Options (langue, dossiers, après le lot…) — aussi depuis la liste des volumes, dès le lancement, où la barre d'état nomme le profil actif. En mode assistant, le pied d'un dossier n'annonce que le parcours, mais `F4`, `F5` et `Ctrl+O` répondent toujours |
 | `J` | **Joindre** les fichiers cochés bout à bout en un seul (§ 2.1bis) |
 | `U` | **Télécharger une vidéo YouTube** (§ 3.8) |
@@ -449,13 +453,13 @@ pas. `C` sert pour ces cas-là.
 | `K` | Extrait de comparaison : une passe contre deux passes, sur ce fichier |
 | `F2` | Lancer l'encodage — `↵` ne lance rien, par sécurité |
 
-**Agrandissement** (super-résolution) : une source plus petite que le 1080p
-monte au plus haut cadre — 480p, 720p ou 1080p — qu'elle atteint à ×2,7 au
-plus ; un DVD va en 1080p. En deux passes, la cible est toujours le 1080p :
-plus net sur un DVD, 4 à 5 fois plus lent. La colonne Action affiche
-`→ HEVC ↑1080p` (`×2` en deux passes), la colonne Résolution
-`720x400→1920x1066`, et le nom de sortie l'annonce : `Film.720p` devient
-`Film.1080p.upscaled`. Il faut un ffmpeg avec `libplacebo`, le shader
+**Agrandissement** (super-résolution) : une SD (576 lignes au plus) monte au
+plus haut cadre — 480p, 720p ou 1080p — qu'elle atteint à ×2,7 au plus ; un
+DVD va en 1080p, à 2 500k. Une 720p n'est pas agrandie. En deux passes, la
+cible est toujours le 1080p : plus net sur un DVD, 4 à 5 fois plus lent. La
+colonne Action affiche `→ HEVC ↑1080p` (`×2` en deux passes), la colonne
+Résolution `720x400→1920x1066`, et le nom de sortie l'annonce : `Film.576p`
+devient `Film.1080p.upscaled`. Il faut un ffmpeg avec `libplacebo`, le shader
 qu'IRIS propose d'installer au lancement, et une carte graphique que Vulkan
 sait utiliser ; sinon, ou pour une source HDR, une notification en donne la
 raison et la ligne garde sa définition.
@@ -554,22 +558,49 @@ service. La liste est exactement celle
 de `profiles.toml`, dans l'ordre du fichier : vous pouvez l'éditer à la main,
 l'application ne rajoute ni ne réordonne rien. Tous les profils s'effacent,
 sauf le dernier de la liste. Renommer un profil se fait dans le fichier : le
-champ **Nom** du formulaire ne se saisit qu'à la création. Un profil marqué `⚠ suppr.` efface le fichier
-source après un encodage réussi — à vérifier avant de lancer un lot.
+champ **Nom** du formulaire ne se saisit qu'à la création.
 
-La section **Agrandissement** du formulaire règle le choix par défaut pour les
-fichiers du profil (non / une passe / deux passes) et le débit 480p, celui des
-sources montées en 480p. La colonne **Agrandir** de la liste affiche `↑` (une
-passe) ou `↑ ×2`.
+**Presets et niveaux.** IRIS livre quatre presets — **Série**, **Série 4K**,
+**Film 1080p**, **Film 4K HDR10** — et **Video Basic**, qui réencode la vidéo
+mais recopie toutes les pistes audio et de sous-titres telles quelles, toutes
+langues comprises (case « recopier toutes les pistes telles quelles » du
+formulaire). Chaque preset a trois
+niveaux, basic, standard et high, qui changent les débits et la lenteur de
+l'encodeur. Le niveau se choisit sur l'accueil avec `N`, pour la session :
+chaque lancement repart sur **standard**. Deux autres choix valent aussi pour
+la session seulement, et ne s'enregistrent jamais : `Ctrl+U` agrandit les
+sources SD, `X` supprime les sources après un encodage réussi (une
+confirmation le demande ; la barre du profil l'affiche alors en orange). Le
+premier lancement de la v0.9.3.17 remplace les anciens profils par ces presets
+et le dit : votre ancien fichier reste sous `profiles.toml.avant-presets`.
+
+Éditer un preset (`E`) montre ses valeurs **au niveau de la session** et les
+enregistre à ce niveau ; une valeur commune aux trois niveaux reste commune.
+Une copie (`C`) part du niveau de la session et donne un profil sans niveaux.
+La liste affiche ce que chaque profil appliquerait dans la session.
+
+**Mode manuel : options de session** (`B` sur l'accueil). Le formulaire du
+profil actif s'ouvre au niveau de la session : `Ctrl+S` applique les valeurs
+changées pour la session seulement (un `✎` le signale dans la barre du profil,
+et choisir un autre profil les abandonne), `Esc` ne change rien. Pour les
+garder, saisissez un identifiant en bas du formulaire et faites `Ctrl+N` : un
+nouveau profil est enregistré avec ces réglages, sans la suppression ni
+l'agrandissement, et devient le profil actif.
+
+Le formulaire règle le débit 480p, celui des sources montées en 480p.
+L'agrandissement, lui, s'active avec `Ctrl+U` ; deux passes se règlent dans
+`profiles.toml` (`upscale_passes = 2`). La colonne **Agrandir** de la liste
+affiche `↑` (une passe) ou `↑ ×2`.
 
 **Convertir le H.264 en HEVC** (section « Quand réencoder », désactivé par
-défaut) : en 1080p et au-delà, un fichier H.264 sous le seuil du profil n'est
-plus laissé tel quel, mais converti en HEVC à une part de son propre débit —
-70 % par défaut : un H.264 à 5000k sort en HEVC à 3500k, jamais au-dessus de
-la cible du profil. Sous le **Plancher H.264** (2500k par défaut), le fichier
-reste tel quel : une génération de perte de plus ne vaut pas si peu de place.
-Sous 1080p, le H.264 reste la sortie et rien ne change. L'aperçu donne la
-raison : « H.264 5000k → HEVC 3500k (70% de la source) ».
+défaut) : en 1080p et au-delà, un fichier H.264 n'est plus laissé tel quel,
+mais converti en HEVC à une part de son propre débit — 85 % sous 5 Mb/s, 70 %
+au-dessus, raccordés à 4 250k, jamais au-dessus de la cible du profil : un
+H.264 à 4000k sort en HEVC à 3400k. Sous le **Plancher H.264** (3000k par
+défaut), le fichier reste tel quel : une génération de perte de plus y laisse
+des traces. Sous 1080p, le H.264 reste la sortie et rien ne change. L'aperçu
+donne la raison : « H.264 4000k → HEVC 3400k (85% de la source) ». D'où
+viennent ces valeurs : [Détermination du bon débit](docs/determination-debit.fr.md).
 
 ---
 
@@ -628,8 +659,9 @@ Deux choses à savoir avant de lancer :
   compris le sort des langues. Vérifiez-les sur un fichier seul (`T`) avant de
   lancer un lot.
 
-Un profil marqué `⚠ suppr.` efface chaque source après un encodage réussi. Sur
-une arborescence entière, relisez ce point deux fois.
+Quand la suppression des sources est activée (`X`, barre du profil en orange),
+chaque source est effacée après un encodage réussi. Sur une arborescence
+entière, relisez ce point deux fois.
 
 ### 3.3 Rendre lisible un 4K Dolby Vision qui bloque à la lecture
 
@@ -673,8 +705,13 @@ sous la ligne vidéo. Trois causes possibles :
 - **la source est en Dolby Vision profil 5 ou 8.4.** Leur couche de base n'est
   pas du HDR10 ; il n'y a rien à quoi rattacher les métadonnées. Rien à faire —
   sinon passer le profil en `hdr10` ou `sdr` si la taille prime. Un profil 5
-  ainsi converti demande l'**outil Dolby Vision** (README, outils optionnels) :
+  ainsi converti demande l'**outil libplacebo** (README, outils optionnels) :
   sans lui, le fichier est en `SKIP` plutôt que de sortir vert et violet.
+  De même quand l'outil exige un pilote NVIDIA plus récent que celui
+  installé : IRIS le dit au lancement (« Carte graphique », avec la version
+  de pilote exigée) ; le tone mapping SDR passe alors sur le processeur et
+  l'agrandissement est indisponible. Mettez le pilote à jour pour lever ce
+  refus.
 - **dovi_tool ou mkvmerge manquent.** Relancez le preflight.
 
 À savoir avant de lancer un lot :
@@ -701,7 +738,7 @@ sous-titres**. Le profil décide ce qui traverse.
 |---|---|
 | **Langues** | Pistes audio conservées, par code ISO — `fre, eng` |
 | **Langues sous-titres** | Idem pour les sous-titres. **Vide = toutes** |
-| **Convertir l'ASS en SRT** | Les sous-titres ASS/SSA deviennent des SRT : Jellyfin ne les incruste plus. Styles et polices jointes partent ; italique, gras et position haute restent. Une piste « Signs » ou « Songs » reste en ASS. Activé dans les profils livrés de séries et d'animé, désactivé ailleurs |
+| **Convertir l'ASS en SRT** | Les sous-titres ASS/SSA deviennent des SRT : Jellyfin ne les incruste plus. Styles et polices jointes partent ; italique, gras et position haute restent. Une piste « Signs » ou « Songs » reste en ASS. Activé dans les quatre presets livrés, désactivé ailleurs |
 
 Les deux jeux de codes ISO sont réconciliés : écrire `fre` retient aussi les
 pistes étiquetées `fra`, et de même pour `ger`/`deu`, `dut`/`nld`, `cze`/`ces`.

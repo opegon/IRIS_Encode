@@ -173,12 +173,12 @@ def test_choix_par_fichier_dans_les_deux_sens():
     assert decide_video(info, _profil(), passes=2).upscale.passes == 2
 
 
-def test_zone_morte_garde_la_definition_en_tranche_1080p():
-    # 1500×800 : rabattu en 720p par les seuils classiques ; la règle l'agrandit.
-    assert decide_video(_info(1500, 800), _profil()).upscale is not None
-    v = decide_video(_info(1700, 960, bitrate=6_000_000), _profil())
-    assert v.upscale is None
-    assert (v.target_width, v.target_height, v.target_bitrate) == (1700, 960, 2_500_000)
+def test_au_dela_de_576_lignes_decision_classique():
+    # IE-207 : agrandissement réservé aux SD. 1500×800 et 1700×960 reçoivent
+    # la décision classique, comme sans agrandissement (rabattues en 720p).
+    for w, h in ((1500, 800), (1700, 960)):
+        info = _info(w, h, bitrate=6_000_000)
+        assert decide_video(info, _profil()) == _decide_video_classique(info, _profil())
 
 
 def test_source_trop_petite_reste_native_en_tranche_480p():
@@ -197,7 +197,7 @@ def test_sans_libplacebo_pas_de_repli():
 
 
 def test_source_hdr_exclue():
-    v = decide_video(_info(1280, 720, codec="hevc", color_transfer="smpte2084"),
+    v = decide_video(_info(720, 576, codec="hevc", color_transfer="smpte2084"),
                      _profil())
     assert v.upscale is None
     assert "HDR" in v.reason

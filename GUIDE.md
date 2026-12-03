@@ -1,6 +1,6 @@
 # IRIS ENCODE — User guide
 
-**Version**: 0.9.3.15
+**Version**: 0.9.3.21
 **Date**: 2026-11-09
 
 *[Version française : GUIDE.fr.md](GUIDE.fr.md)*
@@ -197,6 +197,10 @@ chemin  = '\\10.0.0.10\Films'
 | `F1` / `F2` | Dry run / Encode the checked files |
 | `R` | Encode the folder under the cursor, recursively |
 | `F4` / `F5` | Choose a profile / manage profiles |
+| `N` | Profile **level**: basic → standard → high, for the session (§ 2.7) |
+| `Ctrl+U` | **Upscale** SD sources to 1080p, for the session |
+| `X` | **Delete the sources** after a successful encode, for the session — asks for confirmation |
+| `B` | Manual mode: **profile options for the session**, or save them as a profile (§ 2.7) |
 | `Ctrl+O` | Options (language, folders, after the batch…) — also from the list of volumes, right at startup, where the status bar names the active profile. In guided mode, the footer of a folder only shows the guided path, but `F4`, `F5` and `Ctrl+O` still respond |
 | `J` | **Join** the checked files end to end into one (§ 2.1bis) |
 | `U` | **Download a YouTube video** (§ 3.8) |
@@ -440,12 +444,13 @@ is there for those cases.
 | `K` | Comparison sample: one pass against two passes, on this file |
 | `F2` | Start encoding — `↵` starts nothing, on purpose |
 
-**Upscaling** (super-resolution): a source smaller than 1080p goes up to the
-highest frame — 480p, 720p or 1080p — it reaches at ×2.7 at most; a DVD goes
-to 1080p. Two passes always aim at 1080p: sharper on a DVD, 4 to 5 times
-slower. The Action column shows `→ HEVC ↑1080p` (`×2` in two passes), the
-Resolution column `720x400→1920x1066`, and the output name says it:
-`Movie.720p` becomes `Movie.1080p.upscaled`. It needs an ffmpeg with
+**Upscaling** (super-resolution): an SD source (576 lines at most) goes up to
+the highest frame — 480p, 720p or 1080p — it reaches at ×2.7 at most; a DVD
+goes to 1080p, at 2,500k. A 720p source is not upscaled. Two passes always aim
+at 1080p: sharper on a DVD, 4 to 5 times slower. The Action column shows
+`→ HEVC ↑1080p` (`×2` in two passes), the Resolution column
+`720x400→1920x1066`, and the output name says it: `Movie.576p` becomes
+`Movie.1080p.upscaled`. It needs an ffmpeg with
 `libplacebo`, the shader IRIS offers to install at startup, and a graphics card
 that Vulkan can use; otherwise, or for an HDR source, a notice gives the reason
 and the row keeps its resolution.
@@ -544,22 +549,48 @@ for that service.
 The list is exactly that of `profiles.toml`, in the file's order: you can edit
 it by hand, the application adds or reorders nothing. Every profile can be
 deleted except the last one in the list. Renaming a profile is done in the
-file: the form's **Identifier** field can only be typed at creation. A profile
-marked `⚠ del.` deletes the source file after a successful encode — check it
-before starting a batch.
+file: the form's **Identifier** field can only be typed at creation.
 
-The form's **Upscaling** section sets the default for the profile's files
-(no / one pass / two passes) and the 480p bitrate, used by sources brought up
-to 480p. The **Upscale** column of the list shows `↑` (one pass) or `↑ ×2`.
+**Presets and levels.** IRIS ships four presets — **Series**,
+**Series 4K**, **Movie 1080p**, **Movie 4K HDR10** — and **Video Basic**,
+which re-encodes the video but copies every audio and subtitle track as it is,
+whatever its language (the form's "copy all tracks as they are" box).
+Each preset has three levels, basic, standard and high, which change the
+bitrates and how slow the encoder is. The level is chosen on the Home screen
+with `N`, for the session: each launch starts again at **standard**. Two other
+choices also last for the session only and are never saved: `Ctrl+U` upscales
+SD sources, `X` deletes the sources after a successful encode (it asks for
+confirmation; the profile bar then shows it in orange). The first launch of
+v0.9.3.17 replaces the old profiles with these presets and says so: your
+previous file stays as `profiles.toml.avant-presets`.
+
+Editing a preset (`E`) shows its values **at the session's level** and saves
+them at that level; a value common to the three levels stays common. A copy
+(`C`) starts from the session's level and gives a profile without levels. The
+list shows what each profile would apply in the session.
+
+**Manual mode: session options** (`B` on the Home screen). The form of the
+active profile opens at the session's level: `Ctrl+S` applies the changed
+values for the session only (a `✎` in the profile bar shows it, and choosing
+another profile drops them), `Esc` changes nothing. To keep them, type an
+identifier at the bottom of the form and press `Ctrl+N`: a new profile is saved
+with those settings, without deletion or upscaling, and becomes the active
+profile.
+
+The form sets the 480p bitrate, used by sources brought up to 480p. Upscaling
+itself is turned on with `Ctrl+U`; two passes are set in `profiles.toml`
+(`upscale_passes = 2`). The **Upscale** column of the list shows `↑` (one
+pass) or `↑ ×2`.
 
 **Convert H.264 to HEVC** (section "When to re-encode", off by default): in
-1080p and above, an H.264 file under the profile's threshold is no longer left
-as it is, but converted to HEVC at a share of its own bitrate — 70% by
-default, so an H.264 at 5000k comes out in HEVC at 3500k, never above the
-profile's target. Below the **H.264 floor** (2500k by default), the file stays
-as it is: one more generation of loss is not worth so little space. Under
-1080p, H.264 remains the output and nothing changes. The dry run gives the
-reason: "H.264 5000k → HEVC 3500k (70% of the source)".
+1080p and above, an H.264 file is no longer left as it is, but converted to
+HEVC at a share of its own bitrate — 85% below 5 Mb/s, 70% above, joined at
+4,250k, never above the profile's target: an H.264 at 4000k comes out in HEVC
+at 3400k. Below the **H.264 floor** (3000k by default), the file stays as it
+is: one more generation of loss leaves visible traces there. Under 1080p,
+H.264 remains the output and nothing changes. The dry run gives the reason:
+"H.264 4000k → HEVC 3400k (85% of the source)". Where these values come from:
+[Choosing the right bitrate](docs/determination-debit.md).
 
 ---
 
@@ -618,8 +649,8 @@ Two things to know before starting:
   what happens to each language. Check them on a single file (`T`) before
   starting a batch.
 
-A profile marked `⚠ del.` deletes each source after a successful encode. On a
-whole folder tree, read this twice.
+When source deletion is on (`X`, profile bar in orange), each source is
+deleted after a successful encode. On a whole folder tree, read this twice.
 
 ### 3.3 Making a 4K Dolby Vision that stalls at playback playable
 
@@ -663,8 +694,12 @@ video row. Three possible causes:
 - **the source is Dolby Vision profile 5 or 8.4.** Their base layer is not
   HDR10; there is nothing to attach the metadata to. Nothing to do — except set
   the profile to `hdr10` or `sdr` if size comes first. A profile 5 converted
-  this way needs the **Dolby Vision tool** (README, optional tools): without
+  this way needs the **libplacebo tool** (README, optional tools): without
   it, the file is marked `SKIP` rather than coming out green and purple.
+  The same happens when the tool needs a newer NVIDIA driver than the one
+  installed: IRIS says so at startup ("Graphics card", with the driver
+  version required); SDR tone mapping then runs on the processor and
+  upscaling is unavailable. Update the driver to lift it.
 - **dovi_tool or mkvmerge is missing.** Run the preflight again.
 
 Before starting a batch, know that:
@@ -691,7 +726,7 @@ profile decides what goes through.
 |---|---|
 | **Languages** | Audio tracks kept, by ISO code — `fre, eng` |
 | **Subtitle languages** | Same for subtitles. **Empty = all** |
-| **Convert ASS to SRT** | ASS/SSA subtitles become SRT: Jellyfin no longer burns them in. Styles and attached fonts are dropped; italics, bold and top placement stay. A "Signs" or "Songs" track stays in ASS. On in the shipped series and anime profiles, off elsewhere |
+| **Convert ASS to SRT** | ASS/SSA subtitles become SRT: Jellyfin no longer burns them in. Styles and attached fonts are dropped; italics, bold and top placement stay. A "Signs" or "Songs" track stays in ASS. On in the four shipped presets, off elsewhere |
 
 The two sets of ISO codes are reconciled: writing `fre` also keeps tracks
 labeled `fra`, and the same for `ger`/`deu`, `dut`/`nld`, `cze`/`ces`.

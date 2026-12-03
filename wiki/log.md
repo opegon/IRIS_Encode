@@ -750,3 +750,69 @@ HDR10 1080p d'un épisode WEB en DV profil 5 (référence FFV1 par le filtre
 en SDR, +6,7 sur le 1er centile d'une scène sombre SDR. Courbe HDR presque
 plate, peut-être par insensibilité de VMAF au PQ (supposé). Pages
 modifiées : [[codecs-video]], [[questions-ouvertes]].
+
+## [2026-11-27] ingest | VMAF de NVENC selon le débit : données complètes
+
+Relevé brut [[2026-11-27-vmaf-debits-complement]] : les 56 encodages du banc
+du 2026-11-26, dont 16 à 2 200k et 8 000k absents du premier relevé, avec
+5e centile et PSNR-Y. De 5 000k à 8 000k : +0,4 à +0,6 VMAF en HDR, +0,2 à
++1,7 en SDR ; constats du 2026-11-26 inchangés. Page modifiée :
+[[codecs-video]].
+
+## [2026-11-28] ingest | VMAF de NVENC selon le débit, 2160p HDR10
+
+Relevé brut [[2026-11-28-vmaf-debits-4k]] : 32 encodages `hevc_nvenc`
+`medium` main10 de 3 000 à 20 000k sur les quatre extraits HDR10 du banc
+1080p, gardés en 2160p. Banc lancé le 2026-11-26, interrompu à 29 points,
+achevé ce jour ; jamais consigné jusque-là. Modèle 4K : 97,1 à 8 000k,
+97,9 à 12 000k, 98,8 à 20 000k, sans coude ; 1er centile de la scène sombre
++2,7 de 8 000 à 12 000k. Page modifiée : [[codecs-video]].
+
+## [2026-11-28] ingest | Palier « basic » : HDR mesuré et vu, SDR en cours
+
+Note de suivi [[2026-11-28-debits-basic]], tenue au fil de la série. HDR vers
+le bas (1 000-1 800k en 1080p, 1 500-2 500k en 4K) et planches à l'œil :
+VMAF ne voit pas la bouillie en HDR 1080p, l'œil si. Limites basses retenues
+par l'utilisateur, non appliquées : 1 500k (1080p), 3 000k (4K). SDR 1080p
+(*Everything Everywhere*, *Redux Redux*) et 4K (*Tears of Steel*, master Xiph)
+en cours.
+
+## [2026-11-29] ingest | Débit d'une 4K ramenée en 1080p (banc lancé)
+
+Note de suivi [[2026-11-29-reduction-4k-1080p]], tenue au fil du banc. Cas de
+l'utilisateur : 4K HEVC à environ 3 300k, profil 1080p ; la règle actuelle
+réencode au débit de la source (taille inchangée). Hypothèse testée : cible =
+source ÷ 2, bornée 2 000k – palier. Sources : *The Equalizer 2* (HDR10) et
+*Jurassic World Rebirth* (SDR), trois extraits chacun, 1 600 à 3 300k.
+
+## [2026-11-29] ingest | Cadence déclarée fausse (200 i/s pour 25)
+
+Relevé brut [[2026-11-29-cadence-declaree-fausse]] : un MKV HDTV 720p déclare
+une durée d'image de 5 ms ; NVENC répartit la cible sur 200 i/s et sort à
+272k pour 2 000k demandés. `-r 25` corrige (2 125k, aucune image perdue).
+IRIS ne pose pas de cadence : défaut *supposé*, entrée TODO IE-209.
+Aussi : bancs [[2026-11-29-reduction-4k-1080p]] (complet) et
+[[2026-11-29-agrandissement-720p]] (en cours).
+
+## [2026-11-29] ingest | Bancs réduction 4K → 1080p et agrandissement : terminés
+
+Notes figées [[2026-11-29-reduction-4k-1080p]] (24 points, 4 planches) et
+[[2026-11-29-agrandissement-720p]] (40 points, 4 planches). Réduction :
+« source ÷ 2 » fait des blocs en SDR (*Jurassic World*, scène de nuit sur
+l'eau) ; proposition non décidée : cible = min(palier, max(2 000k, 0,75 ×
+source)). Agrandissement : en 720p, la super-résolution ne fait pas mieux que
+le lecteur à débit égal et à peine mieux au palier 1080p ; en SD, le gain se
+voit, 2 500k le garde. Pages de synthèse non mises à jour : les propositions
+attendent la décision de l'utilisateur (IE-207 / IE-208).
+
+## [2026-11-29] ingest | Conversion H.264 → HEVC : quel rapport (banc terminé)
+
+Décisions de l'utilisateur (soir), non appliquées : réduction 4K → 1080p à
+`min(palier, max(2 000k, 0,85 × source))` (« conservateur en qualité » ; 0,75
+n'avait pas été vu à l'œil) ; pas de super-résolution en 720p, SD agrandie
+vers ≈ 2 500k. Puis question sur un H.264 1080p à 4 000k : le CAS 1 ignore le
+codec (saut de sortie en profil standard). Note [[2026-11-29-conversion-h264-hevc]] :
+rapport 0,85 / 0,70 / 0,55 mesuré sur sources réelles et fabriquées, planches ;
+0,85 seul sans défaut visible. Rapport daté
+`rapport_conversion_h264_2026-11-29.md` (titres neutralisés, courbes SVG).
+[[codecs-video]] non mis à jour : décision attendue (IE-207).

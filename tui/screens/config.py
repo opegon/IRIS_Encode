@@ -17,7 +17,7 @@ from textual.widgets import Button, DataTable, Static
 
 from core.i18n import N_, _, pgettext
 from core import profiles as prof_mod
-from core.profiles import Profile
+from core.profiles import Profile, reporter_saisie, vue_niveau
 from ..common import (barre_etat, cellules_profil, profil_colonnes,
                       largeurs_colonnes, actions_ecran, footer_line2, raccourcis,
                       retour_accueil)
@@ -118,7 +118,8 @@ class ConfigScreen(TableNavMixin, Screen[bool]):
     def _build_table(self) -> None:
         table    = self.query_one(DataTable)
         table.clear(columns=True)
-        profiles = self._app.profiles
+        # Ce que chaque profil appliquerait dans la session (niveau compris).
+        profiles = self._app.profils_effectifs()
         active   = self._app.active_profile_id
 
         entetes = profil_colonnes() + [_("Actions")]
@@ -268,18 +269,21 @@ class ConfigScreen(TableNavMixin, Screen[bool]):
 
         form     = self.query_one(ProfileForm)
         profiles = self._app.profiles
+        # Un preset à niveaux se montre au niveau de la session (IE-208) ;
+        # une copie ou un nouveau profil en part, à plat.
+        niveau = self._app.reglages.niveau
         if copie:
             form.load(nom_de_copie(profile_id, profiles),
-                      profiles[profile_id].data.copy(), is_new=True,
+                      vue_niveau(profiles[profile_id], niveau), is_new=True,
                       ids_pris=profiles)
         elif is_new:
             # Le profil actif sert de point de départ : le nom codé en dur
             # qui tenait ici levait un KeyError dès que le fichier ne le
             # décrivait plus.
-            default_data = profiles[self._app.active_profile_id].data.copy()
+            default_data = vue_niveau(profiles[self._app.active_profile_id], niveau)
             form.load("", default_data, is_new=True, ids_pris=profiles)
         else:
-            form.load(profile_id, profiles[profile_id].data, is_new=False)
+            form.load(profile_id, vue_niveau(profiles[profile_id], niveau), is_new=False)
 
     def _close_form(self) -> None:
         self._form_mode = False
@@ -296,8 +300,9 @@ class ConfigScreen(TableNavMixin, Screen[bool]):
         if is_new:
             profiles[msg.profile_id] = Profile(id=msg.profile_id, data=msg.data)
         else:
-            p = profiles[msg.profile_id]
-            p.data.update(msg.data)
+            # Chaque valeur retourne à sa place : table du niveau ou à plat.
+            profiles[msg.profile_id] = reporter_saisie(
+                profiles[msg.profile_id], self._app.reglages.niveau, msg.data)
 
         # Activer le profil sauvegardé et écrire
         self._app.active_profile_id = msg.profile_id

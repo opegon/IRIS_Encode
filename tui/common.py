@@ -641,6 +641,7 @@ def cellules_profil(nom: str, prof, actif: bool) -> list[Text]:
     garde  = prof.data.get("keep_4k", False)
     suppr  = prof.data.get("delete_source", False)
     hd     = prof.data.get("preserve_hd_audio", False)
+    nom    = prof.nom if prof.data.get("nom") else nom   # nom affiché, traduit s'il est livré
     return [
         Text(f"{nom} ✓" if actif else nom,
              style="bold green" if actif else "bold", no_wrap=True),

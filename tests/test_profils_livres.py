@@ -92,6 +92,8 @@ CHAMPS_CONNUS = {
     "upscale", "upscale_passes", "bitrate_480p_kbps",      # IE-169
     "ass_to_srt",                                          # IE-204
     "audio_aac_fallback",
+    "convert_h264", "h264_min_kbps",                       # IE-202
+    "nom", "copier_pistes", "bitrate_upscale_sd_kbps",     # IE-207, IE-208
 }
 
 TYPES = {
@@ -104,6 +106,8 @@ TYPES = {
     "audio_hd_codec": str, "container": str,
     "upscale": bool, "upscale_passes": int, "bitrate_480p_kbps": int,
     "ass_to_srt": bool, "audio_aac_fallback": bool,
+    "convert_h264": bool, "h264_min_kbps": int,
+    "nom": str, "copier_pistes": bool, "bitrate_upscale_sd_kbps": int,
 }
 
 DOMAINES = {
@@ -118,7 +122,26 @@ DOMAINES = {
 
 
 def _livres() -> dict:
-    return tomllib.loads(pm.PROFILS_LIVRES_PATH.read_text(encoding="utf-8"))
+    """Chaque preset à chacun de ses niveaux, à plat (« serie/high ») ; un
+    profil sans niveaux tel quel. C'est ce que lit le moteur (IE-208)."""
+    bruts = tomllib.loads(pm.PROFILS_LIVRES_PATH.read_text(encoding="utf-8"))
+    vus = {}
+    for pid, data in bruts.items():
+        commun = {cle: val for cle, val in data.items() if cle != "niveaux"}
+        if "niveaux" not in data:
+            vus[pid] = commun
+        for niveau, table in data.get("niveaux", {}).items():
+            vus[f"{pid}/{niveau}"] = {**commun, **table}
+    return vus
+
+
+def test_chaque_preset_a_ses_trois_niveaux_et_rien_d_autre():
+    bruts = tomllib.loads(pm.PROFILS_LIVRES_PATH.read_text(encoding="utf-8"))
+    for pid, data in bruts.items():
+        if "niveaux" in data:
+            assert tuple(data["niveaux"]) == pm.NIVEAUX, pid
+            for table in data["niveaux"].values():
+                assert not {"niveaux", "nom"} & set(table), pid
 
 
 @pytest.mark.parametrize("nom", list(_livres()))
@@ -165,5 +188,7 @@ def test_les_debits_video_d_un_profil_livre_sont_croissants(nom):
     telle quelle (CAS 1 de `decide_video`). Un plafond 1080p supérieur au
     plafond 4K réencoderait des 1080p en épargnant des 4K plus lourdes."""
     p = _livres()[nom]
-    assert p["bitrate_720p_kbps"] <= p["bitrate_1080p_kbps"] <= p["bitrate_4k_kbps"], \
-        f'{nom} : {p["bitrate_720p_kbps"]} / {p["bitrate_1080p_kbps"]} / {p["bitrate_4k_kbps"]}'
+    # Un profil qui ramène la 4K en 1080p peut ne pas avoir de plafond 4K.
+    debits = [p[cle] for cle in ("bitrate_720p_kbps", "bitrate_1080p_kbps",
+                                 "bitrate_4k_kbps") if cle in p]
+    assert debits == sorted(debits), f"{nom} : {debits}"

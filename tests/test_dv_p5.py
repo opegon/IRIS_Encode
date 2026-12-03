@@ -125,9 +125,11 @@ def test_action_forcee_sans_outil_refusee(tmp_path):
 
 
 def test_un_p8_1_ne_change_pas_de_chemin(tmp_path):
+    # En HDR10 seulement : vers le SDR, tout DV passe par libplacebo depuis
+    # IE-208 (tests/test_tonemap_gpu.py).
     dovi.set_ffmpeg_dv(FF_DV)
     dec = decide(_info(tmp_path, dv_profile=8, dv_bl_compat=1),
-                 _profil("sdr"))
+                 _profil("hdr10"))
     cmd = build_command(dec, _PLAT)
     assert cmd[0] != FF_DV and "libplacebo" not in " ".join(cmd)
 

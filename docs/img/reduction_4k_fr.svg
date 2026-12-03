@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400">
+<style>
+.fond{fill:#ffffff}.ink{fill:#191919}.ink2{fill:#666666}.grille{stroke:#ececec}.axe{stroke:#bdbdbd}
+.zone{fill:#257de0;fill-opacity:.07}.zgris{fill:#9c9c9c;fill-opacity:.12}.repere{stroke:#8a8a8a}
+.s0{stroke:#257de0}.s1{stroke:#eb6f1f}.s2{stroke:#00a383}.sg{stroke:#9c9c9c}
+.t0{fill:#257de0}.t1{fill:#eb6f1f}.t2{fill:#00a383}.anneau{stroke:#ffffff}
+@media (prefers-color-scheme: dark){
+.fond{fill:#191919}.ink{fill:#efefef}.ink2{fill:#9c9c9c}.grille{stroke:#2e2e2e}.axe{stroke:#4d4d4d}
+.zone{fill:#338ced;fill-opacity:.14}.zgris{fill:#7a7a7a;fill-opacity:.18}.repere{stroke:#7b7b7b}
+.s0{stroke:#338ced}.s1{stroke:#e76624}.s2{stroke:#00b894}.sg{stroke:#7a7a7a}
+.t0{fill:#338ced}.t1{fill:#e76624}.t2{fill:#00b894}.anneau{stroke:#191919}}
+text{font-family:Segoe UI,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+</style>
+<rect class="fond" width="960" height="400"/>
+<text x="16.0" y="28.0" class="ink" font-size="16" text-anchor="start" font-weight="600">4K ramenée en 1080p : débit cible ÷ débit 4K de la source</text>
+<text x="16.0" y="48.0" class="ink2" font-size="12" text-anchor="start" font-weight="normal">Référence : la 4K réduite en 1080p, sans perte. Trait vertical : 0,85, rapport retenu.</text>
+<line class="s0" x1="16" x2="40" y1="72" y2="72" stroke-width="2.5"/>
+<text x="46.0" y="76.0" class="ink2" font-size="11.5" text-anchor="start" font-weight="normal">HDR10</text>
+<line class="s1" x1="136" x2="160" y1="72" y2="72" stroke-width="2.5"/>
+<text x="166.0" y="76.0" class="ink2" font-size="11.5" text-anchor="start" font-weight="normal">SDR</text>
+<text x="56.0" y="106.0" class="ink" font-size="13" text-anchor="start" font-weight="600">VMAF moyen</text>
+<line class="repere" x1="272.7" x2="272.7" y1="118" y2="338" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="275.7" y="129.0" class="ink2" font-size="10.5" text-anchor="start" font-weight="normal">retenu</text>
+<line class="grille" x1="56" x2="356" y1="318.0" y2="318.0" stroke-width="1"/>
+<text x="50.0" y="322.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">80</text>
+<line class="grille" x1="56" x2="356" y1="278.0" y2="278.0" stroke-width="1"/>
+<text x="50.0" y="282.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">84</text>
+<line class="grille" x1="56" x2="356" y1="238.0" y2="238.0" stroke-width="1"/>
+<text x="50.0" y="242.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">88</text>
+<line class="grille" x1="56" x2="356" y1="198.0" y2="198.0" stroke-width="1"/>
+<text x="50.0" y="202.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">92</text>
+<line class="grille" x1="56" x2="356" y1="158.0" y2="158.0" stroke-width="1"/>
+<text x="50.0" y="162.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">96</text>
+<line class="grille" x1="56" x2="356" y1="118.0" y2="118.0" stroke-width="1"/>
+<text x="50.0" y="122.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">100</text>
+<line class="axe" x1="56" x2="356" y1="338" y2="338" stroke-width="1"/>
+<text x="72.7" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0,25</text>
+<text x="156.0" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0,50</text>
+<text x="239.3" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0,75</text>
+<text x="322.7" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">1,00</text>
+<text x="206.0" y="372.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">Débit 1080p ÷ débit vidéo 4K de l'extrait</text>
+<path class="s0" d="M76.3,187.8 L98.0,170.4 L125.2,155.4 L168.7,143.2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t0 anneau" cx="76.3" cy="187.8" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="98.0" cy="170.4" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="125.2" cy="155.4" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="168.7" cy="143.2" r="4" stroke-width="1.5"/>
+<path class="s0" d="M157.2,151.6 L199.1,148.2 L251.6,144.7 L335.5,141.5" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t0 anneau" cx="157.2" cy="151.6" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="199.1" cy="148.2" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="251.6" cy="144.7" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="335.5" cy="141.5" r="4" stroke-width="1.5"/>
+<path class="s0" d="M136.2,153.9 L172.9,150.3 L218.8,146.4 L292.3,142.8" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t0 anneau" cx="136.2" cy="153.9" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="172.9" cy="150.3" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="218.8" cy="146.4" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="292.3" cy="142.8" r="4" stroke-width="1.5"/>
+<path class="s1" d="M71.9,314.4 L92.5,275.5 L118.3,235.1 L159.5,196.8" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t1 anneau" cx="71.9" cy="314.4" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="92.5" cy="275.5" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="118.3" cy="235.1" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="159.5" cy="196.8" r="4" stroke-width="1.5"/>
+<path class="s1" d="M158.1,146.8 L200.3,139.7 L253.0,133.0 L337.4,128.0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t1 anneau" cx="158.1" cy="146.8" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="200.3" cy="139.7" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="253.0" cy="133.0" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="337.4" cy="128.0" r="4" stroke-width="1.5"/>
+<path class="s1" d="M123.6,219.1 L157.1,198.6 L199.1,179.4 L266.2,162.1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t1 anneau" cx="123.6" cy="219.1" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="157.1" cy="198.6" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="199.1" cy="179.4" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="266.2" cy="162.1" r="4" stroke-width="1.5"/>
+<text x="364.0" y="132.0" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">SDR 3,2 Mb/s</text>
+<text x="364.0" y="145.5" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">HDR10 3,2 Mb/s</text>
+<text x="364.0" y="158.5" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">HDR10 3,6 Mb/s</text>
+<text x="364.0" y="171.5" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">HDR10 6,1 Mb/s</text>
+<text x="364.0" y="184.5" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">SDR 4,0 Mb/s</text>
+<text x="364.0" y="200.8" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">SDR 6,5 Mb/s</text>
+<text x="526.0" y="106.0" class="ink" font-size="13" text-anchor="start" font-weight="600">1 % des pires images</text>
+<line class="repere" x1="742.7" x2="742.7" y1="118" y2="338" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="745.7" y="129.0" class="ink2" font-size="10.5" text-anchor="start" font-weight="normal">retenu</text>
+<line class="grille" x1="526" x2="826" y1="338.0" y2="338.0" stroke-width="1"/>
+<text x="520.0" y="342.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">50</text>
+<line class="grille" x1="526" x2="826" y1="294.0" y2="294.0" stroke-width="1"/>
+<text x="520.0" y="298.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">60</text>
+<line class="grille" x1="526" x2="826" y1="250.0" y2="250.0" stroke-width="1"/>
+<text x="520.0" y="254.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">70</text>
+<line class="grille" x1="526" x2="826" y1="206.0" y2="206.0" stroke-width="1"/>
+<text x="520.0" y="210.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">80</text>
+<line class="grille" x1="526" x2="826" y1="162.0" y2="162.0" stroke-width="1"/>
+<text x="520.0" y="166.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">90</text>
+<line class="grille" x1="526" x2="826" y1="118.0" y2="118.0" stroke-width="1"/>
+<text x="520.0" y="122.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">100</text>
+<line class="axe" x1="526" x2="826" y1="338" y2="338" stroke-width="1"/>
+<text x="542.7" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0,25</text>
+<text x="626.0" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0,50</text>
+<text x="709.3" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">0,75</text>
+<text x="792.7" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">1,00</text>
+<text x="676.0" y="372.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">Débit 1080p ÷ débit vidéo 4K de l'extrait</text>
+<path class="s0" d="M546.3,196.1 L568.0,180.8 L595.2,168.8 L638.7,158.3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t0 anneau" cx="546.3" cy="196.1" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="568.0" cy="180.8" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="595.2" cy="168.8" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="638.7" cy="158.3" r="4" stroke-width="1.5"/>
+<path class="s0" d="M627.2,173.1 L669.1,169.3 L721.6,164.0 L805.5,158.4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t0 anneau" cx="627.2" cy="173.1" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="669.1" cy="169.3" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="721.6" cy="164.0" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="805.5" cy="158.4" r="4" stroke-width="1.5"/>
+<path class="s0" d="M606.2,158.6 L642.9,154.8 L688.8,146.9 L762.3,143.3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t0 anneau" cx="606.2" cy="158.6" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="642.9" cy="154.8" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="688.8" cy="146.9" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="762.3" cy="143.3" r="4" stroke-width="1.5"/>
+<path class="s1" d="M541.9,328.3 L562.5,302.3 L588.3,273.7 L629.5,240.5" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t1 anneau" cx="541.9" cy="328.3" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="562.5" cy="302.3" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="588.3" cy="273.7" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="629.5" cy="240.5" r="4" stroke-width="1.5"/>
+<path class="s1" d="M628.1,203.1 L670.3,188.5 L723.0,163.1 L807.4,146.9" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t1 anneau" cx="628.1" cy="203.1" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="670.3" cy="188.5" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="723.0" cy="163.1" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="807.4" cy="146.9" r="4" stroke-width="1.5"/>
+<path class="s1" d="M593.6,316.1 L627.1,268.1 L669.1,231.9 L736.2,193.1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t1 anneau" cx="593.6" cy="316.1" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="627.1" cy="268.1" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="669.1" cy="231.9" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="736.2" cy="193.1" r="4" stroke-width="1.5"/>
+<text x="834.0" y="147.3" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">HDR10 3,6 Mb/s</text>
+<text x="834.0" y="160.3" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">SDR 3,2 Mb/s</text>
+<text x="834.0" y="173.3" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">HDR10 6,1 Mb/s</text>
+<text x="834.0" y="186.3" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">HDR10 3,2 Mb/s</text>
+<text x="834.0" y="199.3" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">SDR 4,0 Mb/s</text>
+<text x="834.0" y="244.5" class="ink" font-size="10.5" text-anchor="start" font-weight="normal">SDR 6,5 Mb/s</text>
+</svg>

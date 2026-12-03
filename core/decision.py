@@ -589,7 +589,9 @@ class FileDecision:
             return True
         # Une piste audio greffée suit la règle du profil (IE-125) : sans perte,
         # elle n'est recopiée — donc n'impose le MKV — qu'avec preserve_hd_audio.
-        copie_hd = self.profile.get("preserve_hd_audio", False)
+        # `copier_pistes` recopie aussi une piste greffée (IE-208).
+        copie_hd = (self.profile.get("preserve_hd_audio", False)
+                    or self.profile.get("copier_pistes", False))
         return any(_needs_mkv_codec(ext.codec)
                    and (ext.kind != TrackKind.AUDIO or copie_hd)
                    for ext in self.external_tracks + self.premuxed_tracks)
@@ -880,11 +882,23 @@ def debit_au_dessus_de_la_cible(bitrate: int, target_bps: int) -> bool:
 
 
 # Conversion H.264 → HEVC à débit dérivé de la source (IE-202), opt-in par
-# profil. Tranché avec l'utilisateur le 2026-11-16 : 70 % du débit source,
-# rien sous 2 500k (une génération de perte pour quelques centaines de
-# kilo-octets par minute), pas sous 1080p (H.264 y reste la sortie).
-RATIO_H264_HEVC_DEFAUT = 0.70
-PLANCHER_H264_KBPS_DEFAUT = 2500
+# profil. Règle mesurée et tranchée avec l'utilisateur le 2026-11-29 (IE-207,
+# `docs/determination-debit.fr.md` § 7) : 0,85 × source sous 5 Mb/s, 0,70
+# au-dessus, raccordées à 4 250k pour que la cible ne saute jamais ; rien
+# sous 3 000k (traînées visibles dès 2 750k) ; pas sous 1080p (H.264 y reste
+# la sortie).
+RATIO_H264_HAUT = 0.70
+RATIO_H264_BAS = 0.85
+RACCORD_H264_KBPS = 4250
+PLANCHER_H264_KBPS_DEFAUT = 3000
+
+
+def cible_h264(source_bps: int) -> int:
+    """Débit HEVC d'un H.264 converti, avant le plafond du palier (bps, au k)."""
+    cible = max(RATIO_H264_HAUT * source_bps,
+                min(RATIO_H264_BAS * source_bps, RACCORD_H264_KBPS * 1000))
+    # Au kilo-bit près : la cible s'affiche et se choisit en `k`.
+    return int(cible) // 1000 * 1000
 
 
 def cible_conversion_h264(info: VideoInfo, profile: Profile,
@@ -894,12 +908,13 @@ def cible_conversion_h264(info: VideoInfo, profile: Profile,
     La décision comparait le débit de la source à la cible du profil sans
     regarder le codec : un H.264 à 5 000k avec une cible de 8 000k était
     laissé tel quel, alors que le HEVC tient la même image en moins de place.
-    Le profil qui l'active (`convert_h264`) le convertit à `débit source ×
-    h264_to_hevc_ratio`, jamais au-dessus de sa propre cible.
+    Le profil qui l'active (`convert_h264`) le convertit à `cible_h264`,
+    jamais au-dessus de sa propre cible.
 
-    Appelée après le CAS 1 : la source est déjà sous la cible + tolérance.
-    Une sortie de la conversion est du HEVC : elle ne repart pas au scan
-    suivant, rien ici ne regarde un HEVC.
+    Appelée avant le CAS 1 : au-dessus du palier, la règle donne le palier
+    comme lui, mais une source sous le plancher et au-dessus du palier + 10 %
+    reste au CAS 1 (réencodée au palier). Une sortie de la conversion est du
+    HEVC : elle ne repart pas au scan suivant, rien ici ne regarde un HEVC.
     """
     if not profile.get("convert_h264", False):
         return None
@@ -908,9 +923,21 @@ def cible_conversion_h264(info: VideoInfo, profile: Profile,
     plancher = profile.get("h264_min_kbps", PLANCHER_H264_KBPS_DEFAUT) * 1000
     if not info.bitrate or info.bitrate < plancher:
         return None
-    ratio = profile.get("h264_to_hevc_ratio", RATIO_H264_HEVC_DEFAUT)
-    # Au kilo-bit près : la cible s'affiche et se choisit en `k`.
-    return min(int(info.bitrate * ratio) // 1000 * 1000, target_bps)
+    return min(cible_h264(info.bitrate), target_bps)
+
+
+# 4K ramenée en 1080p, débit sous le palier (CAS 2) : mesuré le 2026-11-28
+# (IE-207, `docs/determination-debit.fr.md` § 5). Le débit de la 4K, recopié
+# tel quel, gaspillait ; 0,85 × source garde la qualité, 2 000k est le
+# plancher sous lequel la 1080p se dégrade. Jamais au-dessus de la source.
+RATIO_REDUCTION_4K = 0.85
+PLANCHER_REDUCTION_KBPS = 2000
+
+
+def cible_reduction_4k(source_bps: int, target_bps: int) -> int:
+    """Débit d'une 4K ramenée en 1080p sous son palier (bps, au k)."""
+    cible = max(PLANCHER_REDUCTION_KBPS * 1000, int(source_bps * RATIO_REDUCTION_4K))
+    return min(target_bps, cible // 1000 * 1000, source_bps)
 
 
 # Le retrait du RPU demande dovi_tool *et* mkvmerge. Sans eux, proposer
@@ -1000,6 +1027,15 @@ def _resolve_limits(info: VideoInfo, profile: Profile) -> tuple[int, int, int]:
 PALIERS_AGRANDISSEMENT: tuple[tuple[int, int, int], ...] = (
     (854, 480, 480), (1280, 720, 720), (1920, 1080, 1080))
 
+# Mesuré le 2026-11-29 (`docs/determination-debit.fr.md` § 6) : l'agrandissement
+# paie sur une SD vers 2 500k, pas sur une 720p.
+SEUIL_AGRANDISSEMENT_SD = 576
+# Grand côté d'une SD : 1 024, la largeur affichée d'une PAL 16:9 anamorphique.
+# Une 720p au format scope (1280×536) a moins de 576 lignes mais n'est pas une
+# SD (revue IE-208, I5).
+SEUIL_AGRANDISSEMENT_SD_LARGEUR = 1024
+DEBIT_UPSCALE_SD_KBPS_DEFAUT = 2500
+
 _FACTEURS_CACHE: tuple[float, float] | None = None
 
 
@@ -1075,6 +1111,9 @@ def _refus_agrandissement(info: VideoInfo) -> str | None:
     from . import dovi
     if dovi.ffmpeg_dv() is None:
         return _("needs ffmpeg with libplacebo")
+    if dovi.refus_pilote():
+        # Il encoderait au milieu du lot : refusé ici, raison dite au lancement.
+        return _("the libplacebo tool cannot encode on the graphics card")
     from . import super_resolution
     return super_resolution.refus(dovi.ffmpeg_dv())
 
@@ -1106,7 +1145,13 @@ def decide_video(info: VideoInfo, profile: Profile,
     d'avant, à l'identique.
     """
     demande = profile.get("upscale", False) if agrandir is None else agrandir
-    if not demande or info.is_4k:
+    # SD seulement (IE-207) : une 720p agrandie ne fait pas mieux, encodée,
+    # que la 720p laissée au lecteur. Au-delà de 576 lignes au petit côté ou
+    # de 1 024 pixels au grand (une vidéo verticale s'y lit tournée), décision
+    # classique, comme sans agrandissement.
+    petit, grand = sorted((info.largeur_affichee, info.height))
+    if (not demande or info.is_4k or petit > SEUIL_AGRANDISSEMENT_SD
+            or grand > SEUIL_AGRANDISSEMENT_SD_LARGEUR):
         return _decide_video_classique(info, profile)
     nb_passes = passes if passes is not None else int(profile.get("upscale_passes", 1))
     zone_morte, plafond = _facteurs_agrandissement()
@@ -1128,10 +1173,12 @@ def decide_video(info: VideoInfo, profile: Profile,
     from .encoder import dimensions_reduites
     largeur, hauteur = dimensions_reduites(info.largeur_affichee, info.height,
                                            cible.largeur, cible.hauteur)
-    # Débit du palier atteint (D9) ; H264 sous la tranche 1080p, comme les
-    # quatre cas.
+    # Débit du palier atteint (D9) ; en 1080p, celui mesuré pour une SD
+    # agrandie (IE-207). H264 sous la tranche 1080p, comme les quatre cas.
     action = (VideoAction.ENCODE_H264 if cible.palier < 1080
               else VideoAction.ENCODE_HEVC)
+    debit = (profile.get("bitrate_upscale_sd_kbps", DEBIT_UPSCALE_SD_KBPS_DEFAUT) * 1000
+             if cible.palier == 1080 else profile.bitrate_for_height(cible.palier))
     raison = (_("Upscale {width}x{height} → {target_width}x{target_height} "
                 "(super-resolution ×{factor:.2f}, two passes)")
               if nb_passes == 2 else
@@ -1142,7 +1189,7 @@ def decide_video(info: VideoInfo, profile: Profile,
         reason=raison.format(width=info.width, height=info.height,
                              target_width=largeur, target_height=hauteur,
                              factor=cible.facteur),
-        target_bitrate=profile.bitrate_for_height(cible.palier),
+        target_bitrate=debit,
         target_width=largeur,
         target_height=hauteur,
         dv_action=DVAction.NONE,
@@ -1168,10 +1215,23 @@ def _decide_video_classique(info: VideoInfo, profile: Profile,
     if conversion_p5(info, dv_action) and dovi.ffmpeg_dv() is None:
         return VideoDecision(
             action=VideoAction.SKIP,
-            reason=_("{dv} → {target}: needs the Dolby Vision tool "
+            reason=_("{dv} → {target}: needs the libplacebo tool "
                      "(ffmpeg with libplacebo, in ./bin/dv/)").format(
                 dv=info.dv_label,
                 target="HDR10" if dv_action == DVAction.HDR10 else "SDR"),
+            target_bitrate=0,
+            target_width=info.width,
+            target_height=info.height,
+            dv_action=dv_action,
+            output_suffix="",
+        )
+    if conversion_p5(info, dv_action) and dovi.refus_pilote():
+        return VideoDecision(
+            action=VideoAction.SKIP,
+            reason=_("{dv} → {target}: {why}").format(
+                dv=info.dv_label,
+                target="HDR10" if dv_action == DVAction.HDR10 else "SDR",
+                why=dovi.refus_pilote()),
             target_bitrate=0,
             target_width=info.width,
             target_height=info.height,
@@ -1233,23 +1293,10 @@ def _decide_video_classique(info: VideoInfo, profile: Profile,
             output_suffix=suffix,
         )
 
-    # CAS 1 — Bitrate source au-delà de la cible + tolérance
-    if debit_au_dessus_de_la_cible(info.bitrate, target_bps):
-        return VideoDecision(
-            action=action,
-            reason=_raison(_("Bitrate {bitrate}k > {target}k target +{tolerance}%").format(
-                bitrate=info.kbps, target=target_bps // 1000,
-                tolerance=TOLERANCE_DEBIT_PCT)),
-            target_bitrate=target_bps,
-            target_width=limit_w,
-            target_height=limit_h,
-            dv_action=dv_action,
-            output_suffix=suffix,
-        )
-
-    # CAS 1 ter — H.264 sous la cible, converti en HEVC à un débit dérivé du
-    # sien (IE-202). Avant le CAS 2 : une source trop grande garde sa réduction
-    # (`limit_w`, `limit_h`), mais au débit converti plutôt qu'au sien.
+    # CAS 1 ter — H.264 converti en HEVC à un débit dérivé du sien (IE-202,
+    # IE-207). Avant le CAS 1 : la règle est continue de part et d'autre du
+    # palier (elle y rejoint le palier). Avant le CAS 2 : une source trop
+    # grande garde sa réduction (`limit_w`, `limit_h`), au débit converti.
     converti = cible_conversion_h264(info, profile, action, target_bps)
     if converti is not None:
         return VideoDecision(
@@ -1264,14 +1311,31 @@ def _decide_video_classique(info: VideoInfo, profile: Profile,
             output_suffix=suffix,
         )
 
-    # CAS 2 — Résolution trop grande (débit OK)
+    # CAS 1 — Bitrate source au-delà de la cible + tolérance
+    if debit_au_dessus_de_la_cible(info.bitrate, target_bps):
+        return VideoDecision(
+            action=action,
+            reason=_raison(_("Bitrate {bitrate}k > {target}k target +{tolerance}%").format(
+                bitrate=info.kbps, target=target_bps // 1000,
+                tolerance=TOLERANCE_DEBIT_PCT)),
+            target_bitrate=target_bps,
+            target_width=limit_w,
+            target_height=limit_h,
+            dv_action=dv_action,
+            output_suffix=suffix,
+        )
+
+    # CAS 2 — Résolution trop grande (débit OK). Une 4K ramenée en 1080p vise
+    # `cible_reduction_4k` ; les autres gardent le débit de la source.
     if info.width > limit_w or info.height > limit_h:
+        reduite_4k = info.is_4k and bucket_h == 1080
         return VideoDecision(
             action=action,
             reason=_raison(_("Resolution {width}x{height} > {max_width}x{max_height}").format(
                 width=info.width, height=info.height,
                 max_width=limit_w, max_height=limit_h)),
-            target_bitrate=info.bitrate,
+            target_bitrate=(cible_reduction_4k(info.bitrate, target_bps) if reduite_4k
+                            else info.bitrate),
             target_width=limit_w,
             target_height=limit_h,
             dv_action=dv_action,
@@ -1471,10 +1535,14 @@ def decide_audio(
     # faisait disparaître la piste sans un mot. Voir scanner.normalize_language.
     langues_voulues = {normalize_language(l) for l in languages}
     preserve_hd  = profile.get("preserve_hd_audio", False)
+    # Pistes recopiées telles quelles (Video Basic, IE-208) : toutes gardées,
+    # toutes recopiées, sans secours AAC. La sélection manuelle reste maîtresse.
+    copier       = bool(profile.get("copier_pistes", False))
     decisions:  list[AudioDecision] = []
     # Une TrueHD et son cœur AC-3 ne font qu'une piste (IE-119) : la règle
     # automatique n'en garde qu'un. Une sélection manuelle reste maîtresse.
-    paires = {} if override_selected is not None else _paires_coeur(info.audio_tracks)
+    paires = ({} if override_selected is not None or copier
+              else _paires_coeur(info.audio_tracks))
     coeurs = {c: hd for hd, c in paires.items()}
     # Le rôle de piste originale passe au cœur quand il remplace la piste 0.
     originale = 0
@@ -1507,6 +1575,9 @@ def decide_audio(
         elif i == originale:
             included = True
             reason   = _("original track (index {index})").format(index=i)
+        elif copier:
+            included = True
+            reason   = _("all tracks kept")
         elif not _langue_dite(track.language):
             # On n'écarte que ce qu'on sait étranger aux langues voulues : un
             # enregistrement TNT ou un VOB n'étiquettent pas leurs pistes.
@@ -1532,6 +1603,15 @@ def decide_audio(
 
     _poser_secours_aac(decisions, profile)
     return decisions
+
+
+def _copie_telle_quelle(track: AudioTrack, reason: str, locked: bool) -> AudioDecision:
+    return AudioDecision(
+        track=track, action=AudioAction.COPY,
+        # TRANSLATORS: "copy" stays in English (glossary).
+        reason=_("{reason} · tracks copied as they are → copy").format(reason=reason),
+        output_codec="copy", output_bitrate=0, locked=locked,
+    )
 
 
 def sorties_audio(audio: list) -> list[AudioDecision]:
@@ -1571,7 +1651,7 @@ def _poser_secours_aac(decisions: list[AudioDecision], profile: Profile) -> None
     sortie d'IRIS repassée garderait sinon ses secours et en recevrait de
     nouveaux à chaque passage.
     """
-    if not profile.get("audio_aac_fallback", False):
+    if not profile.get("audio_aac_fallback", False) or profile.get("copier_pistes", False):
         return
     gardees = [ad for ad in decisions if ad.action != AudioAction.EXCLUDE]
     deja_aac = {normalize_language(ad.track.language) for ad in gardees
@@ -1600,6 +1680,8 @@ def decide_codec_audio(track: AudioTrack, profile: Profile, reason: str,
     tel quel et faisait transcoder Jellyfin, quand le même DTS dans la source
     était converti (arbitrage de la revue IE-114, IE-125).
     """
+    if profile.get("copier_pistes", False):
+        return _copie_telle_quelle(track, reason, locked)
     preserve_hd = profile.get("preserve_hd_audio", False)
     copy_compat = profile.get("audio_copy_compatible", True)
     codec_lc = track.codec.lower()
@@ -1988,6 +2070,10 @@ def decide_subtitles(
     langues = profile.get("subtitle_languages", None)
     # Le télétexte n'a pas de place dans la sortie (IE-119) : jamais retenu.
     retenues = [st for st in info.subtitle_tracks if st.portable]
+    if profile.get("copier_pistes", False):
+        # Toutes langues, PGS doublés compris (Video Basic, IE-208).
+        return (None if len(retenues) == len(info.subtitle_tracks)
+                else [st.index for st in retenues])
     if langues:
         voulues = {normalize_language(l) for l in langues}
         # Une langue inconnue est gardée, comme en audio.
@@ -2005,7 +2091,8 @@ def ocr_prevu(dec: FileDecision, st) -> bool:
     La règle de `FileDecision.sous_titres_ocr`, piste par piste : l'écran
     Pistes la demande pour une sélection pas encore appliquée."""
     from . import ocr
-    return (ocr.seconv() is not None and dec.info.titre is None
+    return (not dec.profile.get("copier_pistes", False)
+            and ocr.seconv() is not None and dec.info.titre is None
             and dec.video.action not in (VideoAction.STRIP_DV,
                                          VideoAction.ENCODE_DV)
             and st.codec.lower() in ocr.CODECS
@@ -2018,7 +2105,9 @@ def ass_converti(dec: FileDecision, st) -> bool:
     chemins que l'OCR évite non plus : titre de disque, Dolby Vision gardé ou
     retiré, qui écrivent la sortie sans `encoder.build_command`."""
     from . import ass
-    return (bool(dec.profile.get("ass_to_srt", False)) and dec.info.titre is None
+    return (bool(dec.profile.get("ass_to_srt", False))
+            and not dec.profile.get("copier_pistes", False)
+            and dec.info.titre is None
             and dec.video.action not in (VideoAction.STRIP_DV,
                                          VideoAction.ENCODE_DV)
             and ass.est_ass(st.codec) and not ass.piste_de_panneaux(st.title))

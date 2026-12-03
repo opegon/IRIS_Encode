@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'installation
 
-**Version** : 0.9.3.15 — Windows (support macOS/Linux prévu)
+**Version** : 0.9.3.21 — Windows (support macOS/Linux prévu)
 
 *[English version: README.md](README.md)*
 
@@ -107,18 +107,22 @@ réencoder ; la suite dit comment.
 
 ```mermaid
 flowchart TD
-    Q1{"Débit vidéo > cible du palier + 10 % ?"}
+    Q0{"H264 ≥ [h264_min_kbps], sortie HEVC<br/>et [convert_h264] ?"}
+    Q0 -->|oui| E0["Convertir en HEVC<br/>à 0,70 à 0,85 × la source,<br/>jamais au-dessus du palier"]
+    Q0 -->|non| Q1{"Débit vidéo > cible du palier + 10 % ?"}
     Q1 -->|oui| E1["Réencoder<br/>au débit cible"]
     Q1 -->|non| Q2{"Définition > cible ?"}
-    Q2 -->|oui| E2["Réencoder<br/>au débit de la source"]
+    Q2 -->|oui| E2["Réencoder · 4K → 1080p :<br/>0,85 × la source (2 000k min.,<br/>palier max.) ; sinon débit source"]
     Q2 -->|non| Q3{"Codec hors H264 / HEVC ?<br/>(MPEG-2, VC-1, AV1, VP9…)"}
-    Q3 -->|oui| E2
+    Q3 -->|oui| E3["Réencoder<br/>au débit de la source"]
     Q3 -->|non| Q4{"Dolby Vision<br/>et dolby_vision = hdr10 ?"}
     Q4 -->|"oui, profil 8.1 ou 7,<br/>dovi_tool et mkvmerge présents"| STRIP["RETRAIT DV · .hdr10-iris<br/>RPU retiré, image identique au bit près,<br/>HDR10+ conservé, aucun réencodage"]
     Q4 -->|non| SKIP["SKIP<br/>fichier laissé tel quel"]
 
-    E1 --> DV{"Source Dolby Vision ?<br/>que demande [dolby_vision] ?"}
+    E0 --> DV{"Source Dolby Vision ?<br/>que demande [dolby_vision] ?"}
+    E1 --> DV
     E2 --> DV
+    E3 --> DV
     DV -->|"pas de DV, source HDR"| H0["Encodage HDR conservé<br/>HEVC / AV1 en 10 bits<br/>(H264 reste en 8 bits)"]
     DV -->|"pas de DV, source SDR"| S0["Encodage standard<br/>NVENC, sinon libx265 / x264<br/>(VideoToolbox sur macOS)"]
     DV -->|"dv"| R{"HEVC, même définition,<br/>profil 8.1 ou 7,<br/>dovi_tool et mkvmerge ?"}
@@ -127,20 +131,29 @@ flowchart TD
     DV -->|"hdr10"| H10{"[hdr10_quality]"}
     H10 -->|compat| H1["NVENC 10 bits<br/>RPU perdu, HDR10"]
     H10 -->|quality| H2["libx265 sur processeur<br/>métadonnées HDR10 réinjectées"]
-    DV -->|"sdr (défaut)"| SDR["Tone mapping vers SDR<br/>processeur, 8 bits, lent ⚠"]
+    DV -->|"sdr (défaut)"| SDR["Tone mapping vers SDR, 8 bits<br/>carte graphique (libplacebo),<br/>sinon processeur, lent ⚠"]
 ```
 
 L'AV1 n'est jamais choisi d'office : il se demande à la main, fichier par
 fichier. Une source Dolby Vision que rien ne pousse au réencodage reste en
-SKIP, Dolby Vision compris, sauf retrait possible.
+SKIP, Dolby Vision compris, sauf retrait possible. Les presets livrés demandent
+`hdr10`. Une source Dolby Vision **profil 5**, dont l'image n'est pas du HDR10,
+ne se convertit qu'avec l'outil libplacebo : sans lui, ou quand l'outil exige
+un pilote NVIDIA plus récent que celui installé (dit au lancement), le fichier
+reste en SKIP.
 
-**Agrandissement** (super-résolution, inactif sauf demande du profil ou de
-l'aperçu) : une source sous le 1080p monte au plus haut cadre qu'elle atteint
-à ×2,7 au plus — un DVD va en 1080p — par `libplacebo` sur Vulkan et le shader
-ArtCNN, au débit du palier atteint. Deux passes (×2, ×2, puis réduction au
+**Agrandissement** (super-résolution, choix de session, inactif à chaque
+lancement : `Ctrl+U` à l'accueil, ou fichier par fichier dans l'aperçu) : une SD (576 lignes au plus) monte au plus haut cadre qu'elle
+atteint à ×2,7 au plus — un DVD va en 1080p — par `libplacebo` sur Vulkan et le
+shader ArtCNN, au débit du palier atteint (2 500k en 1080p). Une 720p n'est pas
+agrandie : encodée, elle ne ferait pas mieux que laissée au lecteur. Deux passes (×2, ×2, puis réduction au
 cadre 1080p) sont plus nettes sur un DVD et 4 à 5 fois plus lentes ; `K` dans
 l'aperçu fabrique un extrait côte à côte pour juger avant de choisir. Les
-sources HDR ne sont pas agrandies.
+sources HDR ne sont pas agrandies, ni aucune source quand l'outil libplacebo
+manque ou que le pilote NVIDIA le refuse.
+
+D'où viennent les paliers et les débits cibles, mesures et courbes à l'appui :
+[Détermination du bon débit](docs/determination-debit.fr.md).
 
 ### ② Audio, piste par piste
 
@@ -218,7 +231,7 @@ quelque chose y serait perdu. Une piste n'est jamais sacrifiée en silence.
 | Dolby Vision conservé (réencodé ou copié) | `.dv-iris` | `Film.2160p.DV.mkv` → `Film.2160p.DV-iris.mp4` |
 | Retrait du Dolby Vision | `.hdr10-iris` | `Film.2160p.DV.mkv` → `Film.2160p.HDR10-iris.mp4` |
 | SKIP avec pistes greffées | `.mux-iris` | `Film.mkv` → `Film.mux-iris.mkv` |
-| Agrandi | `upscaled` après la nouvelle définition | `Film.720p.BluRay.mkv` → `Film.1080p.upscaled.BluRay.hevc-iris.mp4` |
+| Agrandi | `upscaled` après la nouvelle définition | `Film.576p.DVDRip.mkv` → `Film.1080p.upscaled.DVDRip.hevc-iris.mp4` |
 
 Le nom dit ce que le fichier **est**, pas ce qu'était la source : les marques
 de codec, de définition (`2160p` → `1080p`), de HDR (`DV` → `HDR10`, toutes
@@ -240,7 +253,7 @@ pas répétée. Rien n'est jamais écrasé : une collision donne `(2)`.
 | mkvmerge  | 99.x            | ✗ (optionnel — greffe de pistes externes) |
 | mpv       | récent          | ✗ (optionnel — visualisation) |
 | Outil DVD | ffmpeg BtbN 7+  | ✗ (optionnel — titres de DVD) |
-| Outil Dolby Vision | ffmpeg BtbN 7+ | ✗ (optionnel — conversion du Dolby Vision profil 5) |
+| Outil libplacebo | ffmpeg BtbN 7+ | ✗ (optionnel — tone mapping SDR sur la carte graphique, agrandissement, Dolby Vision profil 5) |
 | GPU NVIDIA | driver récent  | ✗ (recommandé — encodage accéléré CUDA) |
 | AMD Radeon (AMF) | pilote graphique récent | ✗ (sans NVIDIA — encodage matériel, retenu s'il s'ouvre ; **expérimental**, voir plus bas) |
 | Intel Quick Sync | pilote graphique récent | ✗ (sans NVIDIA ni AMD — encodage matériel, retenu s'il s'ouvre) |
@@ -457,7 +470,7 @@ désactive une fonction, elle ne bloque jamais le lancement.
 | `mkvmerge` | **greffe de pistes externes** (VF, sous-titres), **jonction de parties** (`J`) et extraits de contrôle | ~22 Mo |
 | `mpv` | **visualisation** d'un fichier ou d'un recalage | ~50 Mo |
 | Outil DVD | lecture des **titres d'un DVD** (`VIDEO_TS`) | ~320 Mo |
-| Outil Dolby Vision | conversion du **Dolby Vision profil 5** en HDR10 ou SDR | ~165 Mo |
+| Outil libplacebo | **tone mapping SDR** sur la carte graphique, **agrandissement**, conversion du **Dolby Vision profil 5** | ~165 Mo |
 | Shader de super-résolution | **agrandissement** (ArtCNN C4F16, demande un ffmpeg à `libplacebo`) | ~210 Ko |
 | Outil d'OCR | **sous-titres PGS et de DVD convertis en SRT** (`seconv` de Subtitle Edit, Windows) | ~45 Mo |
 | Outils YouTube | **télécharger une vidéo YouTube** (`U` sur l'accueil) : `yt-dlp` et `deno`, Windows | ~65 Mo |
@@ -468,16 +481,20 @@ qu'extraire un titre de DVD, sans perte ; l'encodage reste au ffmpeg principal.
 Il n'est pas proposé quand le ffmpeg principal lit déjà les DVD (un build BtbN
 dans le PATH, par exemple).
 
-L'**outil Dolby Vision** est le même build BtbN, installé dans `bin/dv/`. Son
+L'**outil libplacebo** est le même build BtbN, installé dans `bin/dv/`. Son
 filtre `libplacebo` (Vulkan) applique les métadonnées Dolby Vision d'une source
 en **profil 5** — fréquent sur les releases de streaming —, dont l'image est
 stockée dans un espace de couleur propre à Dolby : sans lui, une conversion en
 HDR10 ou en SDR sort verte et violette. Sans l'outil, un tel fichier est
-ignoré. Il n'est pas proposé quand le ffmpeg principal a déjà `libplacebo`.
+ignoré. Depuis la v0.9.3.19, il fait aussi tout tone mapping vers le SDR sur la
+carte graphique (courbe BT.2390, métadonnées Dolby Vision appliquées) ; sans
+lui, ou si Vulkan ne répond pas sur ce poste (essayé une fois par session),
+le processeur s'en charge (courbe Hable), plus lentement. Il n'est pas
+proposé quand le ffmpeg principal a déjà `libplacebo`.
 
 Le **shader de super-résolution** (ArtCNN C4F16, licence MIT) va dans
 `bin/shaders/`. Il est proposé au lancement quand un ffmpeg à `libplacebo` est
-présent (l'outil Dolby Vision, ou le ffmpeg principal). IRIS le range sans ses
+présent (l'outil libplacebo, ou le ffmpeg principal). IRIS le range sans ses
 lignes `//!WHEN` : sans cela il ne s'exécuterait pas sous ×1,3, et un DVD PAL
 serait annoncé agrandi sans l'être. Un court essai de Vulkan, au premier
 fichier à agrandir, vérifie que la carte graphique sait l'exécuter.
@@ -495,7 +512,7 @@ YouTube. Les deux vont dans `bin/yt-dlp/`, vérifiés par leur empreinte SHA256
 les autres outils : YouTube change souvent, et un yt-dlp ancien cesse de
 fonctionner.
 
-Pour l'outil DVD et l'outil Dolby Vision, la liste du lancement l'indique : `[✓] ffmpeg_dvd — assuré
+Pour l'outil DVD et l'outil libplacebo, la liste du lancement l'indique : `[✓] ffmpeg_dvd — assuré
 par le ffmpeg principal` (de même pour `ffmpeg_dv`). Rien n'est à installer.
 
 ### Option A — Installation automatique (recommandée)
@@ -684,13 +701,22 @@ username = ""         # compte, exigé pour télécharger (20 / jour gratuit)
 password = ""
 ```
 
-**`profiles.toml`** — profils d'encodage (bitrate, résolution, audio, Dolby Vision) :
+**`profiles.toml`** — profils d'encodage (bitrate, résolution, audio, Dolby Vision).
+Un preset porte ses réglages communs, puis un niveau par sous-table ; le niveau
+se choisit à l'accueil (`N`), pour la session :
 ```toml
-[series_basic]
+[serie]
+nom          = "Série"
+keep_4k      = false
+dolby_vision = "hdr10"
+
+[serie.niveaux.standard]
+bitrate_720p_kbps  = 2000
 bitrate_1080p_kbps = 2500
-keep_4k            = false
-dolby_vision       = "hdr10"
+preset_encoder     = "medium"
 ```
+À la mise à jour vers la v0.9.3.17, un `profiles.toml` antérieur est gardé
+sous `profiles.toml.avant-presets`, puis remplacé par les presets livrés.
 
 ---
 
@@ -711,6 +737,10 @@ Les principaux ; la liste complète, écran par écran, est au
 | `F2` | Encoder la sélection |
 | `R` | Encoder le dossier sélectionné et tous ses sous-dossiers |
 | `F4` | Changer de profil d'encodage |
+| `N` | Niveau du profil : basic, standard, high (pour la session) |
+| `Ctrl+U` | Agrandir les sources SD en 1080p (pour la session) |
+| `X` | Supprimer les sources après encodage (pour la session, confirmé) |
+| `B` | Mode manuel : options du profil pour la session |
 | `F5` | Gérer les profils (créer `N`, éditer `E`, supprimer `D`) |
 | `J` | Joindre les fichiers sélectionnés bout à bout en un seul (`part1` + `part2`) |
 | `I` | Fiche du film : AlloCiné, puis IMDB avec `Tab` |

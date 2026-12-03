@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.15 — document de référence courant
-**Date** : 2026-11-24
+**Version** : 0.9.3.21 — document de référence courant
+**Date** : 2026-11-29
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -409,7 +409,7 @@ dans `launch.bat`.
 | `mkvmerge` | optionnel | remux de pistes externes, identification `-J` |
 | `mpv` | optionnel | visualisation d'un fichier ou d'un recalage |
 | `ffmpeg_dvd` | optionnel | outil DVD : ffmpeg BtbN GPL dans `bin/dvd/`, analyse et extraction des titres de DVD (§ 15.6) |
-| `ffmpeg_dv` | optionnel | outil Dolby Vision : ffmpeg BtbN GPL dans `bin/dv/` (ffmpeg seul), filtre `libplacebo` pour convertir un profil 5 (§ 8.4) et pour la super-résolution (§ 8.1) |
+| `ffmpeg_dv` | optionnel | outil libplacebo (nommé outil Dolby Vision avant v0.9.3.19) : ffmpeg BtbN GPL dans `bin/dv/` (ffmpeg seul), filtre `libplacebo` pour le tone mapping SDR sur la carte graphique et pour convertir un profil 5 (§ 8.4), et pour la super-résolution (§ 8.1) |
 | shader ArtCNN | optionnel | `bin/shaders/ArtCNN_C4F16.glsl`, super-résolution (§ 8.1) ; proposé seulement si un ffmpeg à `libplacebo` est présent |
 | seconv | optionnel | `bin/seconv/` : la ligne de commande de Subtitle Edit, ses deux DLL, la base nOCR `Latin.nocr` et, dans `dictionnaires/`, les listes de correction et le dictionnaire français ; OCR des PGS et VobSub (§ 8.6). Windows seulement ; `ocr.chercher_seconv` exige chaque fichier |
 | `yt-dlp` | optionnel | `bin/yt-dlp/yt-dlp.exe`, téléchargement depuis YouTube (§ 9.9). Cherché là seulement. Windows seulement |
@@ -418,7 +418,7 @@ dans `launch.bat`.
 Ordre de recherche : **PATH système**, puis dossier local `./bin/`. L'outil DVD
 n'est cherché que dans `./bin/dvd/` (`chemin_local`) ; il n'est pas proposé
 quand le ffmpeg principal a le démultiplexeur `dvdvideo` (`_dvd_manquant`).
-De même, l'outil Dolby Vision n'est cherché que dans `./bin/dv/`, et n'est pas
+De même, l'outil libplacebo n'est cherché que dans `./bin/dv/`, et n'est pas
 proposé quand le ffmpeg principal a le filtre `libplacebo` (`_dv_manquant`).
 
 L'absence d'un outil optionnel ne bloque jamais le lancement — elle désactive la
@@ -446,7 +446,7 @@ fonction correspondante avec un message explicite.
   haute (aujourd'hui n9.0), extrait `ffmpeg` et `ffprobe` dans `bin/dvd/`
   (`poser("ffmpeg_dvd")`). Les ZIP étant refaits chaque jour, seule la branche
   se compare : une mise à jour est proposée au changement de branche.
-- Outil Dolby Vision : même source (`latest_ffmpeg_dvd`), seul `ffmpeg` extrait
+- Outil libplacebo : même source (`latest_ffmpeg_dvd`), seul `ffmpeg` extrait
   dans `bin/dv/` (`poser("ffmpeg_dv")`), même règle de mise à jour.
 - Shader de super-résolution (`install_shader`) : l'asset GitHub d'ArtCNN
   v1.6.2 (`[artcnn]`, empreinte publiée), posé **sans ses lignes `//!WHEN`**
@@ -513,7 +513,7 @@ ffmpeg BtbN `n8.1.3-20260925`).
 
 **Outil remplacé par le ffmpeg principal** (v0.9.1.17) — `print_status(statuses,
 couverts)` : l'outil DVD absent de `bin/dvd/` quand le ffmpeg principal lit les
-DVD (`_dvd_manquant` faux), l'outil Dolby Vision absent de `bin/dv/` quand il a
+DVD (`_dvd_manquant` faux), l'outil libplacebo absent de `bin/dv/` quand il a
 `libplacebo` (`_dv_manquant` faux), s'affichent « ✓ assuré par le ffmpeg
 principal ». Ils restaient « ✗ … (optionnel) » à chaque lancement, alors
 qu'aucune installation n'était proposée — à raison.
@@ -663,51 +663,61 @@ ne voit plus de Dolby Vision (IE-109). Les sources sans DV sont encodées normal
 | 2 | `data/profiles.default.toml` | les **profils livrés** : sèment le fichier au premier lancement, tiennent la session si le TOML de l'utilisateur devient illisible |
 | 3 | `_default_` | plancher codé en dur, dernier recours si le fichier livré manque |
 
-**Les profils livrés** (v0.8.8.4 ; douze depuis la v0.9.1.24) sont versionnés avec le code et donc
+**Les profils livrés** (v0.8.8.4) sont versionnés avec le code et donc
 présents dans l'archive d'une release — `profiles.toml`, lui, est ignoré par
-git : c'est le fichier de travail de chaque poste. Jusque-là le plancher semait
-seul, et le sélecteur d'une installation neuve s'ouvrait sur une liste d'un
-élément : rien qui montre ce qu'un profil règle, ni ce que change le fait d'en
-changer.
+git : c'est le fichier de travail de chaque poste.
 
-Le premier du fichier livré est `movie_4k_high`, et il porte
-`delete_source = false` : c'est lui que `get_active_profile` retient au premier
-lancement, tant que rien n'a été choisi (`tests/test_profils_livres.py` y
-veille). Un seul profil livré porte `delete_source = true`,
-`video_basic_delete`, en dernier, signalé « ⚠ suppr. » dans `F4` et `F5`.
+**Presets à niveaux** (v0.9.3.17, IE-208, `conception_presets_2026-11-29.md`).
+Les douze profils de la v0.9.1.24 multipliaient les combinaisons (genre ×
+niveau × suppression). Ils sont remplacés par quatre **presets** et un profil
+à plat. Un preset porte ses réglages communs à plat, et trois sous-tables
+`[id.niveaux.basic|standard|high]` pour ce qui change d'un niveau à l'autre
+(débits, `preset_encoder`). La clé `nom` donne le nom affiché ; l'identifiant
+reste technique (`ID_PATTERN`). Les noms des presets livrés sont en anglais
+dans le fichier et traduits à l'affichage (`profiles.NOMS_LIVRES`, « Movie
+1080p » → « Film 1080p » en français, v0.9.3.21) ; les noms français
+qu'écrivait le fichier livré de v0.9.3.17 à v0.9.3.20 sont reconnus
+(`_NOMS_LIVRES_AVANT`). Un nom donné par l'utilisateur s'affiche tel quel. Aucun profil livré ne porte
+`delete_source` ni `upscale` : ce sont des choix de session (§ 6.3).
 
-**Le jeu de la v0.9.1.24** (demandé le 2026-11-06) « factorise » : tous les
-profils retirent le Dolby Vision et gardent le HDR (`dolby_vision = "hdr10"`),
-filtrent les sous-titres et les langues audio (`fre`, `eng`), recopient l'AAC,
-l'AC3 et l'E-AC3 et convertissent le reste ; une vidéo déjà bonne n'est que
-remuxée (§ 8.1). Les débits suivent une cascade par niveau : une source plus
-petite que la cible du profil prend le débit du niveau correspondant.
+| Preset | `keep_4k` | basic (720p / 1080p / 4K, preset) | standard | high | audio multicanal |
+|---|---|---|---|---|---|
+| `serie` « Series » | non | 1500 / 2000 / —, `medium` | 2000 / 2500 / —, `medium` | 2500 / 3500 / —, `slow` | AC3 448 / 640k |
+| `serie_4k` « Series 4K » | oui | 1500 / 2000 / 4000, `medium` | 2000 / 2500 / 6000, `medium` | 2500 / 3500 / 8000, `slow` | AC3 448 / 640k |
+| `film_1080p` « Movie 1080p » | non | 2000 / 2000 / —, `medium` | 3000 / 3500 / —, `medium` | 4000 / 5000 / —, `slow` | E-AC3 640 / 768k |
+| `film_4k_hdr10` « Movie 4K HDR10 » | oui | 2000 / 2000 / 4000, `medium` | 3000 / 3500 / 8000, `medium` | 4000 / 5000 / 12000, `slow` | E-AC3 640 / 768k |
+| `video_basic` « Video Basic » | non | 1500 / 2000 / —, `fast` (sans niveaux) | | | toutes les pistes recopiées (`copier_pistes`, § 6.1) |
 
-| Profil | 4K | 1080p | 720p | `keep_4k` | preset | audio TrueHD / DTS |
-|---|---|---|---|---|---|---|
-| `movie_4k_high` | 12000 | 8000 | 4000 | oui | `slow`, `hdr10_quality = "quality"` | E-AC3 ≤ 1 024k |
-| `movie_4k_std` | 8000 | 5000 | 3000 | oui | `medium` | E-AC3 ≤ 1 024k |
-| `movie_4k_basic` | 5000 | 3500 | 2000 | oui | `fast` | E-AC3 ≤ 1 024k |
-| `movie_1080p_high` | → 1080p | 8000 | 4000 | non | `slow` | E-AC3 ≤ 1 024k |
-| `movie_1080p_std` | → 1080p | 5000 | 3000 | non | `medium` | E-AC3 ≤ 1 024k |
-| `movie_1080p_basic` | → 1080p | 3500 | 2000 | non | `fast` | E-AC3 ≤ 1 024k |
-| `series_high` | → 1080p | 3000 | 2000 | non | `slow` | AC3 ≤ 640k |
-| `series_std` | → 1080p | 2500 | 1500 | non | `medium` | AC3 ≤ 640k |
-| `series_basic` | → 1080p | 2200 | 1500 | non | `fast` | AC3 ≤ 640k |
-| `anime` | → 1080p | 2000 | 1500 | non | `fast` | AC3 ≤ 640k |
-| `upscale_1080p` | → 1080p | 3500 | 2000 | non | `medium`, `upscale` en une passe | AC3 ≤ 640k |
-| `video_basic_delete` | → 1080p | 2000 | 1500 | non | `fast`, SDR, supprime la source | forfait |
+Tous retirent le Dolby Vision et gardent le HDR10 (`dolby_vision = "hdr10"`,
+`hdr10_quality = "compat"`) et convertissent le H.264 (`convert_h264`). Les
+quatre presets filtrent les langues (`fre`, `eng`), convertissent l'ASS en SRT
+et doublent d'un AAC stéréo (`audio_aac_fallback`). Les paliers 720p sont
+mesurés (`wiki/raw/2026-11-29-palier-720p.md`). Sans `bitrate_4k_kbps`, une 4K
+est ramenée en 1080p au débit de `cible_reduction_4k` (§ 8.1, CAS 2).
 
-Forfaits : films 192 / 640 / 768k (stéréo / 5.1 / 7.1, multicanal en E-AC3),
-séries 192 / 448 / 640k (AC3). Un profil à `keep_4k = false` porte un
-`bitrate_4k_kbps` égal à son débit 1080p : la 4K y est ramenée en 1080p.
+**Profil effectif.** Le moteur ne lit jamais un preset tel quel :
+`profil_effectif(preset, reglages)` (`core/profiles.py`) aplatit preset ←
+table du niveau choisi ← choix de session (`upscale`, `delete_source`) ←
+surcharges du mode manuel, sans modifier le preset. L'application le fournit à
+tout écran qui décide (`app.profil_actif()`, `profil_effectif_de(pid)`,
+`profils_effectifs()`). Un profil sans `niveaux` reçoit les mêmes choix de
+session. `_controler` contrôle chaque table de niveau (niveau inconnu ou
+non-table écarté et nommé `profil.niveaux.x` ; `nom` et `niveaux` interdits
+dans un niveau).
 
-Depuis la v0.8.9.54, le fichier livré est la bibliothèque de profils de
-l'auteur, recopiée telle quelle (reprise le 2026-10-09 pour la v0.9.0.1, puis
-remplacée par le jeu ci-dessus en v0.9.1.24, sans le profil personnel
-`music_hdr_lossless_delete`) : une installation neuve la reçoit au premier
-lancement, une mise à jour ne touche jamais le `profiles.toml` existant — à
-une exception près, le renommage des profils livrés.
+**Migration** (v0.9.3.17). Au premier chargement d'un `profiles.toml` qui
+n'a ni preset livré ni table `niveaux` (un seul témoin, `film_1080p`, relançait
+la migration quand l'utilisateur le supprimait — corrigé en v0.9.3.20),
+`_migrer_presets` copie le fichier en
+`profiles.toml.avant-presets` (`.1`, `.2`… si le nom est pris, jamais écrasé),
+puis le remplace par le fichier livré entier : les anciens profils, livrés
+comme personnels, sont retirés (décision de l'utilisateur, 2026-11-29). Une
+copie qui échoue annule la migration. `migration()` rend la copie et les noms
+retirés ; l'interface les annonce au montage. Un fichier illisible n'est pas
+migré. `tests/test_migration_presets.py`.
+
+Avant la v0.9.3.17, une mise à jour ne touchait jamais le `profiles.toml`
+existant, hors renommage ci-dessous.
 
 **Renommage `serie_*` → `series_*`** (v0.8.9.56, IE-112). Les noms de profils
 ne se traduisent pas : ils doivent être neutres, et `serie_` était le seul
@@ -737,7 +747,8 @@ une valeur présente mais inconnue, elle, reste traitée en `hdr10`.
 
 Le profil actif est **mémorisé dans `config.toml`** (`[app] active_profile`) :
 l'application rouvre sur celui qu'on utilisait la dernière fois. À défaut —
-premier lancement, ou profil disparu depuis — elle prend le premier du fichier.
+premier lancement, ou profil disparu depuis (migration) — elle prend
+`film_1080p` s'il existe, sinon le premier du fichier (v0.9.3.17).
 
 ### 6.1 Champs d'un profil
 
@@ -748,7 +759,7 @@ premier lancement, ou profil disparu depuis — elle prend le premier du fichier
 | `bitrate_1080p_kbps` | int | débit cible en bucket 1080p |
 | `bitrate_4k_kbps` | int | débit cible en bucket 4K |
 | `keep_4k` | bool | conserver la 4K, sinon downscale 1080p |
-| `delete_source` | bool | supprimer la source après encodage réussi, avec son `.nfo` et ses images Jellyfin (§ 14.7) |
+| `delete_source` | bool | supprimer la source après encodage réussi, avec son `.nfo` et ses images Jellyfin (§ 14.7) — posé par la session (`X`, § 6.3), jamais lu d'un preset depuis la v0.9.3.17 |
 | `preset_encoder` | str | `fast` / `medium` / `slow` |
 | `dolby_vision` | str | `hdr10` / `dv` / `sdr` |
 | `hdr10_quality` | str | `"quality"` → libx265 CPU + métadonnées HDR10 propres |
@@ -761,22 +772,31 @@ premier lancement, ou profil disparu depuis — elle prend le premier du fichier
 | `audio_aac_fallback` | bool | doubler chaque piste gardée qui n'est pas en AAC d'une piste AAC stéréo, écrite avant elle et seule par défaut (§ 8.5) ; clé absente = `false`, `true` dans les profils livrés |
 | `audio_hd_codec` | str | `none` / `ac3` / `eac3` — transcoder TrueHD et DTS au débit de la source (§ 8.5) |
 | `container` | str | `auto` / `mp4` / `mkv` — conteneur de sortie (§ 8.6) |
-| `upscale` | bool | agrandir par super-résolution les sources plus petites que le 1080p (§ 8.1) ; défaut `false` |
+| `upscale` | bool | agrandir par super-résolution les sources SD (§ 8.1) — posé par la session (`Ctrl+U`, § 6.3) depuis la v0.9.3.17 |
 | `upscale_passes` | int | `1` / `2` — deux passes ×2 puis réduction au cadre 1080p (§ 8.1) ; sans effet si `upscale` est faux |
 | `convert_h264` | bool | convertir en HEVC un H.264 sous la cible, en 1080p et au-dessus (§ 8.1, CAS 1 ter) ; défaut `false` |
-| `h264_to_hevc_ratio` | float | part du débit source visée par la conversion, strictement entre 0 et 1 ; défaut `0.7` |
-| `h264_min_kbps` | int | débit source sous lequel un H.264 n'est pas converti ; défaut `2500` |
-| `ass_to_srt` | bool | convertir en SRT les sous-titres ASS/SSA de dialogue, styles et polices abandonnés (§ 8.6) ; défaut `false`, `true` dans les profils livrés `series_*` et `anime` |
+| `h264_min_kbps` | int | débit source sous lequel un H.264 n'est pas converti ; défaut `3000` (v0.9.3.16 ; `h264_to_hevc_ratio` n'est plus lu ni contrôlé) |
+| `bitrate_upscale_sd_kbps` | int | débit d'une SD agrandie en 1080p ; défaut `2500` (v0.9.3.16) |
+| `ass_to_srt` | bool | convertir en SRT les sous-titres ASS/SSA de dialogue, styles et polices abandonnés (§ 8.6) ; défaut `false`, `true` dans les quatre presets livrés |
+| `nom` | str | nom affiché du profil (barre, `F4`, `F5`) ; à défaut, l'identifiant (v0.9.3.17) |
+| `niveaux` | table | sous-tables `basic` / `standard` / `high` d'un preset (§ 6) ; chacune porte les clés qui changent avec le niveau (v0.9.3.17) |
+| `copier_pistes` | bool | toutes les pistes recopiées telles quelles (Video Basic, v0.9.3.18) : toutes les langues audio et sous-titres gardées (`audio_languages`, `subtitle_languages` ignorés, paires TrueHD / cœur AC-3 gardées toutes deux), chaque piste audio en `COPY` (sans perte comprise, greffes comprises), aucun AAC de secours, ni ASS → SRT ni OCR, PGS doublés gardés ; le télétexte et les codecs illisibles restent écartés, le conteneur suit `needs_mkv`. La sélection de l'écran Pistes l'emporte. `true` seulement dans `video_basic` ; case « recopier toutes les pistes telles quelles » du formulaire |
 
-Le formulaire expose `upscale` et `upscale_passes` en un seul choix
-(`non` / `oui, une passe` / `oui, deux passes (lent)`), comme l'audio sans
-perte, avec le débit 480p à côté ; deux passes y affichent l'avertissement de
-coût (D16). La liste des profils a une colonne **Agrandir** : `—`, `↑`, `↑ ×2`.
+Le formulaire de gestion (`F5`) n'a plus ni « supprimer la source » ni le
+choix d'agrandir (v0.9.3.17) : ce sont des choix de session. Il garde le débit
+480p ; `upscale_passes` ne se règle plus que dans `profiles.toml`. Un preset à
+niveaux s'y montre **au niveau de la session** (`vue_niveau`) ; à
+l'enregistrement, `reporter_saisie` remet chaque clé à sa place — dans la
+table du niveau si elle y figure, à plat sinon — en gardant `niveaux` et
+`nom`. Une copie (`C`) ou un nouveau profil (`N`) part de cette vue à plat,
+sans niveaux. La liste des profils montre les profils effectifs (niveau de la
+session compris) sous leur nom affiché ; sa colonne **Agrandir** (`—`, `↑`,
+`↑ ×2`) et sa colonne **Source** suivent donc la session.
 
 La conversion H.264 → HEVC (v0.9.3.5, IE-202) occupe la section « Quand
-réencoder » : une case, la part gardée (60 à 80 %) et le plancher (2 000 à
-4 000k), avec leur ligne de conséquence. Une valeur du profil hors liste
-s'ajoute à la liste (`_avec_valeur`, flottants compris).
+réencoder » : une case et le plancher (2 000 à 4 000k), avec leur ligne de
+conséquence. Une valeur du profil hors liste s'ajoute à la liste
+(`_avec_valeur`, flottants compris).
 
 ### 6.2 Comportement quand le fichier ne fournit rien
 
@@ -800,6 +820,41 @@ s'ajoute à la liste (`_avec_valeur`, flottants compris).
 L'écriture du fichier semé passe par `save_all`, donc par l'écriture atomique de
 `_ecrire` (§ 6) : une coupure pendant le premier lancement ne laisse pas un TOML
 tronqué derrière elle.
+
+### 6.3 Choix de session (v0.9.3.17, IE-208)
+
+`app.reglages` (`ReglagesSession`) tient ce qui se choisit au lancement, pour
+la session seulement — rien n'en est écrit, et chaque lancement repart de
+`standard`, agrandissement et suppression coupés (décision de l'utilisateur).
+
+| Touche (accueil) | Réglage | Effet |
+|---|---|---|
+| `N` | `niveau` | `basic` → `standard` → `high` → `basic` ; sans effet (« Ce profil n'a qu'un niveau ») sur un profil sans niveaux |
+| `Ctrl+U` | `agrandir` | `upscale` du profil effectif (`U` est YouTube, `G` les segments du recalage) |
+| `X` | `supprimer` | `delete_source` ; l'activer passe par `ConfirmModal`, le couper non |
+| `B` | `surcharges` | mode manuel seulement : `OptionsSessionScreen` (ci-dessous) |
+
+Chaque changement redessine la barre du profil et relit les décisions. La
+barre montre le nom affiché, le niveau (`—` sans niveaux), `✎` si des
+surcharges sont posées, l'agrandissement et, en `bold dark_orange`, la
+suppression. Choisir un autre preset (`F4`, `F5`) **vide les surcharges** ;
+niveau, agrandissement et suppression restent. Le profil choisi pour un seul
+fichier (écran Pistes, `F4`) reçoit lui aussi les choix de session, mais pas
+les surcharges : `profil_effectif_de` ne les applique qu'au preset actif
+(v0.9.3.20). Tout changement de choix de session vide le scan récursif gardé
+(`_recursif_pret`) : `R` réanalyse plutôt que d'ouvrir des décisions prises
+avec d'autres choix (v0.9.3.20).
+
+**`OptionsSessionScreen`** (`tui/screens/options_session.py`). Le formulaire
+des profils sur le preset actif, au niveau de la session, surcharges
+comprises ; l'identifiant y est masqué. `Ctrl+S` rend `differences(reference,
+saisi)` — les valeurs qui diffèrent de ce que le formulaire montre du preset
+seul — que l'accueil pose comme surcharges ; un dictionnaire vide les retire
+toutes. `Esc` ne change rien. `Ctrl+N`
+enregistre le tout comme nouveau profil à plat sous l'identifiant saisi
+(`validate_id`, nom libre ; ni `upscale`, ni `delete_source`, ni `niveaux`, ni
+`nom`), qui devient l'actif. `tests/test_options_session.py`,
+`tests/test_choix_session.py`, `tests/test_reporter_saisie.py`.
 
 ---
 
@@ -1051,9 +1106,9 @@ params = [
 | Cas | Condition | Action |
 |---|---|---|
 | **CAS 1 bis** | débit vidéo **inconnu** (0 : fichier en cours d'écriture, flux sans durée) | Réencodage au débit cible, raison « Débit inconnu » (v0.8.9.113, CR-19 — l'analyse posait 9 999 999 b/s, qui restait sous une cible 4K et devenait la cible d'un codec à convertir) |
+| **CAS 1 ter** | profil en `convert_h264`, source `h264` au débit connu ≥ `h264_min_kbps` (défaut 3 000), sortie HEVC (tranche ≥ 1080p) ; **testé avant le CAS 1** | Conversion HEVC à `min(cible ; max(0,70 s ; min(0,85 s ; 4 250k)))` (`cible_h264`, au kilo-bit près), résolution limitée comme au CAS 2 ; raison « H.264 4000k → HEVC 3400k (85% de la source) » (v0.9.3.5, IE-202 ; règle mesurée v0.9.3.16, IE-207 — `cible_conversion_h264`, `docs/determination-debit.fr.md` § 7). Sous le plancher, une source au-dessus de la cible + 10 % reste au CAS 1 |
 | **CAS 1** | bitrate source > seuil cible + 10 % (`TOLERANCE_DEBIT_PCT`) | Réencodage HEVC (ou H264 si cible < 1080p et sortie non HDR) au bitrate cible |
-| **CAS 1 ter** | profil en `convert_h264`, source `h264` au débit connu ≥ `h264_min_kbps` (défaut 2 500), sortie HEVC (tranche ≥ 1080p), bitrate OK | Conversion HEVC à `min(débit source × h264_to_hevc_ratio, cible)` (ratio défaut 0,70, au kilo-bit près), résolution limitée comme au CAS 2 ; raison « H.264 5000k → HEVC 3500k (70% de la source) » (v0.9.3.5, IE-202 — `cible_conversion_h264`) |
-| **CAS 2** | bitrate OK mais résolution trop grande | Redimensionnement HEVC, bitrate original |
+| **CAS 2** | bitrate OK mais résolution trop grande | Redimensionnement HEVC ; une 4K ramenée en 1080p vise `min(cible ; max(2 000k ; 0,85 × source) ; source)` (`cible_reduction_4k`, v0.9.3.16, IE-207), les autres gardent le bitrate original |
 | **CAS 3** | bitrate OK, résolution OK, **codec hors `CODECS_LISIBLES`** | Réencodage, bitrate conservé — H264 sous 1080p, HEVC au-dessus (et pour toute sortie HDR) |
 | **ENCODE_DV** | un des trois cas ci-dessus, profil en `dv`, et RPU réinjectable (§ 7.4) | Réencodage au débit cible, RPU sorti puis remis |
 | **STRIP_DV** | aucun des cas ci-dessus, mais RPU retirable (DV 8.1 ou 7) et profil en `hdr10` | Retrait du RPU par remux, sans réencodage (§ 7.3) |
@@ -1275,9 +1330,17 @@ l'active : clé de profil (§ 6.1) ou `U` dans l'Aperçu (§ 14.6).
   `config.toml`.
 - **En deux passes** (`upscale_passes = 2`) : cadre 1080p quel que soit le
   facteur, plafond ignoré, zone morte gardée (D15).
+- **SD seulement** (v0.9.3.16, IE-207) : une source dont le petit côté
+  (`min(largeur_affichee, hauteur)`) dépasse 576 lignes
+  (`SEUIL_AGRANDISSEMENT_SD`), ou le grand côté 1 024 pixels
+  (`SEUIL_AGRANDISSEMENT_SD_LARGEUR`, largeur d'une PAL 16:9 anamorphique ;
+  v0.9.3.20 : une 720p scope 1280×536 n'est pas une SD), reçoit la décision classique, comme sans
+  agrandissement — une 720p agrandie, encodée, ne fait pas mieux que la 720p
+  laissée au lecteur (`docs/determination-debit.fr.md` § 6).
 - **Décision** : `ENCODE_HEVC` (H264 sous le palier 1080p), dimensions de
   sortie par `dimensions_reduites` (proportions gardées, paires), **débit du
-  palier atteint** quel que soit celui de la source, `dv_action = NONE`,
+  palier atteint** quel que soit celui de la source — en 1080p,
+  `bitrate_upscale_sd_kbps` (défaut 2 500, mesuré) —, `dv_action = NONE`,
   `VideoDecision.upscale = Agrandissement(palier, facteur, passes)`.
   Libellé : `→ HEVC ↑1080p`, `→ HEVC ↑1080p ×2` en deux passes. Raison :
   « Agrandi 720x576 → 1920x1080 (super-résolution ×1.88) ».
@@ -1393,7 +1456,32 @@ Mesuré sur Smile 2 (P5, 3840×1920) : sorties HDR10 1080p en `hevc_nvenc`
 Les métadonnées statiques (master display, MaxCLL) ne sont pas tirées du RPU :
 un profil 5 n'a pas de SEI HDR10 à recopier.
 
-**Pipeline tone mapping SDR (hors profil 5) :**
+**Pipeline tone mapping SDR (hors profil 5)** — `encoder.filtre_tonemap_sdr`,
+ajouté après la réduction de définition quand `dv_action` vaut SDR (DV avec
+`dolby_vision = "sdr"`, ou HDR10 en H264, `h264_force_sdr`).
+
+Sur la carte graphique depuis v0.9.3.19 (IE-208), quand `dovi.ffmpeg_dv()`
+existe et que Vulkan y répond (`dovi.vulkan_ok` : une image passée par
+`libplacebo`, une fois par session et par ffmpeg, ~1,5 s ; v0.9.3.20) : même ffmpeg et même `-init_hw_device vulkan` que le profil 5, sans
+`-hwaccel` (`_tonemap_gpu`) ; ni pour un DV gardé, ni pour un remux.
+
+**Pilote de l'outil** (v0.9.3.21). L'outil `libplacebo` de `bin\dv\` (un
+BtbN) peut exiger un pilote NVIDIA plus récent que le ffmpeg principal. Au
+lancement, s'il est distinct du principal, il est sondé sur les encodeurs que
+le principal ouvre (`dovi.verifier_encodeurs_dv`, `platform.sonder_encodeurs`,
+~0,3 s). Un refus est notifié une fois (« Graphics card », avec le pilote
+exigé s'il est lu dans l'erreur) et retenu (`dovi.refus_pilote`) : tone mapping
+SDR au processeur (`dovi.ffmpeg_dv_pret` → None), Dolby Vision profil 5 en
+SKIP dès la décision et agrandissement refusé (`_refus_agrandissement`), avec
+la raison — au lieu d'un échec fichier par fichier au milieu d'un lot.
+
+```
+libplacebo=[apply_dolbyvision=1:]tonemapping=bt.2390:colorspace=bt709:
+  color_primaries=bt709:color_trc=bt709:range=tv:format=yuv420p
+```
+
+`apply_dolbyvision=1` pour une source DV seulement (RPU appliqué). Sans ffmpeg à
+`libplacebo`, ou si l'essai Vulkan échoue, repli sur le processeur (`_SDR_TONEMAP_FILTER`) :
 
 ```
 zscale=t=linear:npl=100,
@@ -1404,9 +1492,16 @@ zscale=t=bt709:m=bt709:r=tv,
 format=yuv420p
 ```
 
-Algorithme `hable`, exécuté CPU, impact performance significatif.
+Comparé le 2026-11-29 sur une mire HDR10, une scène HDR10 4K et une scène DV
+(RPU) : BT.2390 rend les tons moyens plus lumineux et plus saturés que Hable,
+qui assombrit ; validé à l'œil par l'utilisateur.
 
 ### 8.5 Décision encodage audio
+
+**`copier_pistes`** (v0.9.3.18, IE-208) court-circuite ce qui suit : hors
+sélection manuelle, toute piste lisible est gardée (« toutes les pistes
+gardées »), sans regroupement des paires, et `decide_codec_audio` la rend en
+`COPY` ; `_poser_secours_aac` ne pose rien. § 6.1.
 
 **Sélection des pistes :**
 
@@ -1549,6 +1644,11 @@ TrueHD et DTS seuls) : sans `preserve_hd_audio`, ils suivent le forfait par
 canaux, et la passe audio préalable (§ encodeur) s'applique à leur transcodage.
 
 ### 8.6 Sous-titres et conteneur de sortie
+
+Avec `copier_pistes` (v0.9.3.18), `decide_subtitles` garde toutes les pistes
+portables, PGS doublés compris, et `ocr_prevu` / `ass_converti` répondent non :
+rien n'est converti. Une piste audio greffée sans perte, recopiée, impose le
+MKV comme sous `preserve_hd_audio`.
 
 - PGS / DVD / DVB (image) → conteneur MKV, `-c:s copy` (`dvb_subtitle`
   depuis la v0.8.9.93)
@@ -3327,8 +3427,8 @@ avant le système de bindings (voir l'avertissement en tête de `tui/mixins.py`)
 ┌─ IRIS ENCODE ────────────────────────────────── 14:22 ─┐
 │ D:\Videos  ·  2/4 sélectionnés  ·  Col : Résol.  </>   │
 │                                                         │
-│ F4 🎬 series_basic 🎬    • 1080p 2200k  ·  4K→1080p     │
-│      HD audio non                                       │
+│ W Manuel │ F4 🎬 Série 🎬 • N standard • 1080p 2500k    │
+│ HD audio non · Ctrl+U Agrandir SD non · X sources gardées│
 │ ⏳ Analyse en cours… 2 / 4                              │
 ├─ ──┬─ Fichier ──────┬─ Taille ─┬─ Résol. ──┬─ Durée ─┬─ Débit ─┬─ Codec ─┬─ Dolby V. ─┬─ Décision ─┬─ Estim. (Δ%) ─┬─ ETA ─┬─ Audio ─────┤
 │    │ 📁 Films/      │          │           │         │         │         │            │            │               │                │             │
@@ -3352,6 +3452,8 @@ restait seul (v0.9.2.16, CR-141).
 | `↑` `↓` `PgUp` `PgDn` `Home` `End` | — | Navigation |
 | `Espace` | fichier | Sélection unitaire |
 | `A` | — | Bascule tout / aucun (v0.9.3.2, remplace `A` et `N`) : coche tous les fichiers affichés, sauf les sorties de l'application ; décoche tout si c'est déjà fait |
+| `N` / `Ctrl+U` / `X` | — | Niveau du preset, agrandissement des SD, suppression des sources (confirmée) — choix de session, § 6.3 (v0.9.3.17) |
+| `B` | — | Mode manuel : options du preset pour la session, ou « Enregistrer comme profil » (§ 6.3, v0.9.3.17) |
 | `↵` | dossier | Entrer |
 | `↵` | fichier | Ouvre `TracksScreen` |
 | `⌫` | — | Remonter au parent |
@@ -4725,6 +4827,12 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.21 | 2026-12-03 | **Suites de la revue des presets** (§ 6, IE-208) : noms des presets livrés en anglais, traduits à l'affichage (anciens noms français reconnus) ; Video Basic livré ; outil `libplacebo` sondé au lancement sur les encodeurs du principal, refus de pilote → tone mapping au processeur, profil 5 et agrandissement refusés dès la décision. |
+| 0.9.3.20 | 2026-11-29 | **Corrections de la revue des presets** (§ 6, § 8.4, IE-208) : migration reconnue à tout preset livré ou table `niveaux` ; surcharges réservées au preset actif et retirées par un formulaire sans écart ; scan récursif gardé vidé à tout choix de session ; tone mapping GPU après essai Vulkan (`dovi.vulkan_ok`) ; SD = petit côté ≤ 576 et grand côté ≤ 1 024. Arbre de décision relevé en 0.9.3.20 ; `docs/conception-debits.md`. |
+| 0.9.3.19 | 2026-11-29 | **Tone mapping SDR sur la carte graphique** (§ 8.4, § 4, IE-208) : `encoder.filtre_tonemap_sdr` — tout SDR tiré d'un HDR10 ou d'un DV passe par `libplacebo` (Vulkan, BT.2390, RPU appliqué pour un DV) quand `dovi.ffmpeg_dv()` existe, repli sur Hable au processeur sinon ; l'outil Dolby Vision devient l'outil libplacebo (preflight, raisons) ; planches comparatives validées par l'utilisateur |
+| 0.9.3.18 | 2026-11-29 | **Pistes recopiées telles quelles** (§ 6.1, § 8.5, § 8.6, IE-208) : `copier_pistes` (Video Basic) garde toutes les langues, recopie tout l'audio sans secours AAC, ne convertit aucun sous-titre, garde les PGS doublés ; une greffe sans perte recopiée impose le MKV ; case du formulaire · `tests/test_copier_pistes.py` |
+| 0.9.3.17 | 2026-11-29 | **Presets à niveaux** (§ 6, § 6.1, § 6.3, § 14.1, IE-208) : quatre presets (`serie`, `serie_4k`, `film_1080p`, `film_4k_hdr10`) à niveaux basic / standard / high, et `video_basic` ; `nom` affiché ; profil effectif (`profil_effectif`) lu par tout écran qui décide ; migration du `profiles.toml` (copie `.avant-presets`, anciens profils retirés, message au démarrage) ; repli de l'actif sur `film_1080p` ; choix de session `N` / `Ctrl+U` / `X` (confirmé), jamais écrits ; `B` en mode manuel : options du preset pour la session, « Enregistrer comme profil » ; formulaire `F5` au niveau de la session (`vue_niveau`, `reporter_saisie`), sans suppression ni agrandissement · `tests/test_profil_effectif.py`, `test_migration_presets.py`, `test_choix_session.py`, `test_reporter_saisie.py`, `test_options_session.py` |
+| 0.9.3.16 | 2026-11-29 | **Débits mesurés** (§ 6.1, § 8.1, IE-207) : CAS 1 ter testé avant le CAS 1, `min(cible ; max(0,70 s ; min(0,85 s ; 4 250k)))` dès 3 000k (`h264_to_hevc_ratio` abandonné) ; CAS 2 d'une 4K ramenée en 1080p à `min(cible ; max(2 000k ; 0,85 × source) ; source)` ; agrandissement réservé aux SD (≤ 576 lignes), 1080p à `bitrate_upscale_sd_kbps` (2 500) · `tests/test_debits_mesures.py` |
 | 0.9.3.15 | 2026-11-24 | **Arbre de décision relevé sur 0.9.3.15** : pièces 3.2 (en-tête HEVC sans paramètres), 8.4 (retrait DV vers MP4 sans en-tête vide), 9 (`hevc_mp4toannexb` sur une copie), 10 (sortie refusée par ffprobe) et synthèse ; numéros de ligne de `core/encoder.py` recalés ; `IRIS_Encode_arbre_de_decision_v0.9.3.15.pdf` remplace celui de 0.9.3.13 · test de garde du retrait DV vers MP4 (`tests/test_hvcc_sans_parametres.py`) |
 | 0.9.3.14 | 2026-11-24 | **HEVC à paramètres hors en-tête recopié en MP4** (§ 8.6, § 14.7, IE-205) : la recopie en MP4 `hvc1` d'une source dont la `hvcC` n'a aucun VPS/SPS/PPS écrivait une `hvcC` vide, fichier illisible ; `scanner` le repère (`parametres_hors_entete`), `build_command` passe alors `-bsf:v hevc_mp4toannexb` · `defaut_sortie` met en ERREUR une sortie que ffprobe refuse, la source reste · `outils/reparer_hvcc.py` répare les sorties déjà écrites · `tests/test_hvcc_sans_parametres.py`, `tests/test_sorties_protegees.py` |
 | 0.9.3.13 | 2026-11-23 | **Arbre de décision relevé sur 0.9.3.13** : pièce 5.3 (secours AAC), motif de remux et passes audio DV complétés, numéros de ligne recalés ; `IRIS_Encode_arbre_de_decision_v0.9.3.13.pdf` (22 pièces) remplace celui de 0.9.3.11 |

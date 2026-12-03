@@ -105,6 +105,94 @@ def ffmpeg_dv() -> Optional[str]:
     return _ffmpeg_dv
 
 
+# Pourquoi l'outil libplacebo ne peut pas encoder sur la carte, ou None.
+_refus_pilote: Optional[str] = None
+
+
+def set_refus_pilote(refus: Optional[str]) -> None:
+    global _refus_pilote
+    _refus_pilote = refus
+
+
+def refus_pilote() -> Optional[str]:
+    """Le refus constaté au lancement (`verifier_encodeurs_dv`), ou None."""
+    return _refus_pilote
+
+
+def ffmpeg_dv_pret() -> Optional[str]:
+    """L'outil libplacebo, s'il peut aussi encoder sur la carte, sinon None."""
+    return None if _refus_pilote else _ffmpeg_dv
+
+
+def verifier_encodeurs_dv(ffmpeg_dv: Optional[str], ffmpeg_principal: Optional[str],
+                          encodeurs_ok: frozenset[str]) -> Optional[str]:
+    """Pourquoi l'outil libplacebo refuse un encodeur que le ffmpeg principal
+    ouvre, ou None.
+
+    L'outil (un BtbN, `bin/dv/`) est compilé contre sa propre API NVENC : il
+    peut demander un pilote plus récent que le principal. Sans ce sondage,
+    l'échec n'arrivait qu'à l'encodage, fichier par fichier, au milieu d'un
+    lot (décision de l'utilisateur, 2026-11-29). Aucun ffmpeg n'est lancé
+    quand l'outil est le principal, déjà sondé, ou sans encodeur matériel.
+    """
+    if not ffmpeg_dv or ffmpeg_dv == ffmpeg_principal or not encodeurs_ok:
+        return None
+    from . import platform
+    from .i18n import _
+    refus: dict[str, str] = {}
+    ouverts = platform.sonder_encodeurs(sorted(encodeurs_ok), ffmpeg_dv, refus)
+    manquants = sorted(set(encodeurs_ok) - ouverts)
+    if not manquants:
+        return None
+    _log.warning("libplacebo tool refuses %s", ", ".join(manquants))
+    pilote = next(filter(None, (
+        re.search(r"minimum required Nvidia driver for nvenc is (\S+)", err, re.I)
+        for err in refus.values())), None)
+    detail = (_("It needs NVIDIA driver {driver} or newer.").format(
+                  driver=pilote.group(1).rstrip("."))
+              if pilote else _("The graphics card refuses it."))
+    return _("The libplacebo tool cannot encode with {encoders}. {detail} "
+             "SDR tone mapping runs on the processor; Dolby Vision profile 5 "
+             "and upscaling are unavailable.").format(
+                 encoders=", ".join(manquants), detail=detail)
+
+
+# Résultat de l'essai Vulkan par ffmpeg : None s'il a marché, sinon l'erreur.
+_essais_vulkan: dict[str, Optional[str]] = {}
+_verrou_vulkan = threading.Lock()
+
+
+def _essayer_vulkan(ffmpeg: str) -> Optional[str]:
+    """Un dixième de seconde d'image passé par `libplacebo` : None si Vulkan
+    marche, sinon la fin de l'erreur de ffmpeg (~3 s, initialisation)."""
+    try:
+        r = subprocess.run(
+            [ffmpeg, "-hide_banner", "-v", "error", "-init_hw_device", "vulkan",
+             "-f", "lavfi", "-i", "color=c=gray:s=128x96:d=0.1",
+             "-vf", "libplacebo=w=128:h=96:format=yuv420p", "-f", "null", "-"],
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=60,
+            encoding="utf-8", errors="replace")
+    except (OSError, subprocess.SubprocessError) as e:
+        return str(e)
+    if r.returncode == 0:
+        return None
+    return (r.stderr or "").strip()[-500:] or f"exit {r.returncode}"
+
+
+def vulkan_ok(ffmpeg: str) -> bool:
+    """Ce ffmpeg fait-il tourner `libplacebo` sur ce poste ? Un essai par
+    session et par ffmpeg. `a_libplacebo` ne voit pas un poste sans Vulkan
+    (bureau distant, machine virtuelle) : le tone mapping SDR, qui marchait
+    au processeur, y échouait à chaque fichier (revue IE-208, I4)."""
+    with _verrou_vulkan:
+        if ffmpeg not in _essais_vulkan:
+            _essais_vulkan[ffmpeg] = _essayer_vulkan(ffmpeg)
+            if _essais_vulkan[ffmpeg] is not None:
+                _log.warning("Vulkan test failed for %s (%s)", ffmpeg,
+                             _essais_vulkan[ffmpeg])
+        return _essais_vulkan[ffmpeg] is None
+
+
 # ─── Probing d'un fichier source ──────────────────────────────────────────────
 
 def build_extract_hevc_command(input_path: Path, output_hevc: Path,

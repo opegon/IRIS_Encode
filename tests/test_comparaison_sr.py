@@ -105,7 +105,7 @@ def test_encode_comme_le_fichier_final(tmp_path):
     assert cmd[0] == FF_DV and cmd[cmd.index("-init_hw_device") + 1] == "vulkan"
     assert "-hwaccel" not in cmd
     assert cmd[cmd.index("-c:v") + 1] == "hevc_qsv"
-    assert cmd[cmd.index("-b:v") + 1] == "3000000"          # débit 1080p
+    assert cmd[cmd.index("-b:v") + 1] == "2500000"          # SD agrandie (IE-207)
     assert cmd[cmd.index("-ss") + 1] == "1500.000"
     assert cmd[cmd.index("-t") + 1] == "120.000"
     assert cmd.index("-ss") < cmd.index("-i") < cmd.index("-t")

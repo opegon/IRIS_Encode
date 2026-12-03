@@ -341,7 +341,11 @@ def get_active_profile(cfg: dict[str, Any], profile_ids) -> str:
         # Profil livré renommé depuis (IE-112) : `profiles.load_all` a migré
         # le fichier, la mémoire du profil actif suit.
         retenu = RENOMMAGES_LIVRES.get(retenu, retenu)
-    return retenu if retenu in ids else ids[0]
+    if retenu in ids:
+        return retenu
+    # Profil retiré par le passage aux presets (IE-208) : le preset film plutôt
+    # que le premier du fichier, une série.
+    return "film_1080p" if "film_1080p" in ids else ids[0]
 
 
 def set_active_profile(cfg: dict[str, Any], profile_id: str) -> str | None:

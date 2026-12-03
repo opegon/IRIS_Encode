@@ -55,7 +55,8 @@ def test_une_selection_partielle_se_complete(tmp_path):
     assert ecran._selected == {a, b}
 
 
-def test_n_n_est_plus_liee_sur_l_accueil():
-    touches = {b.key for b in BrowserScreen.BINDINGS}
-    assert "n" not in touches
-    assert "n" not in {k for k, _ in BrowserScreen._RACCOURCIS_FICHIERS}
+def test_n_ne_vide_plus_la_selection():
+    """`N` (aucun) a disparu ; la lettre sert depuis au niveau du preset
+    (IE-208)."""
+    actions = {b.action for b in BrowserScreen.BINDINGS if b.key == "n"}
+    assert actions == {"niveau"}

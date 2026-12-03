@@ -523,8 +523,8 @@ def run_preflight(cfg: dict) -> bool:
             _offer_dvd_install(bin_dir)
             print()
         if missing_dv:
-            _dire(_("Dolby Vision tool missing (optional — needed to convert "
-                    "Dolby Vision profile 5 to HDR10 or SDR)."))
+            _dire(_("libplacebo tool missing (optional — SDR tone mapping on "
+                    "the graphics card, upscaling, Dolby Vision profile 5)."))
             _offer_dv_install(bin_dir)
             print()
         # Le shader ne sert qu'avec un ffmpeg à libplacebo : sans lui, inutile
@@ -663,15 +663,18 @@ def _offer_dvd_install(bin_dir: Path) -> None:
 
 
 def _offer_dv_install(bin_dir: Path) -> None:
-    """Propose l'outil Dolby Vision si aucun ffmpeg n'a `libplacebo`."""
-    if _oui_non(_("Download and install the Dolby Vision tool (ffmpeg BtbN, "
+    """Propose l'outil `libplacebo` si aucun ffmpeg ne l'a (IE-208 : tone
+    mapping SDR, agrandissement, profil 5)."""
+    if _oui_non(_("Download and install the libplacebo tool (ffmpeg BtbN, "
                   "about 190 MB) into ./bin/dv/?")):
         if not install_ffmpeg_dvd(bin_dir, "ffmpeg_dv"):
-            _dire(_("Dolby Vision tool installation failed — profile 5 "
-                    "files will be skipped."), "✗")
+            _dire(_("libplacebo tool installation failed — SDR tone mapping "
+                    "will run on the processor, and profile 5 files will be "
+                    "skipped."), "✗")
     else:
-        _dire(_("Dolby Vision tool skipped — profile 5 files will be "
-                "skipped instead of converted."))
+        _dire(_("libplacebo tool skipped — SDR tone mapping will run on the "
+                "processor, and profile 5 files will be skipped instead of "
+                "converted."))
 
 
 def install_shader(bin_dir: Path, releases: dict) -> bool:

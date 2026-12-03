@@ -20,15 +20,17 @@ montre ce qu'un profil règle ni ce que change le fait d'en changer.
 """
 from __future__ import annotations
 
+import copy
 import os
 import re
+import shutil
 import threading
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .i18n import _, ngettext, pgettext
+from .i18n import N_, _, ngettext, pgettext
 
 import tomli_w
 
@@ -141,6 +143,93 @@ class Profile:
         return dict(self.data)
 
 
+    @property
+    def a_niveaux(self) -> bool:
+        """Le preset porte-t-il des niveaux (basic / standard / high) ?"""
+        niveaux = self.data.get("niveaux")
+        return isinstance(niveaux, dict) and bool(niveaux)
+
+    @property
+    def nom(self) -> str:
+        """Le nom affiché : `nom`, sinon l'identifiant. Le nom d'un preset
+        livré passe par le catalogue ; celui que l'utilisateur a donné
+        s'affiche tel quel."""
+        nom = self.data.get("nom")
+        if not nom:
+            return self.id
+        nom = _NOMS_LIVRES_AVANT.get(nom, nom)
+        return _(nom) if nom in NOMS_LIVRES else nom
+
+
+# Les noms des presets livrés (`data/profiles.default.toml`), traduits à
+# l'affichage — décision de l'utilisateur, 2026-11-29.
+NOMS_LIVRES = (N_("Series"), N_("Series 4K"), N_("Movie 1080p"),
+               N_("Movie 4K HDR10"), N_("Video Basic"))
+# Les noms français qu'écrivait le fichier livré avant (v0.9.3.17 à .20) :
+# un fichier déjà migré les garde.
+_NOMS_LIVRES_AVANT = {"Série": "Series", "Série 4K": "Series 4K",
+                      "Film 1080p": "Movie 1080p", "Film 4K HDR10": "Movie 4K HDR10"}
+
+
+# ─── Preset, niveaux, session (IE-208) ────────────────────────────────────────
+# `conception_presets_2026-11-29.md` § 3. Un preset porte ses réglages à plat
+# et, dans `niveaux.<niveau>`, ceux qui changent avec le niveau. Les choix de
+# session ne s'écrivent jamais : `profil_effectif` les pose sur une copie.
+
+NIVEAUX: tuple[str, ...] = ("basic", "standard", "high")
+
+
+@dataclass
+class ReglagesSession:
+    """Les choix faits au lancement, pour la session seulement."""
+    niveau: str = "standard"
+    agrandir: bool = False
+    supprimer: bool = False
+    surcharges: dict[str, Any] = field(default_factory=dict)  # mode manuel
+
+
+def profil_effectif(preset: Profile, reglages: ReglagesSession) -> Profile:
+    """preset à plat ← niveau choisi ← choix de session ← surcharges du mode
+    manuel. Le preset n'est pas modifié."""
+    data = copy.deepcopy({cle: val for cle, val in preset.data.items()
+                          if cle != "niveaux"})
+    if preset.a_niveaux:
+        data.update(copy.deepcopy(preset.data["niveaux"].get(reglages.niveau, {})))
+    data["upscale"] = reglages.agrandir
+    data["delete_source"] = reglages.supprimer
+    data.update(copy.deepcopy(reglages.surcharges))
+    return Profile(id=preset.id, data=data)
+
+
+# Choix de session : jamais enregistrés dans un preset (IE-208).
+_CLES_SESSION = ("upscale", "delete_source")
+
+
+def vue_niveau(preset: Profile, niveau: str) -> dict[str, Any]:
+    """Le preset à plat au niveau donné, sans choix de session : ce que le
+    formulaire de gestion édite."""
+    data = profil_effectif(preset, ReglagesSession(niveau=niveau)).data
+    for cle in _CLES_SESSION:
+        data.pop(cle, None)
+    return data
+
+
+def reporter_saisie(preset: Profile, niveau: str, saisi: dict[str, Any]) -> Profile:
+    """Le preset après édition au niveau donné : une clé de la table du
+    niveau y retourne, les autres vont à plat ; `niveaux` et `nom` restent.
+    Le preset passé n'est pas modifié."""
+    data = copy.deepcopy(preset.data)
+    table = data["niveaux"].setdefault(niveau, {}) if preset.a_niveaux else None
+    for cle, val in saisi.items():
+        if cle in _CLES_SESSION or cle in ("niveaux", "nom"):
+            continue
+        if table is not None and cle in table:
+            table[cle] = copy.deepcopy(val)
+        else:
+            data[cle] = copy.deepcopy(val)
+    return Profile(id=preset.id, data=data)
+
+
 # ─── Chargement ───────────────────────────────────────────────────────────────
 
 def _plancher() -> dict[str, "Profile"]:
@@ -214,13 +303,11 @@ _CONTROLES: dict[str, Any] = {
     **{cle: _entier_positif for cle in (
         "bitrate_480p_kbps", "bitrate_720p_kbps", "bitrate_1080p_kbps",
         "bitrate_4k_kbps", "audio_stereo_kbps", "audio_surround_kbps",
-        "audio_surround_7_1_kbps", "h264_min_kbps")},
+        "audio_surround_7_1_kbps", "h264_min_kbps", "bitrate_upscale_sd_kbps")},
     **{cle: lambda v: isinstance(v, bool) for cle in (
         "keep_4k", "delete_source", "preserve_hd_audio",
-        "audio_copy_compatible", "audio_aac_fallback", "upscale", "convert_h264", "ass_to_srt")},
-    # Une fraction stricte : à 1, la conversion réencoderait au même débit.
-    "h264_to_hevc_ratio": lambda v: (isinstance(v, (int, float))
-                                     and not isinstance(v, bool) and 0 < v < 1),
+        "audio_copy_compatible", "audio_aac_fallback", "upscale", "convert_h264", "ass_to_srt",
+        "copier_pistes")},
     "upscale_passes":     lambda v: v in (1, 2) and not isinstance(v, bool),
     # Libre : ffmpeg accepte `slower`, `p5`…, que le formulaire ne propose pas.
     "preset_encoder":     lambda v: isinstance(v, str) and bool(v.strip()),
@@ -230,6 +317,7 @@ _CONTROLES: dict[str, Any] = {
     "container":          lambda v: v in ("auto", "mp4", "mkv"),
     "audio_languages":    _langues,
     "subtitle_languages": _langues,
+    "nom":                lambda v: isinstance(v, str) and bool(v.strip()),
 }
 
 # Les valeurs écartées au dernier chargement, « profil.clé ».
@@ -253,6 +341,23 @@ def _controler(nom: str, data: dict[str, Any]) -> dict[str, Any]:
     """
     propre = {}
     for cle, v in data.items():
+        if cle == "niveaux":
+            # Chaque niveau se contrôle comme un profil ; un niveau inconnu,
+            # ou qui n'est pas une table, est écarté (IE-208).
+            if not isinstance(v, dict):
+                _corrigees.append(f"{nom}.niveaux")
+                continue
+            niveaux = {}
+            for niveau, reglages in v.items():
+                if niveau not in NIVEAUX or not isinstance(reglages, dict):
+                    _corrigees.append(f"{nom}.niveaux.{niveau}")
+                    continue
+                niveaux[niveau] = _controler(
+                    f"{nom}.niveaux.{niveau}",
+                    {cle_n: val for cle_n, val in reglages.items()
+                     if cle_n not in ("nom", "niveaux")})
+            propre[cle] = niveaux
+            continue
         if cle in ("audio_languages", "subtitle_languages") and isinstance(v, str):
             v = [l.strip() for l in v.replace(";", ",").split(",") if l.strip()]
         controle = _CONTROLES.get(cle)
@@ -278,9 +383,10 @@ def load_all() -> dict[str, "Profile"]:
     lancement sans pouvoir être supprimé. Un utilisateur ayant renommé les
     profils livrés en voyait seize là où son fichier en décrivait dix.
     """
-    global _illisible, _non_cree
+    global _illisible, _non_cree, _migration
     _illisible = None
     _non_cree = None
+    _migration = None
     _corrigees.clear()
     if not PROFILES_PATH.exists():
         livres = _profils_livres()
@@ -319,6 +425,9 @@ def load_all() -> dict[str, "Profile"]:
                             error=e, profile=PROFIL_DEFAUT_ID))
         return _plancher()
 
+    presets = _migrer_presets(raw)
+    if presets is not None:
+        raw = presets
     migre = _migrer_noms(raw)
     if migre is not None:
         raw = migre
@@ -332,6 +441,63 @@ def load_all() -> dict[str, "Profile"]:
     # Un fichier vide, ou qui ne décrit pas une seule table nommée, ne laisse
     # aucun profil sélectionnable : le plancher reprend la main.
     return profiles or _plancher()
+
+
+# Coupé par les tests (tests/conftest.py), dont les fichiers d'essai ne sont
+# pas des bibliothèques à migrer.
+MIGRER_PRESETS = True
+
+# (copie, profils retirés) de la migration faite au dernier chargement, ou None.
+_migration: tuple[Path, list[str]] | None = None
+
+
+def migration() -> tuple[Path, list[str]] | None:
+    """La migration vers les presets faite au dernier chargement : la copie du
+    fichier d'avant et les profils retirés — ou None."""
+    return _migration
+
+
+def _copie_avant_presets() -> Path:
+    """Un nom libre pour la copie : une copie déjà là n'est jamais écrasée."""
+    base = PROFILES_PATH.with_name(PROFILES_PATH.name + ".avant-presets")
+    chemin, n = base, 0
+    while chemin.exists():
+        n += 1
+        chemin = base.with_name(f"{base.name}.{n}")
+    return chemin
+
+
+def _migrer_presets(raw: dict[str, Any]) -> dict[str, Any] | None:
+    """Le fichier passé aux presets livrés, ou None s'il l'est déjà ou si la
+    migration n'a pas pu se faire (IE-208).
+
+    Décision de l'utilisateur (2026-11-29) : les anciens profils sont
+    retirés. Le fichier d'avant est d'abord copié ; si la copie échoue, rien
+    n'est migré — on ne retire pas ce qu'on n'a pas mis à l'abri.
+    """
+    global _migration
+    if not MIGRER_PRESETS:
+        return None
+    try:
+        with PROFILS_LIVRES_PATH.open("rb") as fh:
+            livres = tomllib.load(fh)
+    except Exception:
+        return None
+    # Déjà passé aux presets : un preset livré y reste, ou une table à
+    # niveaux, que seuls les presets portent. Un seul témoin (`film_1080p`)
+    # relançait la migration quand l'utilisateur le supprimait, et ses
+    # profils personnels partaient (revue IE-208, C1).
+    if any(nom in livres for nom in raw) or any(
+            isinstance(d, dict) and "niveaux" in d for d in raw.values()):
+        return None
+    copie = _copie_avant_presets()
+    try:
+        shutil.copy2(PROFILES_PATH, copie)
+        _ecrire(livres)
+    except OSError:
+        return None
+    _migration = (copie, [nom for nom in raw if nom not in livres])
+    return livres
 
 
 def _migrer_noms(raw: dict[str, Any]) -> dict[str, Any] | None:

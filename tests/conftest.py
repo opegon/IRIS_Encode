@@ -44,6 +44,7 @@ _GLOBALES = [
     ("core.decision", "_HEVC_SDR_10_BITS"),
     ("core.decision", "_FACTEURS_CACHE"),
     ("core.dovi",     "_ffmpeg_dv"),
+    ("core.dovi",     "_refus_pilote"),
     # L'app pose le vrai seconv de `bin/` : sans restauration, un PGS d'un
     # test suivant passait à l'OCR (test_remux après test_profil_actif).
     ("core.ocr",      "_seconv"),
@@ -103,6 +104,14 @@ def donneurs_factices(monkeypatch):
                            title="", bitrate=640_000) for i in range(8)]
 
     monkeypatch.setattr(scanner, "pistes_audio", pistes_audio)
+
+
+@pytest.fixture(autouse=True)
+def sans_migration_presets(monkeypatch):
+    """Un `profiles.toml` d'essai (`[p]`…) n'est pas passé aux presets livrés
+    (IE-208) : seuls les tests de la migration la rallument."""
+    from core import profiles
+    monkeypatch.setattr(profiles, "MIGRER_PRESETS", False)
 
 
 @pytest.fixture(autouse=True)

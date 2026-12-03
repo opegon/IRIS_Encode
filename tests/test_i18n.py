@@ -328,8 +328,10 @@ def test_aucun_texte_francais_en_dur_dans_tui_ni_core():
     traduction = _TRADUCTION | _REGEX
     # Des données, pas l'interface : un nom de piste proposé selon la langue
     # **de la piste** (`core/muxer.py`, L-77) et un mot reconnu dans le titre
-    # d'une piste (`core/scanner.py`).
-    noms_propres = {"AlloCiné", "Forcés", "forcé"}
+    # d'une piste (`core/scanner.py`). Les noms français qu'un fichier de
+    # profils migré avant la traduction porte encore (`core/profiles.py`),
+    # lus puis traduits.
+    noms_propres = {"AlloCiné", "Forcés", "forcé", "Série", "Série 4K"}
     # Lettres accentuées, sans `×` ni `÷` (U+00D7, U+00F7) : `+120 ms ×25/24`.
     accent = __import__("re").compile(r"[À-ÖØ-öø-ÿ]")
     fautes = []

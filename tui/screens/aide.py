@@ -141,6 +141,25 @@ _PAR_ECRAN: dict[str, dict[str, str]] = {
                                   "reverses it. Folders stay on top."),
         "masquer_skip":        N_("Hides or shows again the SKIP files. A "
                                   "checked row stays visible."),
+        "niveau":              N_("Changes the level of the profile: basic, "
+                                  "standard, high. For this session; the next "
+                                  "launch starts again at standard."),
+        "agrandir":            N_("Turns upscaling of SD sources (DVD) to 1080p "
+                                  "on or off, for this session."),
+        "supprimer":           N_("Deletes the sources after a successful "
+                                  "encode, for this session. Turning it on asks "
+                                  "for confirmation."),
+        "options_session":     N_("Manual mode: changes the options of the "
+                                  "profile for this session, or saves them as a "
+                                  "new profile."),
+    },
+    "OptionsSessionScreen": {
+        "appliquer":   N_("Applies the changed options for this session. "
+                          "Nothing is written; choosing another profile drops "
+                          "them."),
+        "enregistrer": N_("Saves the options as a new profile under the "
+                          "identifier typed, without deletion or upscaling."),
+        "annuler":     N_("Closes without changing anything."),
     },
     "TracksScreen": {
         # TRANSLATORS: {discarded} and {decision} are labels of the tracks
@@ -467,6 +486,8 @@ _ORDRE: list[tuple[str, str, str]] = [
      N_("Named network shares, from the list of volumes.")),
     ("EmplacementForm", N_("Location"),
      N_("One location and the account of its server.")),
+    ("OptionsSessionScreen", N_("Session options"),
+     N_("The options of the profile, for this session only.")),
     ("ConfigScreen", N_("Profiles"),
      N_("Create and set up the encoding profiles.")),
     ("OptionsScreen", N_("Options"),
@@ -490,6 +511,7 @@ def classes_documentees() -> dict[str, type]:
     from .mux_run import MuxScreen
     from .opensubtitles import OpenSubtitlesScreen
     from .options import OptionsScreen
+    from .options_session import OptionsSessionScreen
     from .run import RunScreen
     from .sar import SarScreen
     from .segments import SegmentsScreen
@@ -502,7 +524,7 @@ def classes_documentees() -> dict[str, type]:
         AncrageModal, BrowserScreen, ChaineYouTubeScreen, ClesScreen,
         ConfigScreen, DonorFileScreen, DonorTrackScreen, DryrunScreen,
         EmplacementForm, EmplacementsScreen, JoinScreen, MetaPopup, MuxScreen,
-        OpenSubtitlesScreen, OptionsScreen, RunScreen, SarScreen,
+        OpenSubtitlesScreen, OptionsScreen, OptionsSessionScreen, RunScreen, SarScreen,
         SegmentsScreen, SyncScreen, TracksScreen, WizardScreen, YouTubeScreen)}
 
 

@@ -1,5 +1,175 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.21] — 2026-12-03
+
+### Suites de la revue des presets (IE-208)
+
+Les trois points laissés à l'utilisateur par la revue finale, tranchés le
+2026-11-29.
+
+- **Noms des presets** : en anglais dans le fichier livré (Series, Series 4K,
+  Movie 1080p, Movie 4K HDR10, Video Basic) et traduits à l'affichage ; en
+  français, l'interface montre toujours « Série », « Film 1080p »… Un fichier
+  déjà migré, qui garde les noms français écrits de v0.9.3.17 à v0.9.3.20,
+  est reconnu. Le nom donné par l'utilisateur à un profil s'affiche tel quel.
+- **Video Basic** reste livré, comme profil spécifique à côté des presets.
+- **Pilote de l'outil libplacebo** : le ffmpeg de `bin\dv\` peut exiger un
+  pilote NVIDIA plus récent que le ffmpeg principal. Il est désormais sondé au
+  lancement sur les encodeurs que le principal ouvre (~0,3 s, seulement s'il
+  est distinct). En cas de refus, IRIS le dit une fois (« Carte graphique »,
+  avec le pilote exigé) ; le tone mapping SDR passe au processeur, un Dolby
+  Vision profil 5 à convertir et l'agrandissement sont refusés dès la
+  décision, avec la raison. Avant, l'échec n'arrivait qu'à l'encodage,
+  fichier par fichier, au milieu d'un lot.
+- **Arbre de décision** relevé en 0.9.3.21 (pièces 4.1, 4.2, 9 et outils
+  absents : refus du pilote) ; `IRIS_Encode_arbre_de_decision_v0.9.3.21.pdf`
+  remplace la v0.9.3.20.
+- **README** (anglais et français), schémas remis au niveau du code : règle
+  H.264 → HEVC avant le cas 1, débit de la 4K ramenée en 1080p, tone mapping
+  SDR sur la carte graphique, profil 5 en SKIP sans outil libplacebo
+  utilisable, agrandissement en choix de session.
+- Tests : `test_pilote_dv` ; `test_profil_effectif` et `test_i18n` étendus.
+
+## [v0.9.3.20] — 2026-11-29
+
+### Corrections de la revue finale des presets (IE-208)
+
+- **Migration des profils** : supprimer le preset Film 1080p relançait la
+  migration au lancement suivant, et les profils personnels partaient dans la
+  copie `profiles.toml.avant-presets`. Un fichier reste désormais tenu pour
+  migré tant qu'il garde un preset livré ou un preset à niveaux.
+- **Suppression des sources** : un scan récursif fini pendant qu'un autre
+  écran était ouvert gardait les choix de ce moment-là. Si l'on coupait la
+  suppression entre-temps, `R` ouvrait l'aperçu avec ces anciennes décisions
+  et supprimait quand même les sources. Tout changement de choix de session
+  (niveau, agrandissement, suppression, options) oblige désormais à refaire
+  l'analyse.
+- **Options de session** (mode manuel) : elles ne valent plus que pour le
+  preset actif. Elles s'appliquaient aussi au profil choisi par fichier dans
+  l'écran Pistes et aux débits affichés par F4. Les remettre aux valeurs du
+  preset retire aussi le « ✎ ».
+- **Tone mapping SDR** : la carte graphique n'est utilisée qu'après un essai
+  de Vulkan, fait une fois par session (1,5 s). Sur un poste où `libplacebo`
+  est présent mais où Vulkan ne répond pas (bureau distant, machine
+  virtuelle), chaque passage en SDR échouait ; il repasse sur le processeur.
+- **Agrandissement** : une SD se définit maintenant par ses deux côtés, 576
+  lignes au plus et 1 024 pixels de large au plus. Une 720p recadrée en
+  scope (1280×536) n'est plus agrandie.
+- **Arbre de décision** : schémas relus sur le code. Il couvre désormais :
+  - l'ordre des cas vidéo, la règle H.264 passant avant le cas 1 ;
+  - les débits mesurés de la 4K réduite et de la SD agrandie ;
+  - l'agrandissement réservé aux SD ;
+  - `copier_pistes` ;
+  - le tone mapping `libplacebo` ;
+  - les choix de session et la suppression choisie.
+
+  `IRIS_Encode_arbre_de_decision_v0.9.3.20.pdf` remplace la v0.9.3.15.
+- **Document de conception** : `docs/conception-debits.md` retrace toute la
+  démarche qui a fixé les débits (paliers 1080p, 4K et 720p, 4K ramenée en
+  1080p, agrandissement, H.264 vers HEVC, plage dynamique) avec les courbes
+  mesurées. Les sources y sont décrites par leurs caractéristiques, jamais
+  par leur titre.
+- Tests : `test_migration_presets`, `test_choix_session`, `test_tonemap_gpu`
+  et `test_debits_mesures` couvrent ces corrections.
+
+## [v0.9.3.19] — 2026-11-29
+
+### Tone mapping SDR sur la carte graphique (IE-208)
+
+- Tout SDR tiré d'un HDR10 ou d'un Dolby Vision passe par `libplacebo`
+  (Vulkan) : courbe BT.2390, métadonnées Dolby Vision (RPU) appliquées pour
+  une source DV. Plus rapide que le filtre processeur, et des tons moyens
+  moins sombres que Hable (planches comparées sur une mire HDR10, une scène
+  HDR10 4K et une scène DV, validées à l'œil).
+- Sans ffmpeg à `libplacebo`, repli sur le filtre processeur (Hable), comme
+  avant.
+- L'« outil Dolby Vision » devient l'**outil libplacebo** : il sert au tone
+  mapping SDR, à l'agrandissement et au Dolby Vision profil 5 (preflight,
+  raisons de décision, README, GUIDE).
+- Correction : le nom affiché des presets (v0.9.3.17) supposait un identifiant
+  au profil ; il se replie sur celui que reçoit `cellules_profil`.
+- Tests : `tests/test_tonemap_gpu.py` ; `test_dv_p5` recentré sur le P8.1
+  converti en HDR10.
+
+## [v0.9.3.18] — 2026-11-29
+
+### Video Basic recopie toutes les pistes (IE-208)
+
+- **`copier_pistes`** (vraie dans Video Basic) : toutes les pistes audio et
+  de sous-titres sont gardées, quelle que soit leur langue ; l'audio est
+  recopié tel quel, sans perte comprise, sans piste AAC en plus ; aucun
+  sous-titre n'est converti (ni ASS → SRT, ni OCR) et les PGS doublés par un
+  SRT restent. Le télétexte et les pistes illisibles restent écartés ; le
+  conteneur passe en MKV quand une piste ne tient pas en MP4, y compris une
+  piste sans perte greffée. La sélection de l'écran Pistes l'emporte.
+- Formulaire des profils : case « recopier toutes les pistes telles
+  quelles », dont la conséquence dit qu'elle prime sur les réglages de pistes.
+- Tests : `tests/test_copier_pistes.py`.
+
+## [v0.9.3.17] — 2026-11-29
+
+### Presets à niveaux et choix au lancement (IE-208)
+
+Conception : `conception_presets_2026-11-29.md` ; plan :
+`plan_presets_2026-11-29.md` (tâches 2 à 5).
+
+- **Quatre presets livrés** remplacent les douze profils : **Série**,
+  **Série 4K**, **Film 1080p**, **Film 4K HDR10**, chacun à trois niveaux
+  (basic / standard / high, sous-tables `niveaux`), et **Video Basic**. Les
+  paliers 720p sont ceux mesurés (films 2 000 / 3 000 / 4 000k, séries
+  1 500 / 2 000 / 2 500k). La clé `nom` donne le nom affiché.
+- **Profil effectif** : preset ← niveau ← choix de session ← options du mode
+  manuel. Tout écran qui décide le reçoit (accueil, Pistes, `F4`, `F5`) ; le
+  preset n'est jamais modifié par la session.
+- **Migration** : un `profiles.toml` antérieur est copié en
+  `profiles.toml.avant-presets` (jamais écrasé), puis remplacé par les presets
+  livrés ; les anciens profils sont retirés, et un message au démarrage les
+  nomme avec le chemin de la copie. Une copie impossible annule la migration.
+  Un profil actif disparu retombe sur Film 1080p.
+- **Choix au lancement**, pour la session seulement, jamais enregistrés :
+  `N` change le niveau (chaque lancement repart sur standard), `Ctrl+U`
+  agrandit les SD, `X` supprime les sources — l'activer demande confirmation.
+  La barre du profil montre le nom, le niveau, l'agrandissement et la
+  suppression (orange). Changer de preset efface les options du mode manuel.
+- **Mode manuel, `B`** : le formulaire du preset au niveau de la session ;
+  `Ctrl+S` applique les valeurs changées pour la session (`✎` dans la barre),
+  `Ctrl+N` les enregistre comme nouveau profil, sans suppression ni
+  agrandissement.
+- **Gestion des profils (`F5`)** : un preset s'édite au niveau de la session,
+  et chaque valeur retourne à sa place (table du niveau ou réglage commun). Le
+  formulaire perd « supprimer la source » et le choix d'agrandir ;
+  `upscale_passes` ne se règle plus que dans `profiles.toml`.
+- `copier_pistes` (Video Basic) est posée et contrôlée, pas encore appliquée.
+- Tests : `test_profil_effectif`, `test_migration_presets`,
+  `test_choix_session`, `test_reporter_saisie`, `test_options_session`
+  (nouveaux) ; `test_profils_livres` vérifie chaque niveau à plat ;
+  `test_bascule_selection`, `test_upscale_interface`, `test_migration_profils`
+  suivent. Traduction de « 85% / 70% » recollée (`test_formats`).
+
+## [v0.9.3.16] — 2026-11-29
+
+### Débits mesurés appliqués à la décision (IE-207)
+
+Règles mesurées et retenues par l'utilisateur, détaillées avec leurs courbes
+dans `docs/determination-debit.md` / `.fr.md` (document public).
+
+- **Conversion H.264 → HEVC** : `min(cible ; max(0,70 s ; min(0,85 s ;
+  4 250k)))` au lieu de 0,70 × source. 0,70 se voyait sous 4 Mb/s ; 0,85 sous
+  5 Mb/s, 0,70 au-dessus, raccordés à 4 250k pour que la cible ne saute
+  jamais. Plancher `h264_min_kbps` porté de 2 500 à 3 000 (traînées visibles
+  dès 2 750k). La règle passe **avant** le CAS 1 : elle rejoint d'elle-même la
+  cible au-dessus. `h264_to_hevc_ratio` n'est plus lu ni proposé dans
+  l'éditeur de profils.
+- **4K ramenée en 1080p** sous son palier (CAS 2) : `min(cible ; max(2 000k ;
+  0,85 × source) ; source)` au lieu du débit de la 4K, qui gaspillait.
+- **Agrandissement réservé aux SD** (576 lignes au plus, sur le petit côté) :
+  une 720p agrandie, encodée, ne faisait pas mieux que la 720p laissée au
+  lecteur ; elle reçoit la décision classique. Une SD agrandie en 1080p vise
+  `bitrate_upscale_sd_kbps` (2 500 par défaut) et non plus le palier 1080p.
+- Tests : `tests/test_debits_mesures.py` (nouveau) ; `test_conversion_h264`,
+  `test_upscale_paliers`, `test_upscale_interface`, `test_comparaison_sr`
+  suivent les nouvelles règles.
+
 ## [v0.9.3.15] — 2026-11-24
 
 ### Arbre de décision à jour d'IE-205 ; retrait DV vers MP4 vérifié

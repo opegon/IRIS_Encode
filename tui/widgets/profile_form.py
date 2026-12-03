@@ -17,6 +17,8 @@ from textual.widgets import Checkbox, Input, Label, Select, Static
 from core.i18n import _, N_
 from core.profiles import validate_id
 
+from ..common import touche
+
 
 # ─── Messages ─────────────────────────────────────────────────────────────────
 
@@ -62,28 +64,11 @@ _HD_AUDIO = [
     (N_("→ fixed 5.1 / 7.1 bitrate below"),     "forfait"),
 ]
 
-# Super-résolution (IE-169) : un seul choix pour deux clés, `upscale` et
-# `upscale_passes`, comme l'audio sans perte — deux passes sans agrandissement
-# ne voudrait rien dire.
-_AGRANDIR = [
-    (N_("no"),                     "off"),
-    (N_("yes, one pass"),          "1"),
-    (N_("yes, two passes (slow)"), "2"),
-]
 _BITRATE_480P = [("1000k", 1000), ("1200k", 1200), ("1500k", 1500)]
 
 # Conversion H.264 → HEVC (IE-202) : part du débit source gardée, et débit
 # source sous lequel un H.264 reste tel quel.
-_RATIO_H264 = [("60%", 0.6), ("65%", 0.65), ("70%", 0.7), ("75%", 0.75), ("80%", 0.8)]
 _PLANCHER_H264 = [("2000k", 2000), ("2500k", 2500), ("3000k", 3000), ("4000k", 4000)]
-
-
-def _agrandir_depuis_cles(actif: bool, passes: int) -> str:
-    return "off" if not actif else ("2" if passes == 2 else "1")
-
-
-def _agrandir_cles(choix: str) -> dict[str, Any]:
-    return {"upscale": choix != "off", "upscale_passes": 2 if choix == "2" else 1}
 
 
 _HD_AUDIO_VERS_CLES: dict[str, tuple[bool, str]] = {
@@ -288,17 +273,9 @@ class ProfileForm(Widget):
             with Widget(classes="form-cell"):
                 yield Checkbox(_("convert H.264 to HEVC"), id="field-h264")
             with Widget(classes="form-cell"):
-                yield Label(_("HEVC / source"), classes="form-lbl")
-                yield Select(_opts(_RATIO_H264), id="field-h264-ratio",
-                             classes="form-ctrl")
-
-        with Widget(classes="form-row"):
-            with Widget(classes="form-cell"):
                 yield Label(_("H.264 floor (kbps)"), classes="form-lbl")
                 yield Select(_opts(_PLANCHER_H264), id="field-h264-min",
                              classes="form-ctrl")
-            with Widget(classes="form-cell"):
-                pass
 
         yield Static("", id="cons-h264", classes="consequence")
 
@@ -318,13 +295,14 @@ class ProfileForm(Widget):
         yield Static(_section(_("Upscaling"), _("(super-resolution)")),
                      classes="section-hdr")
 
+        # L'activer est un choix de session (`G` à l'accueil, IE-208) ; le
+        # profil n'en garde que le débit 480p.
         with Widget(classes="form-row"):
-            with Widget(classes="form-cell"):
-                yield Label(_("Upscale"), classes="form-lbl")
-                yield Select(_opts(_AGRANDIR), id="field-upscale", classes="form-ctrl")
             with Widget(classes="form-cell"):
                 yield Label(_("Bitrate 480p (kbps)"), classes="form-lbl")
                 yield Select(_opts(_BITRATE_480P), id="field-480p", classes="form-ctrl")
+            with Widget(classes="form-cell"):
+                pass
 
         yield Static("", id="cons-upscale", classes="consequence")
 
@@ -382,7 +360,9 @@ class ProfileForm(Widget):
 
         with Widget(classes="form-row"):
             with Widget(classes="form-cell"):
-                pass
+                # Video Basic (IE-208) : toutes les pistes, recopiées.
+                yield Checkbox(_("copy all tracks as they are"),
+                               id="field-copier-pistes")
             with Widget(classes="form-cell"):
                 # TRANSLATORS: AAC is an audio format, keep it.
                 yield Checkbox(_("add a stereo AAC track, played first"),
@@ -419,14 +399,8 @@ class ProfileForm(Widget):
 
         yield Static("", id="cons-pistes", classes="consequence")
 
-        # ── Fichier source ────────────────────────────────────────────────────
-        yield Static(_section(_("Source file")), classes="section-hdr")
-
-        with Widget(classes="check-row"):
-            yield Checkbox(_("delete the source after a successful encode"),
-                           id="field-delsrc")
-
-        yield Static("", id="cons-source", classes="consequence")
+        # Suppression de la source : choix de session (`X` à l'accueil),
+        # plus réglage de profil (IE-208).
 
         # ── Pied ──────────────────────────────────────────────────────────────
         # Pas de pied propre : le footer de l'écran hôte porte ces mêmes
@@ -508,11 +482,11 @@ class ProfileForm(Widget):
 
         if self._chk("#field-h264"):
             self._pose("#cons-h264",
-                       _("In 1080p and above, an H.264 file under its threshold "
-                         "is converted to HEVC at {percent}% of its bitrate, "
-                         "from {floor}k upward. Below 1080p, H.264 stays.").format(
-                           percent=round(self._txt("#field-h264-ratio", 0.7) * 100),
-                           floor=self._txt("#field-h264-min", 2500)))
+                       _("In 1080p and above, an H.264 file is converted to HEVC "
+                         "from {floor}k upward: 85% of its bitrate below 5 Mb/s, "
+                         "70% above, never over the threshold. Below 1080p, "
+                         "H.264 stays.").format(
+                           floor=self._txt("#field-h264-min", 3000)))
         else:
             self._pose("#cons-h264",
                        _("An H.264 file under its threshold is left as it is."))
@@ -522,20 +496,12 @@ class ProfileForm(Widget):
                    _("Only applies to files that are actually re-encoded — "
                      "{effect}").format(effect=_(self._PRESET_TXT.get(preset, ""))))
 
-        agrandir = self._txt("#field-upscale", "off")
-        if agrandir == "off":
-            self._pose("#cons-upscale",
-                       _("Sources smaller than 1080p keep their resolution."))
-        else:
-            txt = _("A source smaller than 1080p goes up to the highest frame "
-                    "(480p, 720p or 1080p) it reaches at ×2.7 at most — a DVD "
-                    "goes to 1080p — by super-resolution on the graphics card, "
-                    "at that frame's bitrate. The file name says “upscaled”.")
-            if agrandir == "2":
-                txt += "\n" + _("Two passes: sharper on a DVD, but 4 to 5 times "
-                                 "slower than one pass — about 5 h 30 for a "
-                                 "2-hour movie on an Intel integrated GPU.")
-            self._pose("#cons-upscale", txt, alerte=agrandir == "2")
+        self._pose("#cons-upscale",
+                   # TRANSLATORS: {key} is the home screen key, e.g. "Ctrl+U".
+                   _("Upscaling is turned on for the session with {key} on the "
+                     "home screen. A DVD then goes to 1080p by super-resolution "
+                     "on the graphics card; a source upscaled to 480p uses the "
+                     "bitrate above.").format(key=touche("ctrl+u")))
 
         dv  = self._txt("#field-dv", "hdr10")
         hq  = self._txt("#field-hdr10q", "compat")
@@ -567,21 +533,18 @@ class ProfileForm(Widget):
                   if self._chk("#field-copy-compat") else
                   _("All tracks are transcoded at the fixed bitrates above, "
                     "including those already in the right format."))
-        if self._chk("#field-aac-secours"):
+        if self._chk("#field-copier-pistes"):
+            # Les autres réglages de pistes ne jouent plus : le dire seul.
+            pistes = _("All audio and subtitle tracks are kept, whatever their "
+                       "language, and copied as they are: no transcoding, no "
+                       "AAC copy, no subtitle conversion. Overrides the "
+                       "settings above.")
+        elif self._chk("#field-aac-secours"):
             pistes += "\n" + _(
                 "Each track that is not AAC gets a stereo AAC copy, placed "
                 "before it and played by default: a browser plays it without "
                 "Jellyfin transcoding.")
         self._pose("#cons-pistes", pistes)
-
-        supprime = self._chk("#field-delsrc")
-        self._pose("#cons-source",
-                   _("The source is deleted as soon as the encoding succeeds, "
-                     "with its .nfo and images created by Jellyfin. "
-                     "Irreversible — no recycle bin.")
-                   if supprime else
-                   _("The source is kept next to the produced file."),
-                   alerte=supprime)
 
     @on(Select.Changed)
     @on(Checkbox.Changed)
@@ -628,15 +591,11 @@ class ProfileForm(Widget):
         _set_sel("#field-4k",     data.get("bitrate_4k_kbps",         5000))
         _set_sel("#field-dv",     data.get("dolby_vision",          "sdr"))
         _set_sel("#field-preset", data.get("preset_encoder",    "medium"))
-        _set_sel("#field-upscale", _agrandir_depuis_cles(
-            bool(data.get("upscale", False)), int(data.get("upscale_passes", 1))))
         _set_sel("#field-480p",   data.get("bitrate_480p_kbps",       1500))
         _set_sel("#field-hdr10q", data.get("hdr10_quality",     "compat"))
         _set_chk("#field-keep4k", data.get("keep_4k",                False))
         _set_chk("#field-h264",   data.get("convert_h264",           False))
-        _set_sel("#field-h264-ratio", data.get("h264_to_hevc_ratio",  0.7))
-        _set_sel("#field-h264-min",   data.get("h264_min_kbps",       2500))
-        _set_chk("#field-delsrc", data.get("delete_source",          False))
+        _set_sel("#field-h264-min",   data.get("h264_min_kbps",       3000))
         _set_chk("#field-ass-srt", data.get("ass_to_srt",            False))
         _set_inp("#field-langs",
                  ", ".join(data.get("audio_languages", ["fre", "eng"])))
@@ -651,6 +610,7 @@ class ProfileForm(Widget):
             str(data.get("audio_hd_codec", "none"))))
         _set_chk("#field-copy-compat",data.get("audio_copy_compatible", True))
         _set_chk("#field-aac-secours", data.get("audio_aac_fallback", False))
+        _set_chk("#field-copier-pistes", data.get("copier_pistes", False))
 
         # Le nom n'est saisissable qu'à la création : `_on_key` réenregistre un
         # profil existant sous `self._profile_id`, jamais sous le contenu du
@@ -695,14 +655,11 @@ class ProfileForm(Widget):
             "bitrate_4k_kbps":         _g_sel("#field-4k",     5000),
             "dolby_vision":            _g_sel("#field-dv",    "sdr"),
             "preset_encoder":          _g_sel("#field-preset","medium"),
-            **_agrandir_cles(_g_sel("#field-upscale", "off")),
             "bitrate_480p_kbps":       _g_sel("#field-480p",   1500),
             "hdr10_quality":           _g_sel("#field-hdr10q","compat"),
             "keep_4k":                 _g_chk("#field-keep4k"),
             "convert_h264":            _g_chk("#field-h264"),
-            "h264_to_hevc_ratio":      _g_sel("#field-h264-ratio", 0.7),
-            "h264_min_kbps":           _g_sel("#field-h264-min",   2500),
-            "delete_source":           _g_chk("#field-delsrc"),
+            "h264_min_kbps":           _g_sel("#field-h264-min",   3000),
             "audio_languages":         langs,
             "subtitle_languages":      sub_langs,
             "ass_to_srt":              _g_chk("#field-ass-srt"),
@@ -713,6 +670,7 @@ class ProfileForm(Widget):
             "container":               _g_sel("#field-conteneur", "auto"),
             "audio_copy_compatible":   _g_chk("#field-copy-compat"),
             "audio_aac_fallback":      _g_chk("#field-aac-secours"),
+            "copier_pistes":           _g_chk("#field-copier-pistes"),
         }
 
     def validate(self) -> list[str]:
@@ -743,9 +701,7 @@ class ProfileForm(Widget):
         "#field-4k":     _BITRATE_4K,
         "#field-dv":     _DV_OPTIONS,
         "#field-preset": _PRESET,
-        "#field-upscale": _AGRANDIR,
         "#field-480p":   _BITRATE_480P,
-        "#field-h264-ratio": _RATIO_H264,
         "#field-h264-min":   _PLANCHER_H264,
         "#field-hdr10q": _HDR10_QUALITY,
         "#field-stereo": _BR_STEREO,

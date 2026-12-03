@@ -1,6 +1,6 @@
 ---
 type: concept
-maj: 2026-11-26
+maj: 2026-11-29
 sources:
   - "[[source-spec]]"
   - "[[source-changelog]]"
@@ -38,7 +38,10 @@ Un H264 *sous* la cible du profil est gardé tel quel, sauf si le profil active
 `convert_h264` (v0.9.3.5) : en 1080p et au-dessus, il est converti en HEVC à
 70 % de son propre débit (`h264_to_hevc_ratio`), à partir de 2 500k
 (`h264_min_kbps`). Ratio et plancher sont des choix de l'utilisateur, pas une
-mesure d'équivalence de qualité. *(décidé, 2026-11-16)*
+mesure d'équivalence de qualité. *(décidé, 2026-11-16)* Mesure du rapport
+faite depuis, **sans décision encore** : 0,70 se voit sur les sources H.264
+de 4 Mb/s et moins, 0,85 non ([[2026-11-29-conversion-h264-hevc]]).
+*(mesuré, 2026-11-29)*
 
 Vérifié de bout en bout (mesuré, v0.8.1.21) :
 
@@ -155,8 +158,9 @@ sur l'extrait sombre), après une mesure de vitesse propre — celles en `fast`
 
 ## Débit cible en 1080p : ce que mesure le VMAF
 
-Mesuré le 2026-11-26 ([[2026-11-26-vmaf-debits]]) : `hevc_nvenc` `medium`
-main10, règle de débit IRIS, 2 000 à 5 000k, sur les quatre extraits SDR
+Mesuré le 2026-11-26 ([[2026-11-26-vmaf-debits]] ; données complètes, 2 200k
+et 8 000k compris, dans [[2026-11-27-vmaf-debits-complement]]) : `hevc_nvenc`
+`medium` main10, règle de débit IRIS, 2 000 à 8 000k, sur les quatre extraits SDR
 d'IE-201 et quatre extraits HDR10 1080p tirés d'un épisode WEB 2160p en Dolby
 Vision profil 5 (référence sans perte par le filtre `libplacebo` d'IRIS).
 *(mesuré, RTX A4500, ffmpeg BtbN n8.1.3)*
@@ -167,6 +171,8 @@ Vision profil 5 (référence sans perte par le filtre `libplacebo` d'IRIS).
 | SDR, scènes claires | +0,7 à +1,0 | +2,5 à +2,7 |
 | SDR, scènes sombres | +1,3 à +1,8 | +1,7 à **+6,7** |
 
+- Courbe concave jusqu'à 8 000k : de 5 000k à 8 000k (+60 %), +0,4 à +0,6
+  en HDR, +0,2 à +1,7 en SDR.
 - Le débit pèse bien plus que le preset : `slow` contre `medium` ne
   rapportait que 0,1 à 0,25 point à débit égal (IE-201).
 - La moyenne reste sous le seuil d'écart visible (≈ 6 points) ; les pires
@@ -174,6 +180,27 @@ Vision profil 5 (référence sans perte par le filtre `libplacebo` d'IRIS).
 - En HDR, la courbe est presque plate. VMAF, entraîné sur du SDR, pourrait
   mal voir les défauts dans un signal PQ *(supposé)* : ce chiffre ne suffit
   pas à baisser le débit des profils HDR. Voir [[questions-ouvertes]].
+
+## Débit cible en 4K : ce que mesure le VMAF
+
+Mesuré le 2026-11-28 ([[2026-11-28-vmaf-debits-4k]]) : mêmes réglages et
+mêmes extraits HDR10 que le banc 1080p, gardés en 2160p, de 3 000 à 20 000k,
+modèle `vmaf_4k_v0.6.1` (téléviseur 4K à 1,5 H). *(mesuré, RTX A4500,
+ffmpeg BtbN n8.1.3)*
+
+| Cible | VMAF moyen | 1 % des pires images, scène sombre |
+|---|---|---|
+| 5 000k | 96,2 | 87,3 |
+| 8 000k | 97,1 | 89,0 |
+| 12 000k | 97,9 | 91,7 |
+| 16 000k | 98,4 | 93,4 |
+| 20 000k | 98,8 | 94,6 |
+
+- Pas de coude : chaque palier rapporte un peu moins (+0,9, +0,8, +0,6, +0,4).
+- Les pires images de la scène sombre gagnent encore +2,7 de 8 000 à 12 000k.
+  8 000k est le plus bas débit à moins de 6 points de 20 000k partout.
+- Sous 5 000k, NVENC dépasse la cible de 7 à 15 %.
+- Ces scores ne se comparent pas à ceux du banc 1080p (autre référence).
 
 ## Contrôle de débit
 
@@ -234,7 +261,7 @@ Le débit vidéo est rarement annoncé directement, voir [[ffprobe]].
 
 | Définition | Valeurs proposées |
 |---|---|
-| 720p | 1500, 2000k |
+| 720p (H.264, mesuré : [[2026-11-29-palier-720p]]) | films 2000 / 3000 / 4000k, séries 1500 / 2000 / 2500k |
 | 1080p | 2000, 2200, 2500, 3000, 3500, 5000k |
 | 4K | 3000, 3500, 5000, 8000, 12000k |
 

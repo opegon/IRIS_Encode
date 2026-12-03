@@ -5,6 +5,7 @@ Point d'entrée TUI. Maintient l'état global (profils, config, platform).
 """
 from __future__ import annotations
 
+import dataclasses
 import logging
 import os
 from pathlib import Path
@@ -126,6 +127,11 @@ class IrisEncodeApp(App):
         self._active_profile_id = cfg_mod.get_active_profile(
             self.cfg, self.profiles
         )
+        # Choix du lancement (IE-208) : niveau, agrandissement, suppression,
+        # options du mode manuel. Pour la session seulement, jamais écrits —
+        # le niveau repart à `standard` à chaque lancement (décision de
+        # l'utilisateur, 2026-11-29).
+        self.reglages = prof_mod.ReglagesSession()
         self.platform:         PlatformProfile = detect_platform()
         # Les lots passés par l'écran d'encodage, que l'accueil n'a pas encore
         # pris en compte : il les relit à son retour au premier plan (UX-04).
@@ -184,6 +190,11 @@ class IrisEncodeApp(App):
         # `bin\dv\` ou le principal s'il l'a.
         from core import dovi as dovi_mod
         dovi_mod.set_ffmpeg_dv(dovi_mod.chercher_ffmpeg_dv(bin_dir, ffmpeg_p))
+        # Son pilote : un outil qui refuse un encodeur que le principal ouvre
+        # échouerait au milieu d'un lot. ~0,3 s, seulement s'il est distinct.
+        dovi_mod.set_refus_pilote(dovi_mod.verifier_encodeurs_dv(
+            dovi_mod.ffmpeg_dv(), ffmpeg_p,
+            getattr(self.platform, "encodeurs_ok", frozenset())))
         # La super-résolution : le shader de `bin\shaders\`. Vulkan n'est
         # essayé qu'au premier fichier à agrandir (`super_resolution.refus`).
         from core import super_resolution
@@ -243,11 +254,31 @@ class IrisEncodeApp(App):
     def active_profile_id(self) -> str:
         return self._active_profile_id
 
+    # Le profil que lit tout écran qui décide : le preset, au niveau et avec
+    # les choix de la session (IE-208). Le preset brut ne sert qu'à l'éditer.
+
+    def profil_effectif_de(self, profile_id: str) -> "prof_mod.Profile":
+        # Les surcharges sont celles du preset actif : un autre ne les reçoit
+        # pas (revue IE-208, I2).
+        reglages = (self.reglages if profile_id == self._active_profile_id
+                    else dataclasses.replace(self.reglages, surcharges={}))
+        return prof_mod.profil_effectif(self.profiles[profile_id], reglages)
+
+    def profil_actif(self) -> "prof_mod.Profile":
+        return self.profil_effectif_de(self._active_profile_id)
+
+    def profils_effectifs(self) -> dict[str, "prof_mod.Profile"]:
+        return {pid: self.profil_effectif_de(pid) for pid in self.profiles}
+
     @active_profile_id.setter
     def active_profile_id(self, profile_id: str) -> None:
         if profile_id == self._active_profile_id:
             return                      # rien à écrire
         self._active_profile_id = profile_id
+        # Des options réglées pour un preset n'ont pas de sens sur un autre :
+        # les garder en silence tromperait (IE-208). Niveau, agrandissement
+        # et suppression, eux, valent pour la session.
+        self.reglages.surcharges = {}
         from tui.common import signaler_config
         signaler_config(self, cfg_mod.set_active_profile(self.cfg, profile_id))
 
@@ -263,6 +294,10 @@ class IrisEncodeApp(App):
             self.call_after_refresh(self.demander_cles)
         if self.platform.alerte_nvenc:
             self.notify(self.platform.alerte_nvenc, title=_("Graphics card"),
+                        severity="warning", timeout=30)
+        from core import dovi
+        if dovi.refus_pilote():
+            self.notify(dovi.refus_pilote(), title=_("Graphics card"),
                         severity="warning", timeout=30)
         if self.platform.gpu == GPU.AMD:
             self.notify(_("AMD graphics card (AMF): experimental support, not "
@@ -300,6 +335,16 @@ class IrisEncodeApp(App):
                     "{keys}. Fix them by hand: the next save will write the "
                     "defaults.", len(cles)).format(file=nom, keys=liste),
                     severity="warning", timeout=30)
+        if prof_mod.migration():
+            # IE-208 : passage aux presets, anciens profils retirés (décision
+            # de l'utilisateur) — dit une fois, avec où les retrouver.
+            copie, retires = prof_mod.migration()
+            self.notify(_("Profiles replaced by the built-in presets (Series, "
+                          "Series 4K, Movie 1080p, Movie 4K HDR10, Video Basic). "
+                          "Removed: {removed}. Your previous file is kept as "
+                          "{copy}.").format(removed=", ".join(retires) or "—",
+                                            copy=copie),
+                        severity="information", timeout=60)
         if prof_mod.non_cree():
             self.notify(_("profiles.toml could not be created ({error}): this "
                           "session runs on the built-in profiles, and changes "

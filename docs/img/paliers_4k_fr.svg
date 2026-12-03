@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400">
+<style>
+.fond{fill:#ffffff}.ink{fill:#191919}.ink2{fill:#666666}.grille{stroke:#ececec}.axe{stroke:#bdbdbd}
+.zone{fill:#257de0;fill-opacity:.07}.zgris{fill:#9c9c9c;fill-opacity:.12}.repere{stroke:#8a8a8a}
+.s0{stroke:#257de0}.s1{stroke:#eb6f1f}.s2{stroke:#00a383}.sg{stroke:#9c9c9c}
+.t0{fill:#257de0}.t1{fill:#eb6f1f}.t2{fill:#00a383}.anneau{stroke:#ffffff}
+@media (prefers-color-scheme: dark){
+.fond{fill:#191919}.ink{fill:#efefef}.ink2{fill:#9c9c9c}.grille{stroke:#2e2e2e}.axe{stroke:#4d4d4d}
+.zone{fill:#338ced;fill-opacity:.14}.zgris{fill:#7a7a7a;fill-opacity:.18}.repere{stroke:#7b7b7b}
+.s0{stroke:#338ced}.s1{stroke:#e76624}.s2{stroke:#00b894}.sg{stroke:#7a7a7a}
+.t0{fill:#338ced}.t1{fill:#e76624}.t2{fill:#00b894}.anneau{stroke:#191919}}
+text{font-family:Segoe UI,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums}
+</style>
+<rect class="fond" width="960" height="400"/>
+<text x="16.0" y="28.0" class="ink" font-size="16" text-anchor="start" font-weight="600">Paliers 4K : où le débit cesse de rapporter</text>
+<text x="16.0" y="48.0" class="ink2" font-size="12" text-anchor="start" font-weight="normal">hevc_nvenc medium main10, règle de débit IRIS · moyenne des extraits · zone bleue : de basic à standard</text>
+<line class="s0" x1="16" x2="40" y1="72" y2="72" stroke-width="2.5"/>
+<text x="46.0" y="76.0" class="ink2" font-size="11.5" text-anchor="start" font-weight="normal">WEB HDR10</text>
+<line class="s1" x1="266" x2="290" y1="72" y2="72" stroke-width="2.5"/>
+<text x="296.0" y="76.0" class="ink2" font-size="11.5" text-anchor="start" font-weight="normal">Master SDR sans compression</text>
+<text x="56.0" y="106.0" class="ink" font-size="13" text-anchor="start" font-weight="600">VMAF moyen</text>
+<rect class="zone" x="150.7" y="118" width="66.9" height="220"/>
+<line class="repere" x1="150.7" x2="150.7" y1="118" y2="338" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="153.7" y="129.0" class="ink2" font-size="10.5" text-anchor="start" font-weight="normal">basic</text>
+<line class="repere" x1="217.6" x2="217.6" y1="118" y2="338" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="220.6" y="129.0" class="ink2" font-size="10.5" text-anchor="start" font-weight="normal">standard</text>
+<line class="repere" x1="256.7" x2="256.7" y1="118" y2="338" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="259.7" y="142.0" class="ink2" font-size="10.5" text-anchor="start" font-weight="normal">high</text>
+<line class="grille" x1="56" x2="306" y1="338.0" y2="338.0" stroke-width="1"/>
+<text x="50.0" y="342.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">84</text>
+<line class="grille" x1="56" x2="306" y1="283.0" y2="283.0" stroke-width="1"/>
+<text x="50.0" y="287.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">88</text>
+<line class="grille" x1="56" x2="306" y1="228.0" y2="228.0" stroke-width="1"/>
+<text x="50.0" y="232.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">92</text>
+<line class="grille" x1="56" x2="306" y1="173.0" y2="173.0" stroke-width="1"/>
+<text x="50.0" y="177.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">96</text>
+<line class="grille" x1="56" x2="306" y1="118.0" y2="118.0" stroke-width="1"/>
+<text x="50.0" y="122.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">100</text>
+<line class="axe" x1="56" x2="306" y1="338" y2="338" stroke-width="1"/>
+<text x="56.0" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">1,5 M</text>
+<text x="122.9" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">3 M</text>
+<text x="172.2" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">5 M</text>
+<text x="217.6" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">8 M</text>
+<text x="256.7" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">12 M</text>
+<text x="306.0" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">20 M</text>
+<text x="181.0" y="372.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">Débit cible (kb/s, échelle log)</text>
+<path class="s0" d="M56.0,235.6 L83.8,208.7 L105.3,195.1 L122.9,189.8 L137.8,183.2 L150.7,177.8 L172.2,170.9 L217.6,158.0 L256.7,147.4 L284.5,139.6 L306.0,134.5" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t0 anneau" cx="56.0" cy="235.6" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="83.8" cy="208.7" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="105.3" cy="195.1" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="122.9" cy="189.8" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="137.8" cy="183.2" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="150.7" cy="177.8" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="172.2" cy="170.9" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="217.6" cy="158.0" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="256.7" cy="147.4" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="284.5" cy="139.6" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="306.0" cy="134.5" r="4" stroke-width="1.5"/>
+<path class="s1" d="M56.0,320.1 L83.8,266.8 L105.3,241.6 L122.9,227.9 L150.7,213.3 L172.2,201.9 L217.6,183.3 L256.7,169.8" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t1 anneau" cx="56.0" cy="320.1" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="83.8" cy="266.8" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="105.3" cy="241.6" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="122.9" cy="227.9" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="150.7" cy="213.3" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="172.2" cy="201.9" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="217.6" cy="183.3" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="256.7" cy="169.8" r="4" stroke-width="1.5"/>
+<text x="360.0" y="106.0" class="ink" font-size="13" text-anchor="start" font-weight="600">1 % des pires images</text>
+<rect class="zone" x="454.7" y="118" width="66.9" height="220"/>
+<line class="repere" x1="454.7" x2="454.7" y1="118" y2="338" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="457.7" y="129.0" class="ink2" font-size="10.5" text-anchor="start" font-weight="normal">basic</text>
+<line class="repere" x1="521.6" x2="521.6" y1="118" y2="338" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="524.6" y="129.0" class="ink2" font-size="10.5" text-anchor="start" font-weight="normal">standard</text>
+<line class="repere" x1="560.7" x2="560.7" y1="118" y2="338" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="563.7" y="142.0" class="ink2" font-size="10.5" text-anchor="start" font-weight="normal">high</text>
+<line class="grille" x1="360" x2="610" y1="338.0" y2="338.0" stroke-width="1"/>
+<text x="354.0" y="342.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">60</text>
+<line class="grille" x1="360" x2="610" y1="283.0" y2="283.0" stroke-width="1"/>
+<text x="354.0" y="287.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">70</text>
+<line class="grille" x1="360" x2="610" y1="228.0" y2="228.0" stroke-width="1"/>
+<text x="354.0" y="232.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">80</text>
+<line class="grille" x1="360" x2="610" y1="173.0" y2="173.0" stroke-width="1"/>
+<text x="354.0" y="177.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">90</text>
+<line class="grille" x1="360" x2="610" y1="118.0" y2="118.0" stroke-width="1"/>
+<text x="354.0" y="122.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">100</text>
+<line class="axe" x1="360" x2="610" y1="338" y2="338" stroke-width="1"/>
+<text x="360.0" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">1,5 M</text>
+<text x="426.9" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">3 M</text>
+<text x="476.2" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">5 M</text>
+<text x="521.6" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">8 M</text>
+<text x="560.7" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">12 M</text>
+<text x="610.0" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">20 M</text>
+<text x="485.0" y="372.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">Débit cible (kb/s, échelle log)</text>
+<path class="s0" d="M360.0,247.7 L387.8,199.4 L409.3,189.4 L426.9,180.7 L441.8,176.8 L454.7,172.5 L476.2,167.3 L521.6,158.9 L560.7,150.7 L588.5,144.1 L610.0,139.0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t0 anneau" cx="360.0" cy="247.7" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="387.8" cy="199.4" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="409.3" cy="189.4" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="426.9" cy="180.7" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="441.8" cy="176.8" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="454.7" cy="172.5" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="476.2" cy="167.3" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="521.6" cy="158.9" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="560.7" cy="150.7" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="588.5" cy="144.1" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="610.0" cy="139.0" r="4" stroke-width="1.5"/>
+<path class="s1" d="M360.0,330.2 L387.8,296.8 L409.3,276.8 L426.9,264.4 L454.7,250.9 L476.2,237.9 L521.6,222.3 L560.7,205.6" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t1 anneau" cx="360.0" cy="330.2" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="387.8" cy="296.8" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="409.3" cy="276.8" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="426.9" cy="264.4" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="454.7" cy="250.9" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="476.2" cy="237.9" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="521.6" cy="222.3" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="560.7" cy="205.6" r="4" stroke-width="1.5"/>
+<text x="664.0" y="106.0" class="ink" font-size="13" text-anchor="start" font-weight="600">Gain par doublement du débit</text>
+<rect class="zone" x="758.7" y="118" width="66.9" height="220"/>
+<line class="repere" x1="758.7" x2="758.7" y1="118" y2="338" stroke-width="1" stroke-dasharray="3 3"/>
+<line class="repere" x1="825.6" x2="825.6" y1="118" y2="338" stroke-width="1" stroke-dasharray="3 3"/>
+<line class="repere" x1="864.7" x2="864.7" y1="118" y2="338" stroke-width="1" stroke-dasharray="3 3"/>
+<line class="grille" x1="664" x2="914" y1="338.0" y2="338.0" stroke-width="1"/>
+<text x="658.0" y="342.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">0</text>
+<line class="grille" x1="664" x2="914" y1="294.0" y2="294.0" stroke-width="1"/>
+<text x="658.0" y="298.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">2</text>
+<line class="grille" x1="664" x2="914" y1="250.0" y2="250.0" stroke-width="1"/>
+<text x="658.0" y="254.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">4</text>
+<line class="grille" x1="664" x2="914" y1="206.0" y2="206.0" stroke-width="1"/>
+<text x="658.0" y="210.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">6</text>
+<line class="grille" x1="664" x2="914" y1="162.0" y2="162.0" stroke-width="1"/>
+<text x="658.0" y="166.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">8</text>
+<line class="grille" x1="664" x2="914" y1="118.0" y2="118.0" stroke-width="1"/>
+<text x="658.0" y="122.0" class="ink2" font-size="11" text-anchor="end" font-weight="normal">10</text>
+<line class="axe" x1="664" x2="914" y1="338" y2="338" stroke-width="1"/>
+<text x="664.0" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">1,5 M</text>
+<text x="730.9" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">3 M</text>
+<text x="780.2" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">5 M</text>
+<text x="825.6" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">8 M</text>
+<text x="864.7" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">12 M</text>
+<text x="914.0" y="354.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">20 M</text>
+<text x="789.0" y="372.0" class="ink2" font-size="11" text-anchor="middle" font-weight="normal">Débit cible (kb/s, échelle log)</text>
+<line class="repere" x1="664" x2="914" y1="294.0" y2="294.0" stroke-width="1" stroke-dasharray="5 3"/>
+<text x="914.0" y="290.0" class="ink2" font-size="10.5" text-anchor="end" font-weight="normal">coude : +2</text>
+<path class="s0" d="M677.9,234.6 L702.5,270.3 L722.1,305.4 L738.3,290.5 L752.2,293.5 L769.4,303.8 L802.9,307.5 L845.1,309.0 L878.6,307.8 L903.2,312.7" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t0 anneau" cx="677.9" cy="234.6" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="702.5" cy="270.3" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="722.1" cy="305.4" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="738.3" cy="290.5" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="752.2" cy="293.5" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="769.4" cy="303.8" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="802.9" cy="307.5" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="845.1" cy="309.0" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="878.6" cy="307.8" r="4" stroke-width="1.5"/>
+<circle class="t0 anneau" cx="903.2" cy="312.7" r="4" stroke-width="1.5"/>
+<path class="s1" d="M677.9,132.3 L702.5,212.9 L722.1,254.4 L744.8,281.8 L769.4,281.3 L802.9,294.2 L845.1,301.1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="t1 anneau" cx="677.9" cy="132.3" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="702.5" cy="212.9" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="722.1" cy="254.4" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="744.8" cy="281.8" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="769.4" cy="281.3" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="802.9" cy="294.2" r="4" stroke-width="1.5"/>
+<circle class="t1 anneau" cx="845.1" cy="301.1" r="4" stroke-width="1.5"/>
+</svg>

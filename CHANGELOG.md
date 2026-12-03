@@ -1,5 +1,31 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.23] — 2026-12-03
+
+### Une sortie SDR ne se dit plus HDR (IE-208)
+
+- **Écran de mastering et MaxCLL retirés** : une source HDR10 ou Dolby Vision
+  passée en SDR sortait bien en BT.709, mais gardait l'écran de mastering et
+  le MaxCLL de la source. Ils étaient écrits à deux endroits : dans le
+  conteneur (MKV comme MP4) et dans chaque image. ffmpeg les fait suivre à
+  travers le tone mapping, qui ne les retirait pas. Mesuré avec NVENC (HEVC,
+  H.264) et libx265, sur une source fabriquée et sur deux sources Dolby Vision
+  réelles, dont une HDR10+. Le RPU et le HDR10+, eux, ne passaient déjà pas.
+- Le filtre `sidedata` les retire désormais après tout tone mapping :
+  - au processeur ;
+  - sur la carte graphique ;
+  - pour un profil 5 rendu en SDR.
+
+  Une sortie HDR10 garde les siens. Le chemin carte graphique n'a pas pu être
+  mesuré (outil `libplacebo` absent du poste de mesure) : le retrait y est
+  posé de même et n'a pas d'effet s'il n'y a rien à retirer.
+- Tests : `test_sdr_sans_meta_hdr` (commande sur les quatre chemins, sortie
+  HDR10 intacte, et fichier MKV et MP4 produits sans ces métadonnées).
+- Wiki : relevé `2026-12-03-sdr-metadonnees-hdr`, page `hdr-dolby-vision`.
+- **Arbre de décision** relevé en 0.9.3.23 : pièce 9 (le retrait suit le
+  tone mapping), numéros de ligne de `core/encoder.py` recalés.
+  `IRIS_Encode_arbre_de_decision_v0.9.3.23.pdf` remplace la v0.9.3.21.
+
 ## [v0.9.3.22] — 2026-12-03
 
 ### Les profils se montrent par leur nom (IE-208)

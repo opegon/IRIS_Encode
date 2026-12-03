@@ -79,6 +79,7 @@ ingestion. Conventions et opérations : [[SCHEMA]]. Historique : [[log]].
 | [[source-2026-11-01-dv-p5-libplacebo]] | DV profil 5 vert et violet en HDR10 ; `libplacebo` applique le RPU, absent du gyan |
 | [[source-2026-11-04-libplacebo-shader-chemin]] | Chemin du shader dans `-vf` échappé à deux niveaux ; sonde Vulkan ; chaîne SR de bout en bout |
 | [[source-2026-11-07-sar-manquant-the-kid]] | AVI issu de DVD sans SAR : pas de métadonnée, bandes indécidables, format Wikidata décisif ; `-aspect` en copie |
+| [[source-2026-12-03-sdr-metadonnees-hdr]] | Sortie SDR : écran de mastering et MaxCLL suivaient les images à travers le tone mapping ; `sidedata=mode=delete` les retire |
 | [[source-2026-11-08-yt-dlp-ejs]] | yt-dlp : moteur JavaScript requis pour YouTube (Deno par défaut), scripts inclus dans l'exe ; releases et empreintes de première installation |
 | [[source-2026-11-13-revue]] | Revue du 2026-11-13 : Matroska refuse un `mov_text` recopié, `.srt` UTF-16 pris pour du cp1252, `idet` sur une mire progressive (ffmpeg 6.1.1) |
 | [[source-2026-11-13-transcodekiller]] | Sortie IRIS « qui plante » dans Chrome : remux HLS (E-AC3 non lu) tué par le greffon TranscodeKiller du serveur, ffmpeg sans erreur |
@@ -138,4 +139,5 @@ ingestion. Conventions et opérations : [[SCHEMA]]. Historique : [[log]].
 | [[2026-11-29-agrandissement-720p]] | Super-résolution 720p et SD → 1080p : 720p fabriquée (VMAF contre la vraie 1080p), SD et vraies 720p (planches) ; ne paie pas en 720p, paie en SD vers 2 500k |
 | [[2026-11-29-conversion-h264-hevc]] | Rapport de débit d'une conversion H.264 → HEVC (IE-202) : sources réelles 2,9–10 Mb/s et x264 fabriquées 3–5 Mb/s, 0,85 / 0,70 / 0,55, planches ; 0,70 se voit sous 4 Mb/s, 0,85 proposé ; rapport daté à la racine |
 | [[2026-11-29-palier-720p]] | Palier de débit 720p (sortie H.264, aussi SD gardées natives) : 720p propres réduites d'une 1080p, vraies 720p et SD, h264_nvenc 750–4 000k ; coude 2 000–3 000k ; décidé : films 2 000 / 3 000 / 4 000k, séries 1 500 / 2 000 / 2 500k |
+| [[2026-12-03-sdr-metadonnees-hdr]] | Sorties SDR d'une source fabriquée et de deux DV réelles : mastering et CLL gardés, retirés par `sidedata` (NVENC, libx265, MKV, MP4) |
 | [[2026-11-29-cadence-declaree-fausse]] | MKV déclarant 200 i/s pour 25 : `hevc_nvenc` sort à 1/8 du débit cible ; `-r` corrige (IE-209) |

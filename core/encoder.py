@@ -148,6 +148,17 @@ _SDR_TONEMAP_FILTER = (
     "format=yuv420p"
 )
 
+# Après le tone mapping : l'écran de mastering et le MaxCLL de la source
+# suivaient les images jusqu'à l'encodeur, qui les écrivait dans le conteneur
+# et les SEI d'une image BT.709 (mesuré, ffmpeg 8.1 : NVENC, libx265, MKV et
+# MP4). Le RPU et le HDR10+ ne passent pas. Côté `libplacebo`, non mesuré
+# (outil absent du poste) : posé de même, sans effet s'il n'y a rien.
+RETRAIT_HDR_STATIQUE = (
+    "sidedata=mode=delete:type=MASTERING_DISPLAY_METADATA,"
+    "sidedata=mode=delete:type=CONTENT_LIGHT_LEVEL"
+)
+
+
 def filtre_tonemap_sdr(decision: FileDecision) -> str:
     """Le tone mapping d'un HDR10 ou d'un Dolby Vision vers le SDR (IE-208).
 
@@ -194,7 +205,8 @@ def filtre_p5(decision: FileDecision) -> str:
         opts += ["colorspace=bt2020nc", "color_primaries=bt2020",
                  "color_trc=smpte2084", "range=tv",
                  "format=" + ("yuv420p10le" if dix_bits else "yuv420p")]
-    return "libplacebo=" + ":".join(opts) + ",setsar=1"
+    sortie = "libplacebo=" + ":".join(opts) + ",setsar=1"
+    return sortie + "," + RETRAIT_HDR_STATIQUE if vid.dv_action == DVAction.SDR else sortie
 
 
 # Sortie d'un agrandissement : BT.709, plage limitée (le HDR est exclu en v1).
@@ -1377,6 +1389,7 @@ def build_command(
             filtres.append("scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1")
         if vid.dv_action == DVAction.SDR:
             filtres.append(filtre_tonemap_sdr(decision))
+            filtres.append(RETRAIT_HDR_STATIQUE)
         if filtres:
             cmd += ["-vf", ",".join(filtres)]
 

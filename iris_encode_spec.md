@@ -1,6 +1,6 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.22 — document de référence courant
+**Version** : 0.9.3.23 — document de référence courant
 **Date** : 2026-11-29
 **Statut** : stable
 
@@ -1496,6 +1496,19 @@ tonemap=tonemap=hable:desat=0,
 zscale=t=bt709:m=bt709:r=tv,
 format=yuv420p
 ```
+
+Après le tone mapping, sur les deux chemins comme après le `libplacebo` d'un
+profil 5 rendu en SDR, `encoder.RETRAIT_HDR_STATIQUE` (v0.9.3.23) :
+
+```
+sidedata=mode=delete:type=MASTERING_DISPLAY_METADATA,
+sidedata=mode=delete:type=CONTENT_LIGHT_LEVEL
+```
+
+ffmpeg faisait suivre l'écran de mastering et le MaxCLL de la source à
+travers le tone mapping : la sortie BT.709 les portait dans le conteneur (MKV,
+MP4) et dans les SEI (mesuré sur le chemin processeur, NVENC et libx265 ; non
+mesuré sur `libplacebo`). Une sortie HDR10 garde les siens.
 
 Comparé le 2026-11-29 sur une mire HDR10, une scène HDR10 4K et une scène DV
 (RPU) : BT.2390 rend les tons moyens plus lumineux et plus saturés que Hable,
@@ -4832,6 +4845,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.23 | 2026-12-03 | **Une sortie SDR ne garde plus les métadonnées HDR10 statiques** (§ 8, IE-208) : `sidedata=mode=delete` (écran de mastering, MaxCLL) après tout tone mapping, profil 5 compris. |
 | 0.9.3.22 | 2026-12-03 | **Nom des profils à l'écran** (§ 6) : le nom affiché remplace l'identifiant partout dans l'interface ; preset « Movie 4K HDR10 » renommé « Movie 4K » (« Film 4K »), ancien nom reconnu. |
 | 0.9.3.21 | 2026-12-03 | **Suites de la revue des presets** (§ 6, IE-208) : noms des presets livrés en anglais, traduits à l'affichage (anciens noms français reconnus) ; Video Basic livré ; outil `libplacebo` sondé au lancement sur les encodeurs du principal, refus de pilote → tone mapping au processeur, profil 5 et agrandissement refusés dès la décision. |
 | 0.9.3.20 | 2026-11-29 | **Corrections de la revue des presets** (§ 6, § 8.4, IE-208) : migration reconnue à tout preset livré ou table `niveaux` ; surcharges réservées au preset actif et retirées par un formulaire sans écart ; scan récursif gardé vidé à tout choix de session ; tone mapping GPU après essai Vulkan (`dovi.vulkan_ok`) ; SD = petit côté ≤ 576 et grand côté ≤ 1 024. Arbre de décision relevé en 0.9.3.20 ; `docs/conception-debits.md`. |

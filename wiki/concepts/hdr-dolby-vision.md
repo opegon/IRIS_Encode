@@ -1,7 +1,8 @@
 ---
 type: concept
-maj: 2026-11-17
+maj: 2026-12-03
 sources:
+  - "[[source-2026-12-03-sdr-metadonnees-hdr]]"
   - "[[source-2026-11-01-dv-p5-libplacebo]]"
   - "[[source-spec]]"
   - "[[source-changelog]]"
@@ -146,6 +147,16 @@ Trois conditions, sans quoi la vidéo est **recopiée** (« → DV (copie) ») :
 zscale=t=linear:npl=100, format=gbrpf32le, zscale=p=bt709,
 tonemap=tonemap=hable:desat=0, zscale=t=bt709:m=bt709:r=tv, format=yuv420p
 ```
+
+**Métadonnées HDR10 statiques** : ffmpeg fait suivre l'écran de mastering et
+le MaxCLL attachés aux images à travers `zscale` + `tonemap` ; l'encodeur les
+écrit dans le conteneur (MKV, MP4) et dans les SEI d'une image pourtant BT.709.
+Le RPU, le DOVI configuration record et le HDR10+ ne passent pas. *(mesuré,
+ffmpeg 8.1.2, hevc_nvenc / h264_nvenc / libx265,
+[[source-2026-12-03-sdr-metadonnees-hdr]])* `sidedata=mode=delete` sur ces
+deux types en fin de chaîne les retire des deux endroits ; IRIS le pose depuis
+v0.9.3.23. Sur le chemin `libplacebo`, *supposé* (non mesuré, outil absent du
+poste de mesure) : posé de même.
 
 Ne vaut pas pour un profil 5 (voir plus haut). Le tone mapping rend du
 **8 bits** (`yuv420p`) ; le HEVC de NVENC, ouvert en 10 bits au sondage, le

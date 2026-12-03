@@ -43,7 +43,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 
 # Version du code sur laquelle le contenu des pièces a été relevé et vérifié.
-RELEVE = "0.9.3.21"
+RELEVE = "0.9.3.23"
 
 # Corps minimal accepté pour le texte d'un diagramme, une fois mis à l'échelle.
 CORPS_MIN_PT = 7.5
@@ -395,7 +395,7 @@ flowchart TD
        "Le secours lit la même piste source ; son titre est corrigé (« FR E-AC3 5.1 Atmos » → « FR AAC 2.0 »).",
        "Une piste audio externe marquée par défaut garde la priorité. Les pistes greffées ne reçoivent pas de secours.",
        "Clé absente d'un profil : pas de secours. Les profils livrés l'activent."],
-      "core/decision.py:1623 _poser_secours_aac · :1601 sorties_audio · core/encoder.py:743 drapeaux_secours")
+      "core/decision.py:1623 _poser_secours_aac · :1601 sorties_audio · core/encoder.py:756 drapeaux_secours")
 
 # ── 6. Sous-titres, remux, conteneur ──────────────────────────────────────────
 piece("Sous-titres, remux et conteneur", "6.1", "port",
@@ -617,7 +617,7 @@ flowchart TD
       ["« Commande refusée » : sortie identique à la source, ou encodeur que le sondage du lancement a déjà refusé (la cause du sondage est affichée au lieu de l'erreur ffmpeg).",
        "Relance hors puce : un fichier fait de deux encodages collés change de paramètres en route ; les filtres sur la carte ne savent pas se reconstruire (« Error reinitializing filters »).",
        "Pas de relance si le fichier a été passé (S) ou le lot arrêté."],
-      "tui/screens/run.py:751-833 · core/encoder.py:532 relancer_hors_puce")
+      "tui/screens/run.py:751-833 · core/encoder.py:545 relancer_hors_puce")
 
 piece("Exécution", "8.4", "land",
       "Les chemins Dolby Vision passent par dovi_tool et mkvmerge plutôt que par build_command",
@@ -675,7 +675,7 @@ flowchart TD
   TP & HA & HC --> VM{"Mode vidéo"}
   VM -->|DV gardé ou REMUX| VC(["-c:v copy<br/>MP4 HEVC : hvc1, et<br/>hevc_mp4toannexb si<br/>paramètres hors en-tête"])
   VM -->|hdr10_quality| VQ(["libx265 + métadonnées<br/>maxrate = cible"])
-  VM -->|standard| FL["Filtres dans l'ordre :<br/>1 · télécinéma ou bwdif<br/>2 · setsar SAR imposé<br/>3 · pixels carrés<br/>4 · scale au cadre<br/>5 · tone mapping si SDR"]
+  VM -->|standard| FL["Filtres dans l'ordre :<br/>1 · télécinéma ou bwdif<br/>2 · setsar SAR imposé<br/>3 · pixels carrés<br/>4 · scale au cadre<br/>5 · si SDR : tonemap + sidedata"]
   FL --> VS(["Encodeur :<br/>NVENC vbr, maxrate 1,5 × cible<br/>libx265 maxrate = cible<br/>10 bits si HDR"])
   class N0,N1,N2,HW,VM test
   class VQ,VS,FL enc
@@ -686,9 +686,9 @@ flowchart TD
       ["Tout-carte exclu pour : SDR, Dolby Vision, hdr10_quality, désentrelacement, pixels non carrés, dimension impaire, source non décodable par la puce.",
        "-hwaccel exclu pour : SDR (libplacebo ou zscale), profil 5, agrandissement, vidéo recopiée, hdr10_quality.",
        "HEVC NVENC sort aussi en 10 bits en SDR si le sondage l'a ouvert ainsi (+0,1 à +0,4 point VMAF mesuré).",
-       "Tone mapping SDR sur la carte : ffmpeg à libplacebo présent, accepté par le pilote au lancement (dovi.ffmpeg_dv_pret) et essai Vulkan réussi (une fois par session, dovi.vulkan_ok) ; sinon Hable au processeur. RPU appliqué pour une source DV.",
+       "Tone mapping SDR sur la carte : ffmpeg à libplacebo présent, accepté par le pilote au lancement (dovi.ffmpeg_dv_pret) et essai Vulkan réussi (une fois par session, dovi.vulkan_ok) ; sinon Hable au processeur. RPU appliqué pour une source DV. Après tout tone mapping, sidedata retire écran de mastering et MaxCLL, que ffmpeg faisait suivre.",
        "hevc_mp4toannexb sur une copie : depuis le flux Annex B, le muxeur MP4 reconstruit un en-tête hvcC complet ; sans lui, ffmpeg en écrivait un vide, code de retour nul (IE-205)."],
-      "core/encoder.py:1142 build_command · :151 filtre_tonemap_sdr · :1621 hevc_mp4toannexb · core/dovi.py vulkan_ok, ffmpeg_dv_pret · filtre_tout_puce · regle_debit · _hdr10_quality")
+      "core/encoder.py:1154 build_command · :162 filtre_tonemap_sdr · :1634 hevc_mp4toannexb · core/dovi.py vulkan_ok, ffmpeg_dv_pret · filtre_tout_puce · regle_debit · _hdr10_quality")
 
 # ── 10. Contrôle ──────────────────────────────────────────────────────────────
 piece("Contrôle et fin", "10", "port",
@@ -722,7 +722,7 @@ flowchart TD
        "Une sortie que ffprobe refuse d'ouvrir est un échec et la source reste (IE-205) ; un ffprobe absent ou une durée illisible ne font pas échouer.",
        "Suppression choisie : X à l'accueil pour la session (confirmée, jamais écrite), ou le choix par fichier de l'écran Pistes, qui l'emporte.",
        "Les intermédiaires (audio à part, porteur, chapitres, SRT refaits, mux préalable) sont effacés dans tous les cas ; les pistes recalées seulement après un succès."],
-      "tui/screens/run.py:833-893 · :915 _supprimer_source · :896 _audio_vide · core/encoder.py:629 defaut_sortie")
+      "tui/screens/run.py:833-893 · :915 _supprimer_source · :896 _audio_vide · core/encoder.py:642 defaut_sortie")
 
 
 # ─── Rendu HTML ───────────────────────────────────────────────────────────────

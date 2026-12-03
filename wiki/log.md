@@ -816,3 +816,15 @@ rapport 0,85 / 0,70 / 0,55 mesuré sur sources réelles et fabriquées, planches
 0,85 seul sans défaut visible. Rapport daté
 `rapport_conversion_h264_2026-11-29.md` (titres neutralisés, courbes SVG).
 [[codecs-video]] non mis à jour : décision attendue (IE-207).
+
+## [2026-12-03] ingest | Sortie SDR : écran de mastering et MaxCLL de la source gardés
+
+Constat d'IE-208 reproduit (chemin processeur, ffmpeg 8.1.2) : une source
+HDR10 ou DV passée en SDR sortait en BT.709 avec l'écran de mastering et le
+MaxCLL de la source, dans le conteneur et les SEI. Relevé
+[[2026-12-03-sdr-metadonnees-hdr]], source
+[[source-2026-12-03-sdr-metadonnees-hdr]] ; [[hdr-dolby-vision]] § Conversion
+en SDR. `sidedata=mode=delete` les retire ; IRIS le pose en v0.9.3.23. Chemin
+`libplacebo` non mesuré (outil absent du poste). La phrase du TODO qui citait
+la spec v0.8.8.9 (« les marques HDR partent ») visait les marques du nom de
+fichier, pas les métadonnées du flux.

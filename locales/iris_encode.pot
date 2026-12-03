@@ -433,67 +433,67 @@ msgstr ""
 msgid "Windows refused to remove the identity (error {code})."
 msgstr ""
 
-#: core/encoder.py:407
+#: core/encoder.py:419
 msgid "This graphics card cannot encode this format. AV1 with NVENC needs an RTX 40 or newer; HEVC and H264 remain available."
 msgstr ""
 
-#: core/encoder.py:410
+#: core/encoder.py:422
 msgid "NVENC refused: this ffmpeg needs a newer NVIDIA driver than the one installed. Update the driver, or use an ffmpeg built for an older NVENC API."
 msgstr ""
 
-#: core/encoder.py:414
+#: core/encoder.py:426
 msgid "The encoder could not be opened on this computer. If it is AV1: NVENC only encodes it from the RTX 40 series."
 msgstr ""
 
-#: core/encoder.py:417
+#: core/encoder.py:429
 msgid "The NVIDIA driver cannot be found. Without it, no accelerated encoding is possible."
 msgstr ""
 
-#: core/encoder.py:420
+#: core/encoder.py:432
 msgid "The requested bitrate is outside what the encoder accepts. Choose a value within the range it announces."
 msgstr ""
 
-#: core/encoder.py:423
+#: core/encoder.py:435
 msgid "The chosen encoder does not support this channel layout or this pixel format."
 msgstr ""
 
-#: core/encoder.py:426
+#: core/encoder.py:438
 msgid "The destination disk is full."
 msgstr ""
 
-#: core/encoder.py:428
+#: core/encoder.py:440
 msgid "Writing to this location is not allowed."
 msgstr ""
 
-#: core/encoder.py:646
+#: core/encoder.py:658
 msgid "the output file was not written"
 msgstr ""
 
-#: core/encoder.py:648
+#: core/encoder.py:660
 msgid "the output file is empty"
 msgstr ""
 
-#: core/encoder.py:654
+#: core/encoder.py:666
 #, python-brace-format
 msgid "the output file cannot be read: {detail}"
 msgstr ""
 
-#: core/encoder.py:663
+#: core/encoder.py:675
 msgid "the output lasts {got:.0f} s, {expected:.0f} s expected: it is incomplete"
 msgstr ""
 
-#: core/encoder.py:1177
+#: core/encoder.py:1189
 #, python-brace-format
 msgid "Output path identical to the source ({path}). Empty suffix and same container — encoding refused to avoid corrupting the source file."
 msgstr ""
 
-#: core/encoder.py:1197
+#: core/encoder.py:1209
 #, python-brace-format
 msgid "{dv} → HDR10/SDR needs the libplacebo tool (ffmpeg with libplacebo, in ./bin/dv/): without it, the colors come out wrong."
 msgstr ""
 
 #. -itsoffset is an ffmpeg option, keep it as is.
-#: core/encoder.py:1268
+#: core/encoder.py:1280
 #, python-brace-format
 msgid "The track “{track}” needs a stretch factor, which ffmpeg cannot apply in one pass (-itsoffset only shifts by a constant offset). mkvmerge can: install it so that the track is added through it."
 msgstr ""

@@ -39,6 +39,10 @@ SUPPORTED_EXTENSIONS: frozenset[str] = frozenset({
     ".ts", ".m2ts", ".mts", ".mpg", ".mpeg", ".vob",
 })
 
+# Suffixe du dossier de vignettes que Jellyfin range à côté d'une vidéo
+# (`core/annexes.py`) : rien à encoder dedans.
+TRICKPLAY = ".trickplay"
+
 # La marque que toute sortie de l'application porte en dernier, précédée de la
 # caractéristique qui dit ce que le traitement a fait (`.hevc-iris`,
 # `.hdr10-iris`…). Le tiret la détache comme le groupe d'une release, en
@@ -1315,7 +1319,11 @@ def scan_directory_recursive(
         ici = Path(dossier)
         # La corbeille et les dossiers système ne sont pas des films : `R` sur
         # la racine d'un lecteur analysait les vidéos supprimées (CR-130).
-        sous[:] = [s for s in sous if not _dossier_systeme(ici / s)]
+        # Les vignettes `<nom>.trickplay` de Jellyfin non plus : des milliers
+        # d'images à lister, sur un partage réseau, pour rien.
+        sous[:] = [s for s in sous
+                   if not s.casefold().endswith(TRICKPLAY)
+                   and not _dossier_systeme(ici / s)]
         noms = {s.upper(): s for s in sous}
         if {"BDMV", "VIDEO_TS"} & noms.keys():
             module = module_disque(ici)

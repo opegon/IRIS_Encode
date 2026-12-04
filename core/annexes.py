@@ -35,10 +35,9 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from .scanner import SUPPORTED_EXTENSIONS
+from .scanner import SUPPORTED_EXTENSIONS, TRICKPLAY
 
 IMAGES: frozenset[str] = frozenset({".jpg", ".jpeg", ".png", ".webp"})
-TRICKPLAY = ".trickplay"
 
 # Ce que Jellyfin indexe comme vidéo, au-delà de ce qu'IRIS encode.
 _VIDEOS_JELLYFIN: frozenset[str] = SUPPORTED_EXTENSIONS | {".iso", ".divx", ".ogv",

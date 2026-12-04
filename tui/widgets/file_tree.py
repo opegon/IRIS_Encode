@@ -13,7 +13,7 @@ import string
 from pathlib import Path
 
 from core import bluray, dvd, emplacements
-from core.scanner import SUPPORTED_EXTENSIONS, module_disque
+from core.scanner import SUPPORTED_EXTENSIONS, TRICKPLAY, module_disque
 
 
 # ─── Détection des volumes ─────────────────────────────────────────────────────
@@ -124,9 +124,13 @@ class FileNavigator:
         # `os.scandir` : sous Windows le type de chaque entrée vient avec le
         # listage. `iterdir` + `is_dir` relisait chaque entrée — un aller-retour
         # par fichier sur un partage réseau.
+        # Les vignettes `<nom>.trickplay` de Jellyfin ne contiennent rien à
+        # encoder : elles encombraient la liste, un dossier par vidéo.
         try:
             with os.scandir(self._current) as entrees:
-                return sorted(Path(e.path) for e in entrees if e.is_dir())
+                return sorted(Path(e.path) for e in entrees
+                              if e.is_dir()
+                              and not e.name.casefold().endswith(TRICKPLAY))
         except (PermissionError, OSError):
             return []
 

@@ -1,5 +1,24 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.25] — 2026-12-04
+
+### L'accueil et le scan récursif ignorent les dossiers `.trickplay`
+
+- **Demande** : avec le trickplay de Jellyfin enregistré à côté du média,
+  chaque vidéo a son dossier `<nom>.trickplay` ; l'accueil les listait tous
+  parmi les sous-dossiers, alors qu'il n'y a rien à y encoder.
+- **Correction** : `FileNavigator.list_subdirs` (`tui/widgets/file_tree.py`)
+  écarte les dossiers dont le nom finit par `.trickplay`, sans casse.
+  Restent un fichier de ce nom et un dossier nommé `trickplay` tout court.
+- **Scan récursif** (`R`) : `scan_directory_recursive` (`core/scanner.py`)
+  n'y entre plus. Il n'y trouvait aucune vidéo, mais listait chaque vignette,
+  ce qui coûte cher sur un partage réseau. La constante `TRICKPLAY` vit
+  désormais dans `core/scanner.py`, que `core/annexes.py` importe.
+- Tests : `test_les_dossiers_trickplay_sont_masques` (`tests/test_accueil.py`)
+  et `test_le_parcours_n_entre_pas_dans_un_trickplay`
+  (`tests/test_scan_recursif.py`), contre-vérifiés sur l'ancien code (dossiers
+  affichés, dossiers parcourus).
+
 ## [v0.9.3.24] — 2026-12-04
 
 ### Le dossier `.trickplay` de Jellyfin part avec la source

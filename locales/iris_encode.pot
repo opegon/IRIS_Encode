@@ -1063,7 +1063,7 @@ msgstr[1] ""
 msgid "profiles.toml unreadable ({error}). Loading the built-in profile [{profile}]."
 msgstr ""
 
-#: core/scanner.py:1050
+#: core/scanner.py:1054
 msgid "no video stream"
 msgstr ""
 

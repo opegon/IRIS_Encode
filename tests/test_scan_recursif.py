@@ -114,6 +114,21 @@ def test_un_seul_parcours_qui_n_entre_pas_dans_le_disque(tmp_path, monkeypatch):
     assert noms.count("00001.mpls") == 1 and "00001.m2ts" not in noms
 
 
+def test_le_parcours_n_entre_pas_dans_un_trickplay(tmp_path, monkeypatch):
+    """Les vignettes de Jellyfin : une image par tuile, un dossier par vidéo.
+    Sur un partage réseau, les lister coûte sans rien rapporter."""
+    _arborescence(tmp_path, 2)
+    for nom in ("S01E00.trickplay", "S02E01.TRICKPLAY"):
+        sous = tmp_path / "Saison 1" / nom / "320 - 10x10"
+        sous.mkdir(parents=True)
+        (sous / "0.jpg").touch()
+    monkeypatch.setattr(scanner, "scan", _Faux(attente=0))
+    vus = _compter_scandir(monkeypatch)
+    scanner.scan_directory_recursive(tmp_path)
+    assert sorted(vus) == sorted([tmp_path, tmp_path / "Saison 1",
+                                  tmp_path / "Saison 2"])
+
+
 def test_un_disque_hybride_ne_compte_qu_une_fois(tmp_path, monkeypatch):
     racine = _bluray(tmp_path / "Film")
     video_ts = racine / "VIDEO_TS"

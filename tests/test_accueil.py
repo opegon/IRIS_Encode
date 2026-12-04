@@ -44,6 +44,16 @@ def test_remonter_d_un_volume_rend_les_volumes(tmp_path):
     assert nav.is_virtual
 
 
+def test_les_dossiers_trickplay_sont_masques(tmp_path):
+    """Les vignettes de Jellyfin enregistrées à côté du média : un dossier
+    `<nom>.trickplay` par vidéo, rien à y encoder."""
+    for nom in ("Film.trickplay", "Autre.TRICKPLAY", "Saison 1", "trickplay"):
+        (tmp_path / nom).mkdir()
+    (tmp_path / "Notes.trickplay").write_bytes(b"x")
+    assert [p.name for p in FileNavigator(tmp_path).list_subdirs()] == [
+        "Saison 1", "trickplay"]
+
+
 # ─── Dans l'application ───────────────────────────────────────────────────────
 
 def _clips(td: Path, n: int) -> bool:

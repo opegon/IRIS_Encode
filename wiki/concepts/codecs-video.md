@@ -1,6 +1,6 @@
 ---
 type: concept
-maj: 2026-11-29
+maj: 2026-12-04
 sources:
   - "[[source-spec]]"
   - "[[source-changelog]]"
@@ -262,6 +262,7 @@ Le débit vidéo est rarement annoncé directement, voir [[ffprobe]].
 | Définition | Valeurs proposées |
 |---|---|
 | 720p (H.264, mesuré : [[2026-11-29-palier-720p]]) | films 2000 / 3000 / 4000k, séries 1500 / 2000 / 2500k |
+| Profil Anime, 1080p et 720p (mesuré : [[2026-12-04-paliers-anime]]) | ceux des séries : 2000 / 2500 / 3500k et 1500 / 2000 / 2500k ; la 2D numérique plie à 2000k, le grain et la 3D pas avant 3500k |
 | 1080p | 2000, 2200, 2500, 3000, 3500, 5000k |
 | 4K | 3000, 3500, 5000, 8000, 12000k |
 

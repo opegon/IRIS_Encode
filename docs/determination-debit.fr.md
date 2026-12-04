@@ -9,7 +9,8 @@ explique d'où viennent ces débits : les paliers des profils, et les règles qu
 les adaptent quand la source est une 4K à ramener en 1080p, une SD à agrandir,
 ou un H.264 à convertir en HEVC.
 
-Toutes les valeurs ci-dessous ont été **mesurées** (novembre 2026), puis
+Toutes les valeurs ci-dessous ont été **mesurées** (novembre 2026 ; décembre
+pour le profil Anime), puis
 retenues par l'utilisateur. Les règles (4K ramenée en 1080p, agrandissement
 des SD, conversion H.264) sont appliquées depuis la version 0.9.3.16 ; les
 paliers entrent dans les profils livrés avec la version qui les applique —
@@ -21,11 +22,12 @@ jusque-là, les valeurs de `data/profiles.default.toml` font foi.
 2. [Paliers 1080p](#2-paliers-1080p)
 3. [Paliers 4K](#3-paliers-4k)
 4. [Paliers 720p](#4-paliers-720p)
-5. [4K ramenée en 1080p](#5-4k-ramenée-en-1080p)
-6. [Agrandissement d'une SD ou d'une 720p](#6-agrandissement-dune-sd-ou-dune-720p)
-7. [Conversion H.264 → HEVC](#7-conversion-h264--hevc)
-8. [Récapitulatif](#8-récapitulatif)
-9. [Limites](#9-limites)
+5. [Paliers du profil Anime](#5-paliers-du-profil-anime)
+6. [4K ramenée en 1080p](#6-4k-ramenée-en-1080p)
+7. [Agrandissement d'une SD ou d'une 720p](#7-agrandissement-dune-sd-ou-dune-720p)
+8. [Conversion H.264 → HEVC](#8-conversion-h264--hevc)
+9. [Récapitulatif](#9-récapitulatif)
+10. [Limites](#10-limites)
 
 ## 1. Méthode
 
@@ -130,7 +132,54 @@ vraies 720p (HDTV, BDrip noir et blanc), SD (DVDRip 720×400, 544×448).
 | standard | **3 000k** | **2 000k** |
 | high | **4 000k** | **2 500k** |
 
-## 5. 4K ramenée en 1080p
+## 5. Paliers du profil Anime
+
+![Profil Anime, 1080p](img/paliers_anime_fr.svg)
+
+Le profil Anime n'est pas encore livré : ses paliers entreront dans les
+profils avec la version qui le crée.
+
+Mesuré en décembre 2026, avec la méthode des paliers 1080p, sur quinze
+extraits de onze sources d'animation : séries et films en WEB, WEB-DL et
+BluRay, dont trois 4K HDR10 ramenées en 1080p. Banc resserré pour tenir en
+une heure : extraits de 30 s pris dans la minute la plus lourde de chaque
+source, plus une scène sombre pour les quatre sources les plus riches ; VMAF
+calculé sur une image sur deux. S'y ajoute **CAMBI**, le détecteur de banding
+de libvmaf : les aplats et les dégradés de l'animation trahissent un débit
+trop bas par des marches de couleur que le VMAF voit mal.
+
+L'animation ne forme pas une seule famille :
+
+- **2D numérique** (aplats, traits nets, coloriage numérique ; 8 extraits) :
+  **coude à 2 000k**. De 1 500 à 2 000k, +1,3 point de VMAF moyen ; au-delà,
+  +0,3 point par palier de 200 à 300k. 2 200k n'apporte presque rien de plus
+  que 2 000k.
+- **Grain ou 3D** (grain pellicule d'un BluRay, texture ajoutée, images de
+  synthèse ; 7 extraits) : **pas de coude jusqu'à 3 500k**, et plus exigeant
+  que les films du banc 1080p. À 2 000k, une scène de flammes en 3D est
+  empâtée sur les planches ; à 3 500k, indiscernable de la référence.
+- **Banding** : CAMBI reste faible et ne varie presque pas avec le débit (1,2
+  à 1,6 en moyenne de 1 200 à 3 500k). L'encodage en 10 bits protège les
+  dégradés : ce n'est pas le banding qui fixe le débit.
+- Sur les planches de la 2D, une trame en points et un bruit façon VHS
+  s'empâtent autant à 2 500k qu'à 2 000k ; traits et aplats restent intacts.
+
+| Profil | Palier 1080p | Palier 720p | Pourquoi |
+|---|---|---|---|
+| basic | **2 000k** | **1 500k** | coude de la 2D numérique |
+| standard | **2 500k** | **2 000k** | marge sur les pires images de la 2D (+2,3 points) |
+| high | **3 500k** | **2 500k** | sources à grain et 3D |
+
+Ce sont les paliers du profil Série : rien dans la mesure ne justifie des
+paliers propres à l'animation. Un film en images de synthèse se traite mieux
+avec le profil Film.
+
+**720p** : quatre extraits seulement (deux 2D réduites d'une 1080p, une 720p
+en volume animé, une SD). Une 2D en 720p plie entre 1 500 et 2 000k (VMAF
+moyen 96,3 puis 97,7) ; la SD bruitée monte encore jusqu'à 3 000k. Les
+paliers 720p des séries conviennent.
+
+## 6. 4K ramenée en 1080p
 
 Un profil qui ne garde pas la 4K la ramène en 1080p. Réencoder au débit de la
 source donnerait un fichier aussi gros pour quatre fois moins de pixels ;
@@ -154,7 +203,7 @@ Six extraits de deux films 4K (HDR10 et SDR), réduits par le chemin d'IRIS
 - 0,85 est au-dessus de tout rapport jugé correct sur planche : c'est le choix
   conservateur. Le plancher 2 000k est le palier basic 1080p.
 
-## 6. Agrandissement d'une SD ou d'une 720p
+## 7. Agrandissement d'une SD ou d'une 720p
 
 Un profil avec `upscale` agrandit une source sous 1080p par super-résolution
 (ArtCNN sur `libplacebo`).
@@ -190,7 +239,7 @@ détail haute fréquence.
 1 500k, elle en perd une partie sans faire pire que le lecteur. Le palier
 1080p (3 500k) ne rapporte presque plus rien de visible.
 
-## 7. Conversion H.264 → HEVC
+## 8. Conversion H.264 → HEVC
 
 Le HEVC tient la même image en moins de place que le H.264. Un profil avec
 `convert_h264` convertit donc un H.264 1080p ou plus, même quand son débit est
@@ -248,7 +297,7 @@ traînées verticales ; à 2 500k, davantage ; à 2 000k, le motif part en
 traînées sur la moitié de la zone. Une source réelle à 2,9 Mb/s passait sans
 défaut : la frontière est entre 2,5 et 3 Mb/s. **Plancher retenu : 3 000k.**
 
-## 8. Récapitulatif
+## 9. Récapitulatif
 
 | Situation | Débit cible |
 |---|---|
@@ -259,18 +308,22 @@ défaut : la frontière est entre 2,5 et 3 Mb/s. **Plancher retenu : 3 000k.**
 | 720p (et SD gardée native), au-dessus du palier + 10 % | palier 720p, en H.264 : films 2 000 / 3 000 / 4 000k, séries 1 500 / 2 000 / 2 500k ; pas d'agrandissement |
 | H.264 ≥ 1080p avec `convert_h264`, source ≥ 3 000k | `min(palier ; max(0,70 × s ; min(0,85 × s ; 4 250k)))` |
 | H.264 sous 3 000k | gardé tel quel |
+| Profil Anime | paliers du profil Série : 1080p 2 000 / 2 500 / 3 500k, 720p 1 500 / 2 000 / 2 500k |
 
 Hors conversion H.264, une source sous la cible + 10 % n'est jamais réencodée
 pour son seul débit : la tolérance évite de réencoder un HEVC pour quelques
 pourcents d'octets.
 
-## 9. Limites
+## 10. Limites
 
 - Peu de sources par cas (deux à cinq films, deux à six extraits) : les
   courbes situent les choix, elles ne les prouvent pas pour tous les films.
 - Sources fabriquées pour combler les trous (x264 `slow`, 720p réduites
   proprement) : elles sont plus faciles qu'un encodage de plateforme ou qu'une
   vraie 720p. Les sources réelles servent de contrôle.
+- Profil Anime : banc resserré (extraits de 30 s, une image sur deux, une
+  seule minute pour la plupart des sources) ; quatre sources déjà serrées (2 à
+  2,7 Mb/s) servent de témoins.
 - Planches jugées par un seul relecteur, sur un écran non calibré.
 - Une seule carte (NVIDIA, NVENC) : un autre encodeur matériel ou logiciel
   n'aura pas exactement les mêmes courbes.

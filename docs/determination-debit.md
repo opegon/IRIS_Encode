@@ -9,7 +9,8 @@ those bitrates come from: the profile tiers, and the rules that adapt them when
 the source is a 4K to bring down to 1080p, an SD to upscale, or an H.264 to
 convert to HEVC.
 
-Every value below was **measured** (November 2026), then chosen by the user.
+Every value below was **measured** (November 2026; December for the Anime
+profile), then chosen by the user.
 The rules (4K brought down to 1080p, SD upscaling, H.264 conversion) apply
 since version 0.9.3.16; the tiers reach the shipped profiles with the version
 that applies them — until then, the values in `data/profiles.default.toml` are
@@ -21,11 +22,12 @@ authoritative.
 2. [1080p tiers](#2-1080p-tiers)
 3. [4K tiers](#3-4k-tiers)
 4. [720p tiers](#4-720p-tiers)
-5. [4K brought down to 1080p](#5-4k-brought-down-to-1080p)
-6. [Upscaling an SD or a 720p source](#6-upscaling-an-sd-or-a-720p-source)
-7. [H.264 → HEVC conversion](#7-h264--hevc-conversion)
-8. [Summary](#8-summary)
-9. [Limits](#9-limits)
+5. [Anime profile tiers](#5-anime-profile-tiers)
+6. [4K brought down to 1080p](#6-4k-brought-down-to-1080p)
+7. [Upscaling an SD or a 720p source](#7-upscaling-an-sd-or-a-720p-source)
+8. [H.264 → HEVC conversion](#8-h264--hevc-conversion)
+9. [Summary](#9-summary)
+10. [Limits](#10-limits)
 
 ## 1. Method
 
@@ -127,7 +129,53 @@ black-and-white BDrip), SD (DVDRip 720×400, 544×448).
 | standard | **3,000k** | **2,000k** |
 | high | **4,000k** | **2,500k** |
 
-## 5. 4K brought down to 1080p
+## 5. Anime profile tiers
+
+![Anime profile, 1080p](img/paliers_anime_en.svg)
+
+The Anime profile has not shipped yet: its tiers will reach the profiles with
+the version that creates it.
+
+Measured in December 2026, with the 1080p tier method, on fifteen clips from
+eleven animated sources: series and films from WEB, WEB-DL and BluRay, three
+of them 4K HDR10 brought down to 1080p. A trimmed bench, to fit in one hour:
+30 s clips taken from the heaviest minute of each source, plus a dark scene
+for the four richest sources; VMAF computed on every other frame. On top of
+it, **CAMBI**, libvmaf's banding detector: the flat areas and gradients of
+animation betray a starved bitrate through colour steps that VMAF barely
+sees.
+
+Animation is not one family:
+
+- **Digital 2D** (flat colours, clean lines, digital colouring; 8 clips):
+  **knee at 2,000k**. From 1,500 to 2,000k, +1.3 points of mean VMAF; beyond,
+  +0.3 point per 200 to 300k step. 2,200k adds almost nothing over 2,000k.
+- **Grain or 3D** (film grain from a BluRay, added texture, CGI; 7 clips):
+  **no knee up to 3,500k**, and harder than the films of the 1080p bench. At
+  2,000k, a CGI fire scene turns to mush on the sheets; at 3,500k it cannot be
+  told from the reference.
+- **Banding**: CAMBI stays low and hardly moves with bitrate (1.2 to 1.6 on
+  average from 1,200 to 3,500k). 10-bit encoding protects the gradients:
+  banding is not what sets the bitrate.
+- On the 2D sheets, a halftone dot pattern and a VHS-style noise smear as much
+  at 2,500k as at 2,000k; lines and flat colours stay intact.
+
+| Profile | 1080p tier | 720p tier | Why |
+|---|---|---|---|
+| basic | **2,000k** | **1,500k** | the digital 2D knee |
+| standard | **2,500k** | **2,000k** | margin on the worst 2D frames (+2.3 points) |
+| high | **3,500k** | **2,500k** | grain and 3D sources |
+
+These are the Series profile tiers: nothing in the measurements calls for
+tiers of its own for animation. A CGI film is better served by the Movie
+profile.
+
+**720p**: four clips only (two 2D clips scaled down from a 1080p, one
+stop-motion 720p, one SD). A 2D clip at 720p bends between 1,500 and 2,000k
+(mean VMAF 96.3, then 97.7); the noisy SD keeps climbing up to 3,000k. The
+series 720p tiers fit.
+
+## 6. 4K brought down to 1080p
 
 A profile that does not keep 4K brings it down to 1080p. Re-encoding at the
 source bitrate would give a file just as large for a quarter of the pixels;
@@ -151,7 +199,7 @@ Six clips from two 4K films (HDR10 and SDR), scaled down along IRIS's own path
 - 0.85 sits above every ratio judged fine on a sheet: the conservative choice.
   The 2,000k floor is the basic 1080p tier.
 
-## 6. Upscaling an SD or a 720p source
+## 7. Upscaling an SD or a 720p source
 
 A profile with `upscale` enlarges a source below 1080p by super-resolution
 (ArtCNN on `libplacebo`).
@@ -187,7 +235,7 @@ At 2,500k an SD keeps nearly all of what super-resolution adds; at 1,500k it
 loses part of it without doing worse than the player. The 1080p tier
 (3,500k) buys almost nothing visible.
 
-## 7. H.264 → HEVC conversion
+## 8. H.264 → HEVC conversion
 
 HEVC holds the same picture in less space than H.264. A profile with
 `convert_h264` therefore converts an H.264 at 1080p or above, even when its
@@ -245,7 +293,7 @@ streaks; at 2,500k, more; at 2,000k, half the area turns to streaks. A real
 source at 2.9 Mb/s converted with no visible defect: the boundary lies between
 2.5 and 3 Mb/s. **Floor chosen: 3,000k.**
 
-## 8. Summary
+## 9. Summary
 
 | Case | Target bitrate |
 |---|---|
@@ -256,18 +304,22 @@ source at 2.9 Mb/s converted with no visible defect: the boundary lies between
 | 720p (and SD kept native), above the tier + 10 % | 720p tier, as H.264: films 2,000 / 3,000 / 4,000k, series 1,500 / 2,000 / 2,500k; no upscaling |
 | H.264 ≥ 1080p with `convert_h264`, source ≥ 3,000k | `min(tier, max(0.70 × s, min(0.85 × s, 4,250k)))` |
 | H.264 below 3,000k | kept as is |
+| Anime profile | the Series profile tiers: 1080p 2,000 / 2,500 / 3,500k, 720p 1,500 / 2,000 / 2,500k |
 
 Apart from H.264 conversion, a source below target + 10 % is never re-encoded
 for its bitrate alone: the tolerance avoids re-encoding an HEVC for a few
 percent of bytes.
 
-## 9. Limits
+## 10. Limits
 
 - Few sources per case (two to five films, two to six clips): the curves place
   the choices, they do not prove them for every film.
 - Fabricated sources fill the gaps (x264 `slow`, cleanly scaled 720p): they are
   easier than a streaming-platform encode or a real 720p. Real sources serve as
   the check.
+- Anime profile: a trimmed bench (30 s clips, every other frame, a single
+  minute for most sources); four already tight sources (2 to 2.7 Mb/s) serve
+  as controls.
 - Sheets judged by a single reviewer on an uncalibrated screen.
 - One card (NVIDIA, NVENC): another hardware or software encoder will not draw
   exactly the same curves.

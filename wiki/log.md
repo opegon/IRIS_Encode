@@ -836,3 +836,11 @@ dans le code de Jellyfin (`PathManager.GetTrickplayDirectory`,
 `TrickplayManager`) : `<nom sans dernière extension>.trickplay\<largeur> - <l>x<h>\<i>.jpg`.
 La page de documentation trickplay répondait 404. Page mise à jour :
 [[jellyfin]]. Code : `core/annexes.py` (v0.9.3.24).
+
+## [2026-12-04] ingest | Paliers du profil Anime
+
+Banc `banc_anime.py` (onze sources d'animation en 1080p, quatre extraits en
+720p, VMAF et CAMBI), resserré à une heure. La 2D numérique plie à 2 000k, le
+grain pellicule et la 3D pas avant 3 500k ; CAMBI ne se lit qu'en 8 bits sur
+une source 8 bits. Décision : paliers des séries. Relevé :
+[[2026-12-04-paliers-anime]] ; page mise à jour : [[codecs-video]].

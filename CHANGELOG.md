@@ -1,5 +1,29 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.26] — 2026-12-04
+
+### Débits du profil Anime : mesurés et documentés
+
+- **Demande** : préparer un profil Anime à côté de Film et Série. Les débits
+  employés jusque-là pour l'animation (2 000 ou 2 200k) n'avaient pas été
+  mesurés.
+- **Banc** (`resources_files/bancs/scripts/banc_anime.py`, hors dépôt) :
+  même méthode que les paliers Film et Série, sur onze sources d'animation en
+  1080p (dont trois 4K HDR10 ramenées en 1080p) et quatre extraits en 720p.
+  S'y ajoute CAMBI, le détecteur de banding de libvmaf. Le banc a été resserré
+  pour tenir en une heure : extraits de 30 s, une image sur deux mesurée.
+- **Constat** : l'animation forme deux familles. La 2D numérique plie à
+  2 000k ; les sources à grain et en 3D ne plient pas avant 3 500k. Le banding
+  reste faible à tous les débits mesurés (encodage en 10 bits).
+- **Paliers retenus par l'utilisateur** : ceux du profil Série, soit 1080p
+  2 000 / 2 500 / 3 500k et 720p 1 500 / 2 000 / 2 500k.
+- **Documentation** : `docs/determination-debit.md` et `.fr.md`, nouveau § 5
+  (les sections suivantes sont décalées d'un rang) ; `docs/conception-debits.md`,
+  nouveau § 12 avec les sources, les mesures, les planches et la décision
+  (Limites et Reproduire passent en § 13 et § 14) ; courbes
+  `docs/img/paliers_anime_fr.svg` et `_en.svg` (`courbes_doc.py`).
+- Le profil lui-même n'est pas encore livré : aucun code ne change.
+
 ## [v0.9.3.25] — 2026-12-04
 
 ### L'accueil et le scan récursif ignorent les dossiers `.trickplay`

@@ -1,6 +1,6 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.25 — document de référence courant
+**Version** : 0.9.3.26 — document de référence courant
 **Date** : 2026-12-04
 **Statut** : stable
 
@@ -4861,6 +4861,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.26 | 2026-12-04 | **Débits du futur profil Anime mesurés** (documentation seule, aucun code) : `docs/determination-debit.md` / `.fr.md` § 5, `docs/conception-debits.md` § 12, courbes `docs/img/paliers_anime_*.svg` · paliers retenus = ceux du profil Série (1080p 2 000 / 2 500 / 3 500k, 720p 1 500 / 2 000 / 2 500k) |
 | 0.9.3.25 | 2026-12-04 | **Accueil : dossiers `.trickplay` masqués** (§ 14.1, « Dossiers masqués ») : `FileNavigator.list_subdirs` écarte les vignettes de Jellyfin, `scan_directory_recursive` n'y entre plus · `tests/test_accueil.py`, `tests/test_scan_recursif.py` |
 | 0.9.3.24 | 2026-12-04 | **Dossier `.trickplay` supprimé avec la source** (§ 14.7) : `<nom>.trickplay\` de Jellyfin rejoint les annexes, après encodage ou remux (`X`, `F8`) et avec `Ctrl+D` · `core/annexes.py`, `tests/test_annexes.py` |
 | 0.9.3.23 | 2026-12-03 | **Une sortie SDR ne garde plus les métadonnées HDR10 statiques** (§ 8, IE-208) : `sidedata=mode=delete` (écran de mastering, MaxCLL) après tout tone mapping, profil 5 compris. |

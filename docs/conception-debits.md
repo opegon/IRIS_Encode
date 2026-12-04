@@ -1,7 +1,8 @@
 # Conception — débits et choix de compression d'IRIS Encode
 
 **Date** : 2026-11-29 · **Version d'IRIS décrite** : 0.9.3.19 · **Statut** :
-décisions prises et appliquées.
+décisions prises et appliquées. Complété le 2026-12-04 : profil Anime (§ 12),
+pas encore livré.
 
 Ce document retrace toute la démarche suivie pour fixer les débits d'IRIS
 Encode et ses choix de compression : la question posée à chaque étape, la
@@ -25,8 +26,9 @@ titre (§ 2).
 9. [Conversion H.264 → HEVC](#9-conversion-h264--hevc)
 10. [Plage dynamique : Dolby Vision, HDR10, SDR](#10-plage-dynamique--dolby-vision-hdr10-sdr)
 11. [Les presets qui en découlent](#11-les-presets-qui-en-découlent)
-12. [Limites et questions ouvertes](#12-limites-et-questions-ouvertes)
-13. [Reproduire les mesures](#13-reproduire-les-mesures)
+12. [Profil Anime](#12-profil-anime)
+13. [Limites et questions ouvertes](#13-limites-et-questions-ouvertes)
+14. [Reproduire les mesures](#14-reproduire-les-mesures)
 
 ---
 
@@ -635,6 +637,7 @@ trois niveaux.
 | Film 1080p | 2 000 / 3 500 / 5 000k | — | → 1080p | 2 000 / 3 000 / 4 000k |
 | Film 4K | 2 000 / 3 500 / 5 000k | 4 000 / 8 000 / 12 000k | gardée | 2 000 / 3 000 / 4 000k |
 | Video Basic | 2 000k, `fast`, un seul niveau | — | → 1080p | 1 500k |
+| Anime (à venir, § 12) | 2 000 / 2 500 / 3 500k | — | → 1080p | 1 500 / 2 000 / 2 500k |
 
 Communs : `medium` en basic et standard, `slow` en high ; Dolby Vision →
 HDR10 ; `convert_h264`. Les séries se placent un cran sous les films, par
@@ -662,7 +665,116 @@ Ordre de grandeur, vidéo seule, film de 2 h : 2 000k ≈ 1,8 Go ; 3 500k
 
 ---
 
-## 12. Limites et questions ouvertes
+## 12. Profil Anime
+
+### 12.1 Question
+
+L'utilisateur encodait l'animation à 2 000 ou 2 200k, sans mesure. Un profil
+Anime doit-il avoir ses propres paliers ? L'animation passe pour facile à
+compresser (aplats, peu de détail fin), mais ses dégradés trahissent un débit
+trop bas par du **banding** que le VMAF voit mal.
+
+### 12.2 Méthode et sources
+
+Méthode des paliers 1080p (§ 4) et 720p (§ 6), même encodage, références sans
+perte tirées de la source (4K HDR10 réduites en 1080p sans perte, comme au
+§ 7). En plus du VMAF : **CAMBI**, le détecteur de banding de libvmaf,
+calculé en 8 bits sur l'encodage (une source 8 bits passée en 10 bits montre
+ses marches de 8 bits comme du banding : 3,85 en 10 bits, 1,30 en 8 bits sur
+la même référence).
+
+Banc **resserré pour tenir en une heure** : extraits de 30 s pris au début de
+la minute la plus lourde (carte de débit et de luminance par fenêtre de 60 s,
+hors génériques), plus une scène sombre pour les quatre sources les plus
+riches ; VMAF et CAMBI sur une image sur deux ; débits 1 200, 1 500, 2 000,
+2 200, 2 500, 3 500k en 1080p, 1 000 à 3 000k en 720p.
+
+| Id | Description | Définition, codec | Débit vidéo | Famille | Extraits |
+|---|---|---|---|---|---|
+| P1 | WEB, épisode de série d'animation japonaise | 1080p, H.264 | 2,7 Mb/s | 2D (témoin) | lourd |
+| P2 | WEB, épisode de série d'animation américaine, bruit vidéo ajouté | 1080p, H.264 | 6,1 Mb/s | 2D | lourd, sombre |
+| P3 | WEB-DL, épisode de série, scope | 1920×816, H.264 | 8,3 Mb/s | 2D | lourd, sombre |
+| P4 | BluRay, long métrage des années 1980, grain pellicule | 1920×1040, H.264 | 5,8 Mb/s | grain | lourd, sombre |
+| P5 | BluRay réencodé, long métrage des années 1980 | 1488×1080, HEVC 8 bits | 2,6 Mb/s | 2D (témoin) | lourd |
+| P6 | WEB, épisode de série en images de synthèse | 1080p, HEVC Main 10 | 2,0 Mb/s | 3D (témoin) | lourd |
+| P7 | HDLight réencodé, film en images de synthèse | 1920×816, H.264 | 2,5 Mb/s | 3D (témoin) | lourd |
+| P8 | WEB, film en images de synthèse | 1080p, H.264 | 4,6 Mb/s | 3D | lourd, sombre |
+| P9 | BluRay UHD remux, épisode de série, peinture numérique, HDR10 | 2160p, HEVC Main 10 | 92,8 Mb/s | 2D | lourd |
+| P10 | WEBRip 4K réencodé, film 2D texturé, HDR10 | 3840×1606, HEVC Main 10 | 3,1 Mb/s | grain | lourd |
+| P11 | UHD réencodé, film 2D, HDR10 | 3840×1920, AV1 | 5,6 Mb/s | 2D | lourd |
+| P12 | WEB-DL 720p, film en volume animé | 1280×720, H.264 | 5,0 Mb/s | 720p | lourd |
+| M | (§ 2.5) DVDRip, épisode de dessin animé | SD 544×448 | 1,0 Mb/s | SD | lourd |
+
+Écartées : un BluRay déjà réencodé par IRIS, deux épisodes WEB HEVC à 1,5 et
+2,2 Mb/s (trop serrés pour servir de référence), un DVDRip en images de
+synthèse et les seconds épisodes de P1 et P2 (temps de banc).
+
+### 12.3 Mesures 1080p
+
+![Profil Anime, 1080p](img/paliers_anime_fr.svg)
+
+Moyenne des extraits par famille : 2D numérique (P1, P2, P3, P5, P9, P11 ;
+8 extraits), grain ou 3D (P4, P6, P7, P8, P10 ; 7 extraits).
+
+| Cible | 2D : VMAF moyen | 2D : 1 % des pires | Grain/3D : VMAF moyen | Grain/3D : 1 % des pires |
+|---|---|---|---|---|
+| 1 200k | 93,29 | 78,07 | 79,65 | 60,04 |
+| 1 500k | 94,59 | 81,20 | 82,75 | 63,56 |
+| 2 000k | 95,90 | 85,29 | 86,95 | 70,33 |
+| 2 200k | 96,21 | 86,60 | 88,05 | 72,21 |
+| 2 500k | 96,57 | 87,63 | 89,51 | 74,90 |
+| 3 500k | 97,32 | 90,21 | 92,79 | 80,76 |
+
+- **2D numérique** : coude à 2 000k (+1,3 point de 1 500 à 2 000k, puis
+  +0,3 par palier de 200 à 300k). 2 200k ne rapporte que 0,3 point de plus
+  que 2 000k.
+- **Grain ou 3D** : pas de coude jusqu'à 3 500k (+3,3 points de 2 500 à
+  3 500k). Ces sources sont plus exigeantes que les films du § 4 : au
+  1er centile, une scène d'action en 3D (P8) n'atteint que 64,5 à 3 500k.
+- **CAMBI** reste faible et quasi insensible au débit : de 1,2 à 1,6 en
+  moyenne de 1 200 à 3 500k ; au plus 4,0 à 1 200k et 3,5 à 3 500k (P3,
+  scène lourde). L'encodage en 10 bits protège les dégradés.
+
+### 12.4 À l'œil
+
+- **P1, scène lourde** (trame en points sur un effet lumineux) : la trame
+  s'empâte par plaques à 1 500k, à 2 000k comme à 2 500k ; pas d'écart net
+  entre ces trois débits.
+- **P2, scène sombre** (bruit façon VHS par-dessus le dessin) : le bruit
+  disparaît à 2 000k comme à 2 500k ; traits et aplats intacts.
+- **P8, scène lourde** (flammes en images de synthèse) : texture empâtée à
+  2 000k ; à 3 500k, indiscernable de la référence.
+
+### 12.5 Mesures 720p
+
+Quatre extraits, sortie H.264 (VMAF des images vues en 1080p) :
+
+| Extrait | 1 000k | 1 500k | 2 000k | 3 000k |
+|---|---|---|---|---|
+| P2 réduite en 720p | 91,79 | 96,30 | 97,74 | 98,74 |
+| P4 réduite en 720p | 74,94 | 79,57 | 82,68 | 86,52 |
+| P12 (720p natif) | 93,20 | 94,54 | 95,16 | 95,61 |
+| M (SD natif) | 80,66 | 89,03 | 93,96 | 98,70 |
+
+La 2D plie entre 1 500 et 2 000k ; le volume animé est au plateau dès
+1 500k ; la SD bruitée et le grain pellicule montent encore à 3 000k.
+
+### 12.6 Décision
+
+| Niveau | 1080p | 720p (H.264) |
+|---|---|---|
+| basic | **2 000k** — coude de la 2D numérique | **1 500k** |
+| standard | **2 500k** — marge sur les pires images de la 2D (+2,3 points) | **2 000k** |
+| high | **3 500k** — sources à grain et 3D | **2 500k** |
+
+Ce sont les paliers du profil Série (§ 11) : la mesure ne justifie pas de
+paliers propres à l'animation. Le profil Anime se distinguera par d'autres
+réglages, pas par ses débits. Un film en images de synthèse relève du profil
+Film. Retenu par l'utilisateur le 2026-12-04.
+
+---
+
+## 13. Limites et questions ouvertes
 
 - **Peu de sources par cas** (deux à cinq films, deux à six extraits) : les
   courbes situent les choix, elles ne les prouvent pas pour tous les films.
@@ -676,14 +788,18 @@ Ordre de grandeur, vidéo seule, film de 2 h : 2 000k ≈ 1,8 Go ; 3 500k
 - **HDR et VMAF** : le modèle voit mal les défauts d'un signal PQ ; les
   décisions HDR reposent sur l'œil.
 - **Conversion H.264 en SDR seulement** (le H.264 HDR est rare).
-- **Non mesurés** : paliers 4K des séries ; contenu d'animation et grain
-  pellicule fort en 4K ; vitesse comparée `fast` / `medium` (mesure bruitée).
+- **Profil Anime** (§ 12) : banc resserré (extraits de 30 s, une image sur
+  deux, une seule minute pour la plupart des sources) ; quatre sources déjà
+  serrées (2 à 2,7 Mb/s) servent de témoins ; CAMBI sans seuil de visibilité
+  établi ici, lu en relatif.
+- **Non mesurés** : paliers 4K des séries ; animation et grain pellicule fort
+  en 4K gardée en 4K ; vitesse comparée `fast` / `medium` (mesure bruitée).
 - **Ouvert** : abaisser le rapport de réduction 4K vers 0,75 demanderait une
   planche à 0,75 sur la scène d'eau de K.
 
 ---
 
-## 13. Reproduire les mesures
+## 14. Reproduire les mesures
 
 Les scripts et les résultats bruts sont hors du dépôt public
 (`resources_files/bancs/`, avec les sources).
@@ -697,6 +813,7 @@ Les scripts et les résultats bruts sont hors du dépôt public
 | Réduction 4K (§ 7) | `carte_reduc.py`, `banc_reduc.py` | `reduc.jsonl` |
 | Agrandissement (§ 8) | `banc_agrandi.py`, `banc_sd.py` | `agrandi.jsonl`, `sd.jsonl` |
 | Conversion H.264 (§ 9) | `banc_h264.py`, `banc_h264_fab.py` | `h264.jsonl`, `h264_fab.jsonl` |
+| Profil Anime (§ 12) | `banc_anime.py` (étapes `carte`, `refs`, `1080`, `720`) | `anime_carte.json`, `anime_refs.json`, `anime_1080.jsonl`, `anime_720.jsonl` |
 | Planches | `vignettes.py` | PNG, non publiés |
 | Courbes | `courbes_doc.py`, `courbes_h264.py`, `courbes_conception.py` | `docs/img/*.svg` |
 

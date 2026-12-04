@@ -94,6 +94,7 @@ CHAMPS_CONNUS = {
     "audio_aac_fallback",
     "convert_h264", "h264_min_kbps",                       # IE-202
     "nom", "copier_pistes", "bitrate_upscale_sd_kbps",     # IE-207, IE-208
+    "ass_keep_original",                                   # IE-210
 }
 
 TYPES = {
@@ -108,6 +109,7 @@ TYPES = {
     "ass_to_srt": bool, "audio_aac_fallback": bool,
     "convert_h264": bool, "h264_min_kbps": int,
     "nom": str, "copier_pistes": bool, "bitrate_upscale_sd_kbps": int,
+    "ass_keep_original": bool,
 }
 
 DOMAINES = {

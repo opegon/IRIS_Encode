@@ -16,7 +16,7 @@ import pytest
 from core import config as cfg_mod
 from core import profiles as prof_mod
 
-IDS = ["serie", "serie_4k", "film_1080p", "film_4k_hdr10", "video_basic"]
+IDS = ["serie", "serie_4k", "anime", "film_1080p", "film_4k_hdr10", "video_basic"]
 
 ANCIEN = """[movie_1080p_std]
 bitrate_1080p_kbps = 5000
@@ -53,7 +53,7 @@ def test_profils_livres_valides():
         prof_mod._controler(pid, p.data)
         assert p.data.get("nom")
     assert prof_mod.corrigees() == []
-    assert all(livres[i].a_niveaux for i in IDS[:4]) and not livres["video_basic"].a_niveaux
+    assert all(livres[i].a_niveaux for i in IDS[:5]) and not livres["video_basic"].a_niveaux
 
 
 def test_presets_sans_choix_de_session():
@@ -111,7 +111,7 @@ def test_migration_ne_recommence_pas(profils):
     assert prof_mod.migration() is None
 
 
-@pytest.mark.parametrize("retires", [["film_1080p"], IDS[:4], ["film_1080p", "video_basic"]])
+@pytest.mark.parametrize("retires", [["film_1080p"], IDS[:5], ["film_1080p", "video_basic"]])
 def test_preset_supprime_ne_relance_pas_la_migration(profils, retires):
     """Revue IE-208 C1 : un fichier passé aux presets le reste, même privé du
     preset témoin — sinon les profils personnels partaient à la relance."""

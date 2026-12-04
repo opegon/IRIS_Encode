@@ -101,10 +101,11 @@ def libelle_ocr() -> str:
     return "→ " + _("SRT (OCR)")
 
 
-def libelle_srt() -> str:
+def libelle_srt(dec: "FileDecision") -> str:
     """« → SRT » : un sous-titre ASS/SSA converti en SRT, styles et polices
-    abandonnés (IE-204)."""
-    return "→ SRT"
+    abandonnés (IE-204) ; « → SRT + ASS » quand le profil garde l'ASS
+    d'origine derrière son SRT (`ass_keep_original`, IE-210)."""
+    return "→ SRT + ASS" if dec.profile.get("ass_keep_original", False) else "→ SRT"
 
 
 def video_recopiee(action: "VideoAction", dv_action: "DVAction") -> bool:

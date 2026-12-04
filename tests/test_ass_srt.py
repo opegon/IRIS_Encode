@@ -174,6 +174,59 @@ def test_polices_gardees_sans_conversion(tmp_path):
     assert not _polices_retirees(cmd)
 
 
+# ─── ASS gardé après son SRT (IE-210, preset Anime) ──────────────────────────
+#
+# Décision de l'utilisateur (2026-12-04) : le SRT converti est ajouté, présenté
+# par défaut, avant l'ASS d'origine, que la sortie garde avec ses polices.
+
+def _maps_sous_titres(cmd: list[str]) -> list[str]:
+    return [cmd[i + 1] for i, a in enumerate(cmd)
+            if a == "-map" and ":s" in cmd[i + 1]]
+
+
+def _derniere_disposition(cmd: list[str], flux: str) -> str:
+    valeurs = [cmd[i + 1] for i, a in enumerate(cmd) if a == f"-disposition:{flux}"]
+    return valeurs[-1] if valeurs else ""
+
+
+def test_srt_puis_ass_garde(tmp_path):
+    st = [SubtitleTrack(index=0, codec="ass", language="fre", title="FR", default=True),
+          _ass(1, langue="eng")]
+    dec = force_skip_to_encode(decide(_info(tmp_path, st), _profil(
+        ass_to_srt=True, ass_keep_original=True)))
+    srt0, srt1 = tmp_path / "a0.srt", tmp_path / "a1.srt"
+    cmd = build_command(dec, _plat(), sous_titres_refaits={0: srt0, 1: srt1})
+    entrees = [cmd[i + 1] for i, a in enumerate(cmd) if a == "-i"]
+    e0, e1 = entrees.index(str(srt0)), entrees.index(str(srt1))
+    assert _maps_sous_titres(cmd) == [f"{e0}:s:0", "0:s:0", f"{e1}:s:0", "0:s:1"]
+    # Le SRT prend les drapeaux de sa piste, l'ASS gardé perd le « défaut ».
+    assert _derniere_disposition(cmd, "s:0") == "default"
+    assert _derniere_disposition(cmd, "s:1") == "0"
+    assert _derniere_disposition(cmd, "s:2") == "0"
+    assert _derniere_disposition(cmd, "s:3") == "0"
+    # Les métadonnées de la piste vont au SRT, nom compris.
+    assert cmd[cmd.index("-disposition:s:0") - 1] == "title=FR"
+    assert "0:t?" in cmd and not _polices_retirees(cmd)
+
+
+def test_libelle_dit_l_ass_garde(tmp_path):
+    from core.decision import libelle_srt
+    dec = decide(_info(tmp_path, [_ass(0)]), _profil(ass_to_srt=True))
+    assert libelle_srt(dec) == "→ SRT"
+    dec = decide(_info(tmp_path, [_ass(0)]),
+                 _profil(ass_to_srt=True, ass_keep_original=True))
+    assert libelle_srt(dec) == "→ SRT + ASS"
+
+
+def test_ass_garde_sans_effet_sur_un_webvtt_refait(tmp_path):
+    """Seuls les ASS sont doublés : une autre piste refaite reste seule."""
+    st = [SubtitleTrack(index=0, codec="webvtt", language="fre")]
+    dec = force_skip_to_encode(decide(_info(tmp_path, st), _profil(
+        ass_to_srt=True, ass_keep_original=True)))
+    cmd = build_command(dec, _plat(), sous_titres_refaits={0: tmp_path / "v.srt"})
+    assert _maps_sous_titres(cmd) == [f"{cmd.count('-i') - 1}:s:0"]
+
+
 # ─── De bout en bout ─────────────────────────────────────────────────────────
 
 @outils
@@ -211,3 +264,34 @@ def test_un_ass_ressort_en_srt_sans_police(tmp_path, vrais_outils):
             if s["codec_type"] == "attachment"] == ["text/plain"]
     texte = _repliques(dec.output_path)
     assert "Été" in texte and "m 0 0" not in texte and "font" not in texte
+
+
+@outils
+def test_srt_par_defaut_puis_ass_avec_police(tmp_path, vrais_outils):
+    st = tmp_path / "st.ass"
+    st.write_text(_ENTETE + "Dialogue: 0,0:00:00.20,0:00:01.00,Default,,0,0,0,,"
+                  "{\\fs80}Été\n", encoding="utf-8")
+    police = tmp_path / "police.ttf"
+    police.write_bytes(b"\x00\x01\x00\x00" + b"\x00" * 60)
+    source = _video_mkv(tmp_path, "anime.mkv", "-i", str(st), "-attach", str(police),
+                        "-metadata:s:t:0", "mimetype=application/x-truetype-font",
+                        "-map", "0", "-map", "1", "-map", "2", "-c:s", "copy",
+                        "-metadata:s:s:0", "language=fre", "-disposition:s:0", "default")
+    dec = force_skip_to_encode(decide(scanner.scan(source), _profil(
+        ass_to_srt=True, ass_keep_original=True)))
+    pistes = dec.sous_titres_ass
+    cmd, chemins = ass.build_extraction(source, pistes, tmp_path, str(_FFMPEG))
+    subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL, capture_output=True)
+    assert ass.ecrire_srt(chemins[0]) == 1
+    cmd = build_command(dec, _plat(), sous_titres_refaits={0: ass.sortie_srt(chemins[0])})
+    r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True,
+                       encoding="utf-8", errors="replace")
+    assert r.returncode == 0, r.stderr[-800:]
+
+    flux = _flux(dec.output_path)
+    sous_titres = [s for s in flux if s["codec_type"] == "subtitle"]
+    assert [s["codec_name"] for s in sous_titres] == ["subrip", "ass"]
+    assert [s["disposition"]["default"] for s in sous_titres] == [1, 0]
+    assert [s["tags"]["language"] for s in sous_titres] == ["fre", "fre"]
+    assert [s["tags"]["mimetype"] for s in flux
+            if s["codec_type"] == "attachment"] == ["application/x-truetype-font"]

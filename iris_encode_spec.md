@@ -1,6 +1,6 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.26 — document de référence courant
+**Version** : 0.9.3.27 — document de référence courant
 **Date** : 2026-12-04
 **Statut** : stable
 
@@ -689,15 +689,21 @@ assistant, confirmation du parcours récursif, en-têtes de l'écran Profils. Au
 |---|---|---|---|---|---|
 | `serie` « Series » | non | 1500 / 2000 / —, `medium` | 2000 / 2500 / —, `medium` | 2500 / 3500 / —, `slow` | AC3 448 / 640k |
 | `serie_4k` « Series 4K » | oui | 1500 / 2000 / 4000, `medium` | 2000 / 2500 / 6000, `medium` | 2500 / 3500 / 8000, `slow` | AC3 448 / 640k |
+| `anime` « Anime » | non | 1500 / 2000 / —, `medium` | 2000 / 2500 / —, `medium` | 2500 / 3500 / —, `slow` | AC3 448 / 640k |
 | `film_1080p` « Movie 1080p » | non | 2000 / 2000 / —, `medium` | 3000 / 3500 / —, `medium` | 4000 / 5000 / —, `slow` | E-AC3 640 / 768k |
 | `film_4k_hdr10` « Movie 4K » | oui | 2000 / 2000 / 4000, `medium` | 3000 / 3500 / 8000, `medium` | 4000 / 5000 / 12000, `slow` | E-AC3 640 / 768k |
 | `video_basic` « Video Basic » | non | 1500 / 2000 / —, `fast` (sans niveaux) | | | toutes les pistes recopiées (`copier_pistes`, § 6.1) |
 
 Tous retirent le Dolby Vision et gardent le HDR10 (`dolby_vision = "hdr10"`,
 `hdr10_quality = "compat"`) et convertissent le H.264 (`convert_h264`). Les
-quatre presets filtrent les langues (`fre`, `eng`), convertissent l'ASS en SRT
+cinq presets à niveaux filtrent les langues (`fre`, `eng`), convertissent l'ASS en SRT
 et doublent d'un AAC stéréo (`audio_aac_fallback`). Les paliers 720p sont
-mesurés (`wiki/raw/2026-11-29-palier-720p.md`). Sans `bitrate_4k_kbps`, une 4K
+mesurés (`wiki/raw/2026-11-29-palier-720p.md`). **Anime** (v0.9.3.27, IE-210)
+reprend Série à trois clés près : débits mesurés sur l'animation
+(`docs/determination-debit.fr.md` § 5, ce sont ceux de Série), audio
+`fre`, `jpn`, `eng` (la VO japonaise d'un MULTi suit souvent la VF, qui
+l'écartait), et `ass_keep_original` : chaque ASS de dialogue sort en SRT, par
+défaut, suivi de l'ASS d'origine (§ 8.6). Sans `bitrate_4k_kbps`, une 4K
 est ramenée en 1080p au débit de `cible_reduction_4k` (§ 8.1, CAS 2).
 
 **Profil effectif.** Le moteur ne lit jamais un preset tel quel :
@@ -720,6 +726,19 @@ comme personnels, sont retirés (décision de l'utilisateur, 2026-11-29). Une
 copie qui échoue annule la migration. `migration()` rend la copie et les noms
 retirés ; l'interface les annonce au montage. Un fichier illisible n'est pas
 migré. `tests/test_migration_presets.py`.
+
+**Preset livré ajouté une fois** (v0.9.3.27, IE-210). Un preset livré après
+le passage aux presets (`profiles.PRESETS_AJOUTES` : `anime`) arrive dans un
+`profiles.toml` existant **une seule fois** : au premier lancement de la
+version qui le livre, `ajouter_presets_nouveaux` l'insère à sa place du
+fichier livré (après le preset qui l'y précède) et réécrit le fichier ; la
+liste des presets proposés est gardée dans `config.toml`
+(`[app] presets_proposes`). Supprimé ensuite, un preset ne revient pas ;
+déjà présent dans le fichier (installation neuve, migration), il est
+seulement noté. Fichier illisible ou non créé, écriture refusée : rien n'est
+fait ni noté, le lancement suivant réessaie. L'ajout est annoncé au montage
+(« Nouveau preset livré ajouté à vos profils… »). Décision de l'utilisateur,
+2026-12-04. `tests/test_preset_anime.py`.
 
 Avant la v0.9.3.17, une mise à jour ne touchait jamais le `profiles.toml`
 existant, hors renommage ci-dessous.
@@ -782,7 +801,8 @@ premier lancement, ou profil disparu depuis (migration) — elle prend
 | `convert_h264` | bool | convertir en HEVC un H.264 sous la cible, en 1080p et au-dessus (§ 8.1, CAS 1 ter) ; défaut `false` |
 | `h264_min_kbps` | int | débit source sous lequel un H.264 n'est pas converti ; défaut `3000` (v0.9.3.16 ; `h264_to_hevc_ratio` n'est plus lu ni contrôlé) |
 | `bitrate_upscale_sd_kbps` | int | débit d'une SD agrandie en 1080p ; défaut `2500` (v0.9.3.16) |
-| `ass_to_srt` | bool | convertir en SRT les sous-titres ASS/SSA de dialogue, styles et polices abandonnés (§ 8.6) ; défaut `false`, `true` dans les quatre presets livrés |
+| `ass_to_srt` | bool | convertir en SRT les sous-titres ASS/SSA de dialogue, styles et polices abandonnés (§ 8.6) ; défaut `false`, `true` dans les cinq presets à niveaux |
+| `ass_keep_original` | bool | avec `ass_to_srt`, garder l'ASS d'origine **derrière** son SRT, polices comprises ; le SRT prend les drapeaux de la piste, l'ASS perd « défaut » (§ 8.6) ; défaut `false`, `true` dans `anime` ; case « garder l'ASS après son SRT » du formulaire (v0.9.3.27, IE-210) |
 | `nom` | str | nom affiché du profil (barre, `F4`, `F5`) ; à défaut, l'identifiant (v0.9.3.17) |
 | `niveaux` | table | sous-tables `basic` / `standard` / `high` d'un preset (§ 6) ; chacune porte les clés qui changent avec le niveau (v0.9.3.17) |
 | `copier_pistes` | bool | toutes les pistes recopiées telles quelles (Video Basic, v0.9.3.18) : toutes les langues audio et sous-titres gardées (`audio_languages`, `subtitle_languages` ignorés, paires TrueHD / cœur AC-3 gardées toutes deux), chaque piste audio en `COPY` (sans perte comprise, greffes comprises), aucun AAC de secours, ni ASS → SRT ni OCR, PGS doublés gardés ; le télétexte et les codecs illisibles restent écartés, le conteneur suit `needs_mkv`. La sélection de l'écran Pistes l'emporte. `true` seulement dans `video_basic` ; case « recopier toutes les pistes telles quelles » du formulaire |
@@ -1767,6 +1787,13 @@ ce qui permet le repli. Arbitrages de l'utilisateur, 2026-11-21.
   jointes »).
 - Affichage : « → SRT » dans l'écran Pistes et l'assistant (`libelle_srt`),
   « ASS→SRT N » dans la colonne conteneur de l'aperçu.
+- **ASS gardé derrière son SRT** (`ass_keep_original`, v0.9.3.27, IE-210,
+  preset Anime ; décision de l'utilisateur, 2026-12-04). La sortie porte, à
+  la place de chaque ASS converti, son SRT **puis** l'ASS d'origine
+  (`build_command`, `ass_doubles`) : le SRT prend langue, nom et drapeaux de
+  la piste, l'ASS recopié garde « forced » mais perd « défaut ». Un ASS
+  restant, les polices restent. Une autre piste refaite (WebVTT, OCR) n'est
+  pas doublée. Affichage « → SRT + ASS ».
 
 **La clé `container`** exprime une politique de profil, parce que le choix ne
 se déduit pas du seul contenu : certains lecteurs digèrent mal le Matroska.
@@ -2661,7 +2688,8 @@ mesure (`sync._read_text`) le lit aussi en UTF-16 : en cp1252, aucune réplique.
 jointes de la source : sans elles, les sous-titres ASS d'un animé s'affichaient dans
 une police de repli (CR-20). Quand des ASS ont été convertis en SRT et qu'aucun ne
 reste (§ 8.6, `ass_to_srt`), les polices partent (`-map -0:t:m:mimetype:…` pour
-chaque type de `ass.MIME_POLICES`) ; les autres pièces jointes restent.
+chaque type de `ass.MIME_POLICES`) ; les autres pièces jointes restent. Un ASS
+gardé derrière son SRT (`ass_keep_original`) compte comme restant.
 
 ### 12.1 Modes d'encodage vidéo
 
@@ -4861,6 +4889,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.27 | 2026-12-04 | **Preset Anime** (§ 6, § 6.1, § 8.6, § 12.0, IE-210) : preset `anime` livré après `serie_4k`, débits de Série (banc du 2026-12-04), audio `fre` / `jpn` / `eng` ; `ass_keep_original` : chaque ASS de dialogue converti sort en SRT, avec les drapeaux de la piste, suivi de l'ASS d'origine sans « défaut », polices gardées, « → SRT + ASS » à l'écran, case du formulaire ; un preset livré nouveau (`PRESETS_AJOUTES`) est ajouté **une fois** à un `profiles.toml` existant, à sa place, et annoncé — la liste des presets proposés vit dans `config.toml` (`[app] presets_proposes`), un preset supprimé ne revient pas · `tests/test_preset_anime.py`, `test_ass_srt.py` |
 | 0.9.3.26 | 2026-12-04 | **Débits du futur profil Anime mesurés** (documentation seule, aucun code) : `docs/determination-debit.md` / `.fr.md` § 5, `docs/conception-debits.md` § 12, courbes `docs/img/paliers_anime_*.svg` · paliers retenus = ceux du profil Série (1080p 2 000 / 2 500 / 3 500k, 720p 1 500 / 2 000 / 2 500k) |
 | 0.9.3.25 | 2026-12-04 | **Accueil : dossiers `.trickplay` masqués** (§ 14.1, « Dossiers masqués ») : `FileNavigator.list_subdirs` écarte les vignettes de Jellyfin, `scan_directory_recursive` n'y entre plus · `tests/test_accueil.py`, `tests/test_scan_recursif.py` |
 | 0.9.3.24 | 2026-12-04 | **Dossier `.trickplay` supprimé avec la source** (§ 14.7) : `<nom>.trickplay\` de Jellyfin rejoint les annexes, après encodage ou remux (`X`, `F8`) et avec `Ctrl+D` · `core/annexes.py`, `tests/test_annexes.py` |

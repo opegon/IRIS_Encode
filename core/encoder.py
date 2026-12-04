@@ -1467,6 +1467,13 @@ def build_command(
     for j in range(len(premux_audio)):
         cmd += ["-map", f"0:a:{len(info.audio_tracks) + j}"]
 
+    # Les ASS que le profil garde après leur SRT (IE-210, preset Anime) : le
+    # SRT prend la place de la piste, l'ASS d'origine le suit.
+    from .ass import est_ass
+    ass_doubles = ({st.index for st in info.subtitle_tracks
+                    if st.index in refaits_input and est_ass(st.codec)}
+                   if decision.profile.get("ass_keep_original", False)
+                   and porteur_input is None else set())
     if porteur_input is not None:
         # Le porteur tient toutes les pistes de la source que la sortie garde,
         # puis les greffées — directes ou passées par un mux préalable — dans
@@ -1491,7 +1498,9 @@ def build_command(
         for si in gardes:
             cmd += ["-map", (f"{refaits_input[si]}:s:0" if si in refaits_input
                              else f"{sub_input}:s:{si}")]
-        n_src_subs = len(gardes)
+            if si in ass_doubles:
+                cmd += ["-map", f"{sub_input}:s:{si}"]
+        n_src_subs = len(gardes) + len(ass_doubles)
         for j in range(len(premux_subs)):
             cmd += ["-map", f"{sub_input}:s:{len(info.subtitle_tracks) + j}"]
 
@@ -1524,14 +1533,25 @@ def build_command(
     for n, ad in enumerate(included_audio):
         if ad.track.langue_completee:
             cmd += [f"-metadata:s:a:{n}", f"language={ad.track.language}"]
-    for n, st in enumerate(subs_sortie):
+    # Les pistes de sous-titres de la source en sortie, dans l'ordre : (piste,
+    # sortie d'un `.srt` refait ?, ASS gardé derrière son SRT ?).
+    pistes_out = []
+    for st in subs_sortie:
+        pistes_out.append((st, st.index in refaits_input, False))
+        if st.index in ass_doubles:
+            pistes_out.append((st, False, True))
+    for n, (st, _refait, _double) in enumerate(pistes_out):
         if st.langue_completee:
             cmd += [f"-metadata:s:s:{n}", f"language={st.language}"]
     # Une piste remplacée par un `.srt` refait (WebVTT brut, PGS passé à
     # l'OCR) vient d'une entrée nue : sans ces lignes, elle perdait la langue,
-    # le nom et les drapeaux de la piste de la source.
-    for n, st in enumerate(subs_sortie):
-        if st.index not in refaits_input or porteur_input is not None:
+    # le nom et les drapeaux de la piste de la source. Un ASS gardé derrière
+    # son SRT cède à celui-ci le drapeau « défaut ».
+    for n, (st, refait, double) in enumerate(pistes_out):
+        if double:
+            cmd += [f"-disposition:s:{n}", "forced" if st.forced else "0"]
+            continue
+        if not refait or porteur_input is not None:
             continue
         if st.language and not st.langue_completee:
             cmd += [f"-metadata:s:s:{n}", f"language={st.language}"]
@@ -1598,8 +1618,8 @@ def build_command(
             # refusait d'écrire la sortie (« Subtitle codec mov_text is not
             # supported », mesuré en 6.1.1 et 8.1.2). Ces pistes-là passent en
             # SubRip, une par une (CR-117). mkvmerge, lui, convertit seul.
-            for n in ([n for n, st in enumerate(subs_sortie)
-                       if st.index not in refaits_input and _est_mov_text(st.codec)]
+            for n in ([n for n, (st, refait, _d) in enumerate(pistes_out)
+                       if not refait and _est_mov_text(st.codec)]
                       + [n_src_subs + j for j, ext in enumerate(ext_subs)
                          if _est_mov_text(ext.codec)]):
                 cmd += [f"-c:s:{n}", "srt"]
@@ -1609,12 +1629,10 @@ def build_command(
     # Quand plus aucun ASS ne sort — tous passés en SRT (IE-204) — elles
     # partent ; les autres pièces jointes restent.
     if container == ".mkv":
-        from .ass import MIME_POLICES, est_ass
+        from .ass import MIME_POLICES
         cmd += ["-map", "0:t?"]
-        convertis = [est_ass(st.codec) for st in subs_sortie
-                     if st.index in refaits_input]
-        restants = ([est_ass(st.codec) for st in subs_sortie
-                     if st.index not in refaits_input]
+        convertis = [est_ass(st.codec) for st, refait, _d in pistes_out if refait]
+        restants = ([est_ass(st.codec) for st, refait, _d in pistes_out if not refait]
                     + [est_ass(ext.codec) for ext in ext_subs])
         if any(convertis) and not any(restants):
             for mime in MIME_POLICES:

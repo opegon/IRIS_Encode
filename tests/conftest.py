@@ -106,6 +106,15 @@ def donneurs_factices(monkeypatch):
     monkeypatch.setattr(scanner, "pistes_audio", pistes_audio)
 
 
+def pytest_configure(config):
+    """La migration et l'ajout des presets livrés (IE-208, IE-210) coupés
+    pour toute la session, avant toute fixture : une fixture de module qui
+    construit l'application (`test_accueil.parcours`) passe avant celles de
+    fonction, et réécrivait le `profiles.toml` et le `config.toml` du dépôt."""
+    from core import profiles
+    profiles.MIGRER_PRESETS = False
+
+
 @pytest.fixture(autouse=True)
 def sans_migration_presets(monkeypatch):
     """Un `profiles.toml` d'essai (`[p]`…) n'est pas passé aux presets livrés

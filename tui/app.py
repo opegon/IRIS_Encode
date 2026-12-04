@@ -121,6 +121,15 @@ class IrisEncodeApp(App):
         self.start_path       = Path(os.path.abspath(start_path or Path.cwd()))   # pas resolve() : CR-68
         self.cfg               = cfg_mod.load()
         self.profiles          = prof_mod.load_all()
+        # Un preset livré nouveau (IE-210) n'arrive qu'une fois : la liste de
+        # ceux déjà proposés est gardée dans config.toml.
+        proposes = self.cfg["app"]["presets_proposes"]
+        self._presets_ajoutes, nouveaux = prof_mod.ajouter_presets_nouveaux(
+            self.profiles, proposes)
+        self._erreur_presets = None
+        if nouveaux:
+            self.cfg["app"]["presets_proposes"] = proposes + nouveaux
+            self._erreur_presets = cfg_mod.enregistrer(self.cfg)
         # Le profil retenu au dernier lancement, ou le premier du fichier.
         # On écrit l'attribut privé : passer par la propriété réécrirait
         # config.toml à chaque démarrage pour y remettre la même valeur.
@@ -340,11 +349,19 @@ class IrisEncodeApp(App):
             # de l'utilisateur) — dit une fois, avec où les retrouver.
             copie, retires = prof_mod.migration()
             self.notify(_("Profiles replaced by the built-in presets (Series, "
-                          "Series 4K, Movie 1080p, Movie 4K, Video Basic). "
+                          "Series 4K, Anime, Movie 1080p, Movie 4K, Video Basic). "
                           "Removed: {removed}. Your previous file is kept as "
                           "{copy}.").format(removed=", ".join(retires) or "—",
                                             copy=copie),
                         severity="information", timeout=60)
+        if self._presets_ajoutes:
+            noms = ", ".join(self.profiles[pid].nom for pid in self._presets_ajoutes)
+            self.notify(_("New built-in preset added to your profiles: {names}. "
+                          "Delete it if you do not want it: it will not come "
+                          "back.").format(names=noms),
+                        severity="information", timeout=30)
+        from tui.common import signaler_config
+        signaler_config(self, self._erreur_presets)
         if prof_mod.non_cree():
             self.notify(_("profiles.toml could not be created ({error}): this "
                           "session runs on the built-in profiles, and changes "

@@ -163,7 +163,7 @@ class Profile:
 
 # Les noms des presets livrés (`data/profiles.default.toml`), traduits à
 # l'affichage — décision de l'utilisateur, 2026-11-29.
-NOMS_LIVRES = (N_("Series"), N_("Series 4K"), N_("Movie 1080p"),
+NOMS_LIVRES = (N_("Series"), N_("Series 4K"), N_("Anime"), N_("Movie 1080p"),
                N_("Movie 4K"), N_("Video Basic"))
 # Les noms qu'écrivait le fichier livré avant, qu'un fichier déjà migré
 # garde : français de v0.9.3.17 à .20, « Movie 4K HDR10 » en v0.9.3.21
@@ -309,7 +309,7 @@ _CONTROLES: dict[str, Any] = {
     **{cle: lambda v: isinstance(v, bool) for cle in (
         "keep_4k", "delete_source", "preserve_hd_audio",
         "audio_copy_compatible", "audio_aac_fallback", "upscale", "convert_h264", "ass_to_srt",
-        "copier_pistes")},
+        "ass_keep_original", "copier_pistes")},
     "upscale_passes":     lambda v: v in (1, 2) and not isinstance(v, bool),
     # Libre : ffmpeg accepte `slower`, `p5`…, que le formulaire ne propose pas.
     "preset_encoder":     lambda v: isinstance(v, str) and bool(v.strip()),
@@ -500,6 +500,50 @@ def _migrer_presets(raw: dict[str, Any]) -> dict[str, Any] | None:
         return None
     _migration = (copie, [nom for nom in raw if nom not in livres])
     return livres
+
+
+# Presets livrés après le passage aux presets (IE-210). Le fichier de
+# l'utilisateur fait foi : il ne les reçoit qu'une fois, au premier lancement
+# qui les connaît. Supprimé ensuite, un preset ne revient pas — la liste des
+# presets déjà proposés vit dans config.toml (`app.presets_proposes`).
+PRESETS_AJOUTES: tuple[str, ...] = ("anime",)
+
+
+def ajouter_presets_nouveaux(profiles: dict[str, "Profile"],
+                             deja_proposes: list[str]) -> tuple[list[str], list[str]]:
+    """Ajoute à `profiles`, et à profiles.toml, les presets de
+    `PRESETS_AJOUTES` jamais proposés que le fichier n'a pas.
+
+    Rend (ajoutés, proposés) : `proposés` est à mémoriser, présent ou non dans
+    le fichier. Les deux sont vides quand rien n'a pu se faire — fichier
+    illisible ou non créé, écriture refusée : le lancement suivant réessaie.
+    Un preset ajouté prend sa place du fichier livré, après le preset qui l'y
+    précède.
+    """
+    a_proposer = [p for p in PRESETS_AJOUTES if p not in deja_proposes]
+    if not a_proposer or not MIGRER_PRESETS or _illisible or _non_cree:
+        return [], []
+    livres = _profils_livres()
+    if livres is None:
+        return [], []
+    ajoutes = [p for p in a_proposer if p in livres and p not in profiles]
+    if ajoutes:
+        ordre = list(livres)
+        nouveau = dict(profiles)
+        for pid in ajoutes:
+            avant = [q for q in ordre[:ordre.index(pid)] if q in nouveau]
+            ids = list(nouveau)
+            rang = ids.index(avant[-1]) + 1 if avant else len(ids)
+            preset = Profile(id=pid, data=_controler(pid, dict(livres[pid].data)))
+            nouveau = dict([*list(nouveau.items())[:rang], (pid, preset),
+                            *list(nouveau.items())[rang:]])
+        try:
+            save_all(nouveau)
+        except OSError:
+            return [], []
+        profiles.clear()
+        profiles.update(nouveau)
+    return ajoutes, a_proposer
 
 
 def _migrer_noms(raw: dict[str, Any]) -> dict[str, Any] | None:

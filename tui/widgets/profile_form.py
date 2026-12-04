@@ -382,6 +382,16 @@ class ProfileForm(Widget):
                 yield Checkbox(_("convert ASS to SRT (styles and fonts dropped)"),
                                id="field-ass-srt")
 
+        # IE-210 : le SRT converti passe en premier, par défaut, et l'ASS
+        # d'origine le suit, polices comprises (preset Anime).
+        with Widget(classes="form-row"):
+            with Widget(classes="form-cell"):
+                pass
+            with Widget(classes="form-cell"):
+                # TRANSLATORS: ASS and SRT are subtitle formats, keep them.
+                yield Checkbox(_("keep the ASS after its SRT (the SRT is the default)"),
+                               id="field-ass-garde")
+
         with Widget(classes="form-row"):
             with Widget(classes="form-cell"):
                 yield Label(_("Stereo (kbps)"), classes="form-lbl")
@@ -597,6 +607,7 @@ class ProfileForm(Widget):
         _set_chk("#field-h264",   data.get("convert_h264",           False))
         _set_sel("#field-h264-min",   data.get("h264_min_kbps",       3000))
         _set_chk("#field-ass-srt", data.get("ass_to_srt",            False))
+        _set_chk("#field-ass-garde", data.get("ass_keep_original",   False))
         _set_inp("#field-langs",
                  ", ".join(data.get("audio_languages", ["fre", "eng"])))
         _set_inp("#field-sublangs",
@@ -663,6 +674,7 @@ class ProfileForm(Widget):
             "audio_languages":         langs,
             "subtitle_languages":      sub_langs,
             "ass_to_srt":              _g_chk("#field-ass-srt"),
+            "ass_keep_original":       _g_chk("#field-ass-garde"),
             "audio_stereo_kbps":       _g_sel("#field-stereo",  192),
             "audio_surround_kbps":     _g_sel("#field-51",      448),
             "audio_surround_7_1_kbps": _g_sel("#field-71",      640),

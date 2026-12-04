@@ -72,6 +72,43 @@ bitrate_1080p_kbps = 3500
 bitrate_4k_kbps = 8000
 preset_encoder = "slow"
 
+# Anime (IE-210) : les débits de Série (banc du 2026-12-04,
+# docs/determination-debit.fr.md § 5), la VO japonaise gardée, et chaque ASS
+# de dialogue sorti deux fois : en SRT d'abord, puis tel quel.
+[anime]
+nom = "Anime"
+keep_4k = false
+dolby_vision = "hdr10"
+hdr10_quality = "compat"
+convert_h264 = true
+preserve_hd_audio = false
+audio_copy_compatible = true
+audio_aac_fallback = true
+ass_to_srt = true
+ass_keep_original = true
+container = "auto"
+audio_languages = ["fre", "jpn", "eng"]
+subtitle_languages = ["fre", "eng"]
+audio_stereo_kbps = 192
+audio_surround_kbps = 448
+audio_surround_7_1_kbps = 640
+audio_hd_codec = "ac3"
+
+[anime.niveaux.basic]
+bitrate_720p_kbps = 1500
+bitrate_1080p_kbps = 2000
+preset_encoder = "medium"
+
+[anime.niveaux.standard]
+bitrate_720p_kbps = 2000
+bitrate_1080p_kbps = 2500
+preset_encoder = "medium"
+
+[anime.niveaux.high]
+bitrate_720p_kbps = 2500
+bitrate_1080p_kbps = 3500
+preset_encoder = "slow"
+
 [film_1080p]
 nom = "Movie 1080p"
 keep_4k = false

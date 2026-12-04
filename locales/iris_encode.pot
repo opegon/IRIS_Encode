@@ -103,7 +103,7 @@ msgstr ""
 
 #. a track copied unchanged into the output ("→ copy").
 #: core/decision.py:93
-#: core/decision.py:169
+#: core/decision.py:170
 msgctxt "track action"
 msgid "copy"
 msgstr ""
@@ -113,187 +113,187 @@ msgstr ""
 msgid "SRT (OCR)"
 msgstr ""
 
-#: core/decision.py:1110
+#: core/decision.py:1111
 msgid "HDR source"
 msgstr ""
 
-#: core/decision.py:1113
+#: core/decision.py:1114
 msgid "needs ffmpeg with libplacebo"
 msgstr ""
 
-#: core/decision.py:1116
+#: core/decision.py:1117
 msgid "the libplacebo tool cannot encode on the graphics card"
 msgstr ""
 
-#: core/decision.py:1170
+#: core/decision.py:1171
 #, python-brace-format
 msgid "{reason} · no upscaling: {why}"
 msgstr ""
 
-#: core/decision.py:1182
+#: core/decision.py:1183
 #, python-brace-format
 msgid "Upscale {width}x{height} → {target_width}x{target_height} (super-resolution ×{factor:.2f}, two passes)"
 msgstr ""
 
-#: core/decision.py:1185
+#: core/decision.py:1186
 #, python-brace-format
 msgid "Upscale {width}x{height} → {target_width}x{target_height} (super-resolution ×{factor:.2f})"
 msgstr ""
 
-#: core/decision.py:1218
+#: core/decision.py:1219
 #, python-brace-format
 msgid "{dv} → {target}: needs the libplacebo tool (ffmpeg with libplacebo, in ./bin/dv/)"
 msgstr ""
 
-#: core/decision.py:1231
+#: core/decision.py:1232
 #, python-brace-format
 msgid "{dv} → {target}: {why}"
 msgstr ""
 
-#: core/decision.py:1276
+#: core/decision.py:1277
 #, python-brace-format
 msgid "{reason} · DV preserved, RPU reinjected"
 msgstr ""
 
-#: core/decision.py:1278
+#: core/decision.py:1279
 #, python-brace-format
 msgid "{reason} · DV kept → video copied"
 msgstr ""
 
-#: core/decision.py:1287
+#: core/decision.py:1288
 #, python-brace-format
 msgid "Unknown bitrate → {target}k target"
 msgstr ""
 
-#: core/decision.py:1304
+#: core/decision.py:1305
 #, python-brace-format
 msgid "H.264 {bitrate}k → HEVC {target}k ({percent}% of the source)"
 msgstr ""
 
-#: core/decision.py:1318
+#: core/decision.py:1319
 #, python-brace-format
 msgid "Bitrate {bitrate}k > {target}k target +{tolerance}%"
 msgstr ""
 
-#: core/decision.py:1334
+#: core/decision.py:1335
 #, python-brace-format
 msgid "Resolution {width}x{height} > {max_width}x{max_height}"
 msgstr ""
 
-#: core/decision.py:1349
+#: core/decision.py:1350
 #, python-brace-format
 msgid "Codec {codec} not supported by the playback chain"
 msgstr ""
 
-#: core/decision.py:1365
+#: core/decision.py:1366
 #, python-brace-format
 msgid "{dv} → HDR10 without re-encoding"
 msgstr ""
 
-#: core/decision.py:1376
+#: core/decision.py:1377
 #, python-brace-format
 msgid "Bitrate within target ±{tolerance}%, resolution OK, codec {codec}"
 msgstr ""
 
-#: core/decision.py:1379
+#: core/decision.py:1380
 #, python-brace-format
 msgid "Bitrate OK, resolution OK, codec {codec}"
 msgstr ""
 
-#: core/decision.py:1563
+#: core/decision.py:1564
 msgid "unknown codec, no decoder (encrypted?) → excluded"
 msgstr ""
 
-#: core/decision.py:1566
+#: core/decision.py:1567
 msgid "manual selection"
 msgstr ""
 
-#: core/decision.py:1569
+#: core/decision.py:1570
 #, python-brace-format
 msgid "replaced by its {codec} core (track {index})"
 msgstr ""
 
-#: core/decision.py:1573
+#: core/decision.py:1574
 #, python-brace-format
 msgid "core of track {index}, which already carries it"
 msgstr ""
 
-#: core/decision.py:1577
+#: core/decision.py:1578
 #, python-brace-format
 msgid "original track (index {index})"
 msgstr ""
 
-#: core/decision.py:1580
+#: core/decision.py:1581
 msgid "all tracks kept"
 msgstr ""
 
-#: core/decision.py:1585
+#: core/decision.py:1586
 msgid "language unknown → kept"
 msgstr ""
 
-#: core/decision.py:1588
+#: core/decision.py:1589
 #, python-brace-format
 msgid "language {language}"
 msgstr ""
 
-#: core/decision.py:1591
+#: core/decision.py:1592
 #, python-brace-format
 msgid "language {language} not kept"
 msgstr ""
 
 #. "copy" stays in English (glossary).
-#: core/decision.py:1612
+#: core/decision.py:1613
 #, python-brace-format
 msgid "{reason} · tracks copied as they are → copy"
 msgstr ""
 
-#: core/decision.py:1666
+#: core/decision.py:1667
 msgid "stereo AAC fallback"
 msgstr ""
 
 #. "lossless", "copy" and the profile key preserve_hd_audio stay in English (glossary).
-#: core/decision.py:1695
+#: core/decision.py:1696
 #, python-brace-format
 msgid "{reason} · lossless + preserve_hd_audio → copy"
 msgstr ""
 
-#: core/decision.py:1702
+#: core/decision.py:1703
 #, python-brace-format
 msgid "{reason} · lossless → {codec}"
 msgstr ""
 
-#: core/decision.py:1711
+#: core/decision.py:1712
 #, python-brace-format
 msgid "{reason} · {codec} compatible → copy"
 msgstr ""
 
-#: core/decision.py:1719
+#: core/decision.py:1720
 #, python-brace-format
 msgid "{reason} · → {codec}"
 msgstr ""
 
-#: core/decision.py:1741
+#: core/decision.py:1742
 #, python-brace-format
 msgid "Cannot read the audio track of “{file}” added to this file: the profile's audio rule cannot be applied to it."
 msgstr ""
 
-#: core/decision.py:1746
+#: core/decision.py:1747
 msgid "added track"
 msgstr ""
 
-#: core/decision.py:2012
+#: core/decision.py:2013
 msgid "H264 does not carry HDR: this file will be converted to SDR (tone mapping, slower). Choose HEVC to keep HDR."
 msgstr ""
 
-#: core/decision.py:2050
+#: core/decision.py:2051
 msgid "Forced manually (was SKIP)"
 msgstr ""
 
-#: core/decision.py:2052
+#: core/decision.py:2053
 msgid "Forced manually (was DV removal)"
 msgstr ""
 
-#: core/decision.py:2207
+#: core/decision.py:2208
 #, python-brace-format
 msgid "{reason} · {tracks} for the playback chain → remux"
 msgstr ""
@@ -1040,6 +1040,10 @@ msgid "Series 4K"
 msgstr ""
 
 #: core/profiles.py:166
+msgid "Anime"
+msgstr ""
+
+#: core/profiles.py:166
 msgid "Movie 1080p"
 msgstr ""
 
@@ -1369,132 +1373,137 @@ msgstr ""
 msgid "Encodes"
 msgstr ""
 
-#: tui/app.py:296
-#: tui/app.py:300
-#: tui/app.py:306
+#: tui/app.py:305
+#: tui/app.py:309
+#: tui/app.py:315
 msgid "Graphics card"
 msgstr ""
 
-#: tui/app.py:303
+#: tui/app.py:312
 msgid "AMD graphics card (AMF): experimental support, not yet verified on AMD hardware. Check the first encodes, HDR ones especially."
 msgstr ""
 
-#: tui/app.py:322
+#: tui/app.py:331
 #, python-brace-format
 msgid "{file} unreadable ({error}): this session runs on the defaults and will not rewrite it. Fix it by hand, then restart."
 msgstr ""
 
-#: tui/app.py:330
+#: tui/app.py:339
 #, python-brace-format
 msgid "{file}: invalid value ignored, the default applies — {keys}. Fix it by hand: the next save will write the default."
 msgid_plural "{file}: invalid values ignored, the defaults apply — {keys}. Fix them by hand: the next save will write the defaults."
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/app.py:342
+#: tui/app.py:351
 #, python-brace-format
-msgid "Profiles replaced by the built-in presets (Series, Series 4K, Movie 1080p, Movie 4K, Video Basic). Removed: {removed}. Your previous file is kept as {copy}."
+msgid "Profiles replaced by the built-in presets (Series, Series 4K, Anime, Movie 1080p, Movie 4K, Video Basic). Removed: {removed}. Your previous file is kept as {copy}."
 msgstr ""
 
-#: tui/app.py:349
+#: tui/app.py:359
+#, python-brace-format
+msgid "New built-in preset added to your profiles: {names}. Delete it if you do not want it: it will not come back."
+msgstr ""
+
+#: tui/app.py:366
 #, python-brace-format
 msgid "profiles.toml could not be created ({error}): this session runs on the built-in profiles, and changes to them will not be kept."
 msgstr ""
 
-#: tui/app.py:355
+#: tui/app.py:372
 #, python-brace-format
 msgid "Log file unavailable ({error}): nothing will be logged this session."
 msgstr ""
 
-#: tui/app.py:405
+#: tui/app.py:422
 #, python-brace-format
 msgid "The folder of {count} source is read-only (mounted disc image?): its output cannot be written next to it."
 msgid_plural "The folders of {count} sources are read-only (mounted disc image?): their outputs cannot be written next to them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/app.py:432
+#: tui/app.py:449
 #, python-brace-format
 msgid "Already in the queue: {files}"
 msgstr ""
 
-#: tui/app.py:438
+#: tui/app.py:455
 #, python-brace-format
 msgid "{count} file added to the queue — {key} to follow it."
 msgid_plural "{count} files added to the queue — {key} to follow it."
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/app.py:481
+#: tui/app.py:498
 #: tui/screens/run.py:118
 #: tui/screens/run.py:119
 #: tui/screens/run.py:250
 msgid "Files"
 msgstr ""
 
-#: tui/app.py:483
+#: tui/app.py:500
 msgid "Batch done"
 msgstr ""
 
-#: tui/app.py:486
+#: tui/app.py:503
 #, python-brace-format
 msgid "Encoding paused · {done}/{total} · {percent}%"
 msgstr ""
 
-#: tui/app.py:488
+#: tui/app.py:505
 #, python-brace-format
 msgid "Encoding in progress · {done}/{total} · {percent}%"
 msgstr ""
 
-#: tui/app.py:536
+#: tui/app.py:553
 msgid "sleep blocked"
 msgstr ""
 
-#: tui/app.py:538
+#: tui/app.py:555
 #, python-brace-format
 msgid "then {action}"
 msgstr ""
 
-#: tui/app.py:571
+#: tui/app.py:588
 msgid "After-batch action canceled."
 msgstr ""
 
-#: tui/app.py:575
+#: tui/app.py:592
 msgid "A task has resumed: after-batch action canceled."
 msgstr ""
 
-#: tui/app.py:581
+#: tui/app.py:598
 #, python-brace-format
 msgid "Cannot {action}: {error}"
 msgstr ""
 
-#: tui/app.py:594
+#: tui/app.py:611
 msgid "No encoding in progress."
 msgstr ""
 
-#: tui/app.py:622
+#: tui/app.py:639
 msgid "The running encode will be stopped, its partial output deleted."
 msgstr ""
 
-#: tui/app.py:623
+#: tui/app.py:640
 msgid "The running mux will be stopped, its partial output deleted."
 msgstr ""
 
-#: tui/app.py:624
+#: tui/app.py:641
 msgid "The running join will be stopped, its partial output deleted."
 msgstr ""
 
-#: tui/app.py:625
-#: tui/app.py:626
-#: tui/app.py:627
+#: tui/app.py:642
+#: tui/app.py:643
+#: tui/app.py:644
 msgid "The running measurement will be lost."
 msgstr ""
 
-#: tui/app.py:628
+#: tui/app.py:645
 msgid "The running resync will be lost."
 msgstr ""
 
-#: tui/app.py:647
+#: tui/app.py:664
 #, python-brace-format
 msgid "{count} waiting file will not be encoded."
 msgid_plural "{count} waiting files will not be encoded."
@@ -4199,12 +4208,12 @@ msgid "identifier, to save as a new profile"
 msgstr ""
 
 #: tui/screens/options_session.py:118
-#: tui/widgets/profile_form.py:688
+#: tui/widgets/profile_form.py:700
 msgid "Identifier: allowed characters a-z, A-Z, 0-9, - _"
 msgstr ""
 
 #: tui/screens/options_session.py:121
-#: tui/widgets/profile_form.py:691
+#: tui/widgets/profile_form.py:703
 #, python-brace-format
 msgid "The profile “{profile}” already exists."
 msgstr ""
@@ -5985,121 +5994,126 @@ msgstr ""
 msgid "convert ASS to SRT (styles and fonts dropped)"
 msgstr ""
 
-#: tui/widgets/profile_form.py:387
+#. ASS and SRT are subtitle formats, keep them.
+#: tui/widgets/profile_form.py:392
+msgid "keep the ASS after its SRT (the SRT is the default)"
+msgstr ""
+
+#: tui/widgets/profile_form.py:397
 msgid "Stereo (kbps)"
 msgstr ""
 
-#: tui/widgets/profile_form.py:414
+#: tui/widgets/profile_form.py:424
 msgid "the fastest, lower quality at equal bitrate."
 msgstr ""
 
-#: tui/widgets/profile_form.py:415
+#: tui/widgets/profile_form.py:425
 msgid "default compromise."
 msgstr ""
 
-#: tui/widgets/profile_form.py:416
+#: tui/widgets/profile_form.py:426
 msgid "better quality at equal bitrate, about 30% slower."
 msgstr ""
 
-#: tui/widgets/profile_form.py:420
+#: tui/widgets/profile_form.py:430
 msgid "The content decides: MP4 when everything fits, MKV as soon as there is an image subtitle, a styled subtitle or a lossless track."
 msgstr ""
 
-#: tui/widgets/profile_form.py:423
+#: tui/widgets/profile_form.py:433
 msgid "A subtitle MP4 cannot carry (image, or styled ASS) is discarded when a text subtitle of the same language says the same thing, and the dry run names it. If one is not doubled, the container gives way: better an MKV than a lost subtitle."
 msgstr ""
 
-#: tui/widgets/profile_form.py:428
+#: tui/widgets/profile_form.py:438
 msgid "Everything is kept, including image subtitles and lossless tracks. Some players handle MKV poorly."
 msgstr ""
 
-#: tui/widgets/profile_form.py:433
+#: tui/widgets/profile_form.py:443
 msgid "The track is copied untouched. It forces the MKV container, and most players cannot decode it: the server will transcode it at every playback."
 msgstr ""
 
-#: tui/widgets/profile_form.py:436
+#: tui/widgets/profile_form.py:446
 msgid "A DTS at 768 kbps keeps its 768 kbps; a TrueHD at 3,500 kbps comes out at 1,024 kbps — the track's bitrate, capped at 1,024 kbps. Decoded natively by recent TVs, and MP4 accepts it."
 msgstr ""
 
-#: tui/widgets/profile_form.py:440
+#: tui/widgets/profile_form.py:450
 msgid "Universal fallback, but AC3 is capped at 640 kbps: the encoder silently brings down any higher request."
 msgstr ""
 
-#: tui/widgets/profile_form.py:442
+#: tui/widgets/profile_form.py:452
 msgid "The 5.1 and 7.1 bitrates below apply. Fine for an already compressed track, throws a lot away from a lossless source."
 msgstr ""
 
-#: tui/widgets/profile_form.py:476
+#: tui/widgets/profile_form.py:486
 #, python-brace-format
 msgid "A file whose video bitrate is below the threshold of its resolution is not re-encoded. Above it, it is brought down to {k4}k in 4K, {k1080}k in 1080p, {k720}k in 720p."
 msgstr ""
 
-#: tui/widgets/profile_form.py:480
+#: tui/widgets/profile_form.py:490
 msgid "A 4K source stays in 4K."
 msgstr ""
 
-#: tui/widgets/profile_form.py:481
+#: tui/widgets/profile_form.py:491
 msgid "A 4K source is brought down to 1080p."
 msgstr ""
 
-#: tui/widgets/profile_form.py:485
+#: tui/widgets/profile_form.py:495
 #, python-brace-format
 msgid "In 1080p and above, an H.264 file is converted to HEVC from {floor}k upward: 85% of its bitrate below 5 Mb/s, 70% above, never over the threshold. Below 1080p, H.264 stays."
 msgstr ""
 
-#: tui/widgets/profile_form.py:492
+#: tui/widgets/profile_form.py:502
 msgid "An H.264 file under its threshold is left as it is."
 msgstr ""
 
-#: tui/widgets/profile_form.py:496
+#: tui/widgets/profile_form.py:506
 #, python-brace-format
 msgid "Only applies to files that are actually re-encoded — {effect}"
 msgstr ""
 
 #. {key} is the home screen key, e.g. "Ctrl+U".
-#: tui/widgets/profile_form.py:501
+#: tui/widgets/profile_form.py:511
 #, python-brace-format
 msgid "Upscaling is turned on for the session with {key} on the home screen. A DVD then goes to 1080p by super-resolution on the graphics card; a source upscaled to 480p uses the bitrate above."
 msgstr ""
 
-#: tui/widgets/profile_form.py:509
+#: tui/widgets/profile_form.py:519
 msgid "Dolby Vision is removed. On a profile 8.1 or 7 that nothing else requires re-encoding, the removal is a remux: a few minutes, picture untouched, HDR10+ kept."
 msgstr ""
 
 #. "quality" is the value of the HDR10 mode setting.
-#: tui/widgets/profile_form.py:514
+#: tui/widgets/profile_form.py:524
 msgid "Quality mode: libx265 on the processor — around 70 hours for a 4K movie. Keep it for 1080p."
 msgstr ""
 
-#: tui/widgets/profile_form.py:517
+#: tui/widgets/profile_form.py:527
 msgid "Dolby Vision is kept as it is. No removal, so no remux: a file that nothing requires re-encoding is left untouched."
 msgstr ""
 
-#: tui/widgets/profile_form.py:520
+#: tui/widgets/profile_form.py:530
 msgid "Conversion to SDR by tone mapping. Processor-bound, slow, and the picture loses its high dynamic range."
 msgstr ""
 
-#: tui/widgets/profile_form.py:531
+#: tui/widgets/profile_form.py:541
 msgid "AAC, AC3 and E-AC3 tracks are copied untouched; the fixed bitrates only apply to the others."
 msgstr ""
 
-#: tui/widgets/profile_form.py:534
+#: tui/widgets/profile_form.py:544
 msgid "All tracks are transcoded at the fixed bitrates above, including those already in the right format."
 msgstr ""
 
-#: tui/widgets/profile_form.py:538
+#: tui/widgets/profile_form.py:548
 msgid "All audio and subtitle tracks are kept, whatever their language, and copied as they are: no transcoding, no AAC copy, no subtitle conversion. Overrides the settings above."
 msgstr ""
 
-#: tui/widgets/profile_form.py:543
+#: tui/widgets/profile_form.py:553
 msgid "Each track that is not AAC gets a stereo AAC copy, placed before it and played by default: a browser plays it without Jellyfin transcoding."
 msgstr ""
 
-#: tui/widgets/profile_form.py:681
+#: tui/widgets/profile_form.py:693
 msgid "The identifier cannot be empty."
 msgstr ""
 
-#: tui/widgets/profile_form.py:683
+#: tui/widgets/profile_form.py:695
 msgid "Identifier: 32 characters at most."
 msgstr ""
 

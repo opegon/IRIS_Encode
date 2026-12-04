@@ -362,7 +362,7 @@ class WizardScreen(TableNavMixin, Screen):
             self._ligne(_L_SUB, st.index, st.index in gardes,
                         f"0:s:{st.index}", st.codec, st.language, st.title,
                         libelle_ocr() if st.index in ocr
-                        else libelle_srt() if st.index in ass
+                        else libelle_srt(d) if st.index in ass
                         else libelle_copie() if st.index in gardes
                         else libelle_ecartee())
         for n, ext in enumerate(d.external_tracks):

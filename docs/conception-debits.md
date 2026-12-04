@@ -2,7 +2,7 @@
 
 **Date** : 2026-11-29 · **Version d'IRIS décrite** : 0.9.3.19 · **Statut** :
 décisions prises et appliquées. Complété le 2026-12-04 : profil Anime (§ 12),
-pas encore livré.
+livré en v0.9.3.27.
 
 Ce document retrace toute la démarche suivie pour fixer les débits d'IRIS
 Encode et ses choix de compression : la question posée à chaque étape, la
@@ -637,7 +637,7 @@ trois niveaux.
 | Film 1080p | 2 000 / 3 500 / 5 000k | — | → 1080p | 2 000 / 3 000 / 4 000k |
 | Film 4K | 2 000 / 3 500 / 5 000k | 4 000 / 8 000 / 12 000k | gardée | 2 000 / 3 000 / 4 000k |
 | Video Basic | 2 000k, `fast`, un seul niveau | — | → 1080p | 1 500k |
-| Anime (à venir, § 12) | 2 000 / 2 500 / 3 500k | — | → 1080p | 1 500 / 2 000 / 2 500k |
+| Anime (§ 12) | 2 000 / 2 500 / 3 500k | — | → 1080p | 1 500 / 2 000 / 2 500k |
 
 Communs : `medium` en basic et standard, `slow` en high ; Dolby Vision →
 HDR10 ; `convert_h264`. Les séries se placent un cran sous les films, par

@@ -40,6 +40,9 @@ _DEFAULTS: dict[str, Any] = {
         # Durée minimale, en minutes, d'un titre de Blu-ray listé (IE-120) :
         # écarte menus et boucles. Celle de MakeMKV.
         "min_title_minutes": 2,
+        # Presets livrés déjà proposés à profiles.toml (IE-210) : un preset
+        # ajouté par une version, puis supprimé, ne revient pas.
+        "presets_proposes": [],
     },
     "ffmpeg": {
         "fetch_url":    "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",

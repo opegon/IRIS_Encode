@@ -383,7 +383,7 @@ class TracksScreen(TableNavMixin, ColumnResizeMixin, Screen["TracksSelection | N
                 if ocr_prevu(self._vue, st):
                     cont_str = libelle_ocr()
                 elif ass_converti(self._vue, st):
-                    cont_str = libelle_srt()
+                    cont_str = libelle_srt(self._vue)
 
                 # Raison simplifiée pour l'affichage
                 if not st.portable:

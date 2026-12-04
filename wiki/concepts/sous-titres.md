@@ -1,6 +1,6 @@
 ---
 type: concept
-maj: 2026-11-21
+maj: 2026-12-04
 sources:
   - "[[source-2026-11-13-sous-titres-81]]"
   - "[[source-spec]]"
@@ -173,6 +173,15 @@ ffmpeg 8.1.3)* :
 IRIS convertit lui-même (`core/ass.py`). En Matroska, une police jointe se
 retire par son type MIME : `-map 0:t? -map -0:t:m:mimetype:<type>` ; ffmpeg
 accepte un retrait qui ne vise rien *(mesuré)*.
+
+**Le SRT, puis l'ASS d'origine** (`ass_keep_original`, preset Anime,
+v0.9.3.27, IE-210). L'utilisateur garde l'ASS sur les animés : le SRT converti
+sort en premier avec les drapeaux de la piste, l'ASS le suit sans « défaut »,
+polices comprises. Un lecteur qui suit le drapeau prend le SRT, donc Jellyfin
+ne transcode pas. Celui qui veut les styles choisit l'ASS. Un `-map` de plus
+sur la même piste source suffit à ffmpeg pour l'écrire deux fois *(mesuré,
+ffmpeg 8.1.2 : `subrip` puis `ass`, défaut 1 / 0, police jointe gardée ;
+`tests/test_ass_srt.py`)*.
 
 ## Long silence en MP4
 

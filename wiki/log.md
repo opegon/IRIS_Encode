@@ -844,3 +844,10 @@ Banc `banc_anime.py` (onze sources d'animation en 1080p, quatre extraits en
 grain pellicule et la 3D pas avant 3 500k ; CAMBI ne se lit qu'en 8 bits sur
 une source 8 bits. Décision : paliers des séries. Relevé :
 [[2026-12-04-paliers-anime]] ; page mise à jour : [[codecs-video]].
+
+## [2026-12-04] ingest | Preset Anime : le SRT puis l'ASS
+
+IE-210 livré en v0.9.3.27. Avec `ass_keep_original`, un ASS converti sort en
+SRT (drapeaux de la piste), puis en ASS d'origine sans « défaut », polices
+gardées. Il suffit de mapper deux fois la même piste source (vérifié de bout en bout
+avec ffmpeg 8.1.2). Page mise à jour : [[sous-titres]].

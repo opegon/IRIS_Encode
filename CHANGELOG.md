@@ -1,5 +1,39 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.27] — 2026-12-04
+
+### Preset Anime (IE-210)
+
+- **Nouveau preset `anime`** « Anime », rangé après Série 4K. Il reprend
+  Série, débits compris (mesurés sur l'animation, v0.9.3.26) :
+  1080p 2 000 / 2 500 / 3 500k, 720p 1 500 / 2 000 / 2 500k.
+- **Audio français, japonais, anglais.** Dans un MULTi d'animé, la VF passe
+  souvent en premier, et les langues de Série écartaient alors la VO
+  japonaise.
+- **Le SRT d'abord, l'ASS gardé** (`ass_keep_original`, décision de
+  l'utilisateur). Chaque ASS de dialogue sort en SRT, avec la langue, le nom
+  et les drapeaux de sa piste, puis en ASS d'origine. L'ASS perd le drapeau
+  « défaut » et garde ses polices. L'écran Pistes et l'assistant affichent
+  `→ SRT + ASS`. Le formulaire de profil a une case « garder l'ASS après son
+  SRT ». Les pistes de panneaux et de chansons restent en ASS, comme avant.
+- **Ajouté une fois.** Au premier lancement de cette version, un
+  `profiles.toml` existant reçoit Anime, à sa place, et un message
+  l'annonce. La liste des presets déjà proposés est gardée dans
+  `config.toml` (`[app] presets_proposes`) : supprimé ensuite, Anime ne
+  revient pas. Si le fichier est illisible ou ne peut être écrit, rien ne se
+  fait et le lancement suivant réessaie.
+- Le message de la migration vers les presets (v0.9.3.17) cite Anime parmi
+  les presets livrés.
+- Tests : `tests/test_preset_anime.py`, `tests/test_ass_srt.py` (ordre et
+  drapeaux des pistes, de bout en bout avec ffmpeg).
+- **Isolation des tests** : la migration et l'ajout des presets sont coupés
+  pour toute la session pytest (`conftest.pytest_configure`). Une fixture de
+  module construit l'application avant les fixtures de fonction
+  (`test_accueil.parcours`) : sans cela, la suite ajoutait Anime au
+  `profiles.toml` du dépôt et écrivait son `config.toml`.
+- Docs : spec § 6, § 6.1, § 8.6, § 12.0 ; GUIDE et GUIDE.fr ;
+  `docs/determination-debit*.md` et `docs/conception-debits.md` (Anime livré).
+
 ## [v0.9.3.26] — 2026-12-04
 
 ### Débits du profil Anime : mesurés et documentés

@@ -96,8 +96,8 @@ def test_nom_affiche():
 
 # Décision de l'utilisateur (2026-11-29) : les noms des presets livrés se
 # traduisent ; un nom donné par l'utilisateur s'affiche tel quel.
-_NOMS = {"en": ["Series", "Series 4K", "Movie 1080p", "Movie 4K", "Video Basic"],
-         "fr": ["Série", "Série 4K", "Film 1080p", "Film 4K", "Video Basic"]}
+_NOMS = {"en": ["Series", "Series 4K", "Anime", "Movie 1080p", "Movie 4K", "Video Basic"],
+         "fr": ["Série", "Série 4K", "Anime", "Film 1080p", "Film 4K", "Video Basic"]}
 
 
 def test_noms_des_presets_livres_traduits(langue):
@@ -108,8 +108,8 @@ def test_noms_des_presets_livres_traduits(langue):
 # Les noms qu'un fichier déjà migré porte encore : français de v0.9.3.17 à
 # v0.9.3.20, « Movie 4K HDR10 » en v0.9.3.21 (renommé « Movie 4K » ensuite,
 # décision de l'utilisateur du 2026-12-03).
-_NOMS_ECRITS_AVANT = [("Série", 0), ("Série 4K", 1), ("Film 1080p", 2),
-                      ("Film 4K HDR10", 3), ("Movie 4K HDR10", 3)]
+_NOMS_ECRITS_AVANT = [("Série", 0), ("Série 4K", 1), ("Film 1080p", 3),
+                      ("Film 4K HDR10", 4), ("Movie 4K HDR10", 4)]
 
 
 @pytest.mark.parametrize("ecrit, i", _NOMS_ECRITS_AVANT)

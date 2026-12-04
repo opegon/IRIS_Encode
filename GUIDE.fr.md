@@ -1,7 +1,7 @@
 # IRIS ENCODE — Guide d'utilisation
 
-**Version** : 0.9.3.23
-**Date** : 2026-11-09
+**Version** : 0.9.3.24
+**Date** : 2026-12-04
 
 *[English version: GUIDE.md](GUIDE.md)*
 
@@ -195,7 +195,7 @@ chemin  = '\\10.0.0.10\Films'
 | `A` | Tout cocher ; une fois tout coché, tout décocher |
 | `T` | Écran des pistes du fichier sous le curseur, quel que soit le mode |
 | `V` | Ouvrir dans mpv |
-| `Ctrl+D` | **Supprimer définitivement** le fichier, avec son `.nfo` et ses images Jellyfin (confirmation, pas de corbeille) |
+| `Ctrl+D` | **Supprimer définitivement** le fichier, avec son `.nfo`, ses images et son dossier `.trickplay` Jellyfin (confirmation, pas de corbeille) |
 | `F1` / `F2` | Aperçu / Encoder la sélection |
 | `R` | Encoder récursivement le dossier sous le curseur |
 | `F4` / `F5` | Choisir un profil / gérer les profils |
@@ -347,7 +347,7 @@ ligne vidéo en tête.
 | `↵` | Valider le choix de la ligne |
 | `←/→` `+/-` | Sur la ligne vidéo : changer codec, débit, traitement Dolby Vision |
 | `F6` / `F7` | Codec / débit cible |
-| `F8` | Supprimer ou garder le fichier source après encodage (supprimé, il emporte son `.nfo` et ses images Jellyfin, pas ses `.srt`) |
+| `F8` | Supprimer ou garder le fichier source après encodage (supprimé, il emporte son `.nfo`, ses images et son dossier `.trickplay` Jellyfin, pas ses `.srt`) |
 | `F9` | **Greffer une piste externe** — mène au choix du donneur |
 | `F4` | Changer de profil |
 | `F1` / `F2` | Aperçu / Encoder ce seul fichier, sans repasser par la liste |

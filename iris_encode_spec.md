@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.23 — document de référence courant
-**Date** : 2026-11-29
+**Version** : 0.9.3.24 — document de référence courant
+**Date** : 2026-12-04
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -58,7 +58,7 @@ iris_encode/
 │   ├── encoder.py                ← construction commande ffmpeg + exécution
 │   ├── dovi.py                   ← wrapper dovi_tool (probe, RPU, x265-params HDR10)
 │   ├── muxer.py                  ← wrapper mkvmerge (identify, mux, extrait)
-│   ├── annexes.py                ← .nfo et images Jellyfin d'une vidéo (supprimés avec elle)
+│   ├── annexes.py                ← .nfo, images et .trickplay Jellyfin d'une vidéo (supprimés avec elle)
 │   ├── sous_titres.py            ← sous-titres texte vers MP4 : longs silences comblés
 │   ├── joiner.py                 ← collage bout à bout de plusieurs parties
 │   ├── sync.py                   ← mesure de décalage par corrélation croisée
@@ -764,7 +764,7 @@ premier lancement, ou profil disparu depuis (migration) — elle prend
 | `bitrate_1080p_kbps` | int | débit cible en bucket 1080p |
 | `bitrate_4k_kbps` | int | débit cible en bucket 4K |
 | `keep_4k` | bool | conserver la 4K, sinon downscale 1080p |
-| `delete_source` | bool | supprimer la source après encodage réussi, avec son `.nfo` et ses images Jellyfin (§ 14.7) — posé par la session (`X`, § 6.3), jamais lu d'un preset depuis la v0.9.3.17 |
+| `delete_source` | bool | supprimer la source après encodage réussi, avec son `.nfo`, ses images et son dossier `.trickplay` Jellyfin (§ 14.7) — posé par la session (`X`, § 6.3), jamais lu d'un preset depuis la v0.9.3.17 |
 | `preset_encoder` | str | `fast` / `medium` / `slow` |
 | `dolby_vision` | str | `hdr10` / `dv` / `sdr` |
 | `hdr10_quality` | str | `"quality"` → libx265 CPU + métadonnées HDR10 propres |
@@ -4109,6 +4109,13 @@ partout ailleurs elle ouvre ou valide, ici elle lançait l'encodage sans confirm
   exemplaire), la sortie et ses propres annexes. Un fichier qui répond aussi
   au nom plus long d'une autre vidéo du dossier est à celle-ci. Pas de motif
   `<nom>.*` : la sortie `<nom>.hevc-iris.mkv` y répondrait.
+  Le dossier **`<nom>.trickplay`** (vignettes de la barre de lecture, option
+  « Enregistrer les images trickplay à côté du média ») part aussi, avec son
+  contenu (v0.9.3.24). Nom pris dans le code de Jellyfin
+  (`PathManager.GetTrickplayDirectory` : `Path.ChangeExtension(<fichier>, ".trickplay")`,
+  soit le nom sans sa dernière extension), comparé sans casse ; même garde
+  qu'aux autres annexes quand une vidéo de même nom reste (CR-24). La
+  confirmation de `Ctrl+D` le liste, suivi de `\`.
 - En cas d'erreur : fichier marqué ✗, les suivants continuent, source conservée
 - **La file d'encodage** (v0.8.9.34, IE-100). L'écran **est** la file, et il
   vit dans son propre mode Textual (`MODE_ENCODAGES`) ; la navigation a le
@@ -4845,6 +4852,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.24 | 2026-12-04 | **Dossier `.trickplay` supprimé avec la source** (§ 14.7) : `<nom>.trickplay\` de Jellyfin rejoint les annexes, après encodage ou remux (`X`, `F8`) et avec `Ctrl+D` · `core/annexes.py`, `tests/test_annexes.py` |
 | 0.9.3.23 | 2026-12-03 | **Une sortie SDR ne garde plus les métadonnées HDR10 statiques** (§ 8, IE-208) : `sidedata=mode=delete` (écran de mastering, MaxCLL) après tout tone mapping, profil 5 compris. |
 | 0.9.3.22 | 2026-12-03 | **Nom des profils à l'écran** (§ 6) : le nom affiché remplace l'identifiant partout dans l'interface ; preset « Movie 4K HDR10 » renommé « Movie 4K » (« Film 4K »), ancien nom reconnu. |
 | 0.9.3.21 | 2026-12-03 | **Suites de la revue des presets** (§ 6, IE-208) : noms des presets livrés en anglais, traduits à l'affichage (anciens noms français reconnus) ; Video Basic livré ; outil `libplacebo` sondé au lancement sur les encodeurs du principal, refus de pilote → tone mapping au processeur, profil 5 et agrandissement refusés dès la décision. |

@@ -1,7 +1,7 @@
 # IRIS ENCODE — User guide
 
-**Version**: 0.9.3.23
-**Date**: 2026-11-09
+**Version**: 0.9.3.24
+**Date**: 2026-12-04
 
 *[Version française : GUIDE.fr.md](GUIDE.fr.md)*
 
@@ -193,7 +193,7 @@ chemin  = '\\10.0.0.10\Films'
 | `A` | Check all; once everything is checked, uncheck all |
 | `T` | Tracks screen of the file under the cursor, whatever the mode |
 | `V` | Open in mpv |
-| `Ctrl+D` | **Delete permanently** the file, with its `.nfo` and images created by Jellyfin (confirmation, no recycle bin) |
+| `Ctrl+D` | **Delete permanently** the file, with its `.nfo`, images and `.trickplay` folder created by Jellyfin (confirmation, no recycle bin) |
 | `F1` / `F2` | Dry run / Encode the checked files |
 | `R` | Encode the folder under the cursor, recursively |
 | `F4` / `F5` | Choose a profile / manage profiles |
@@ -339,7 +339,7 @@ video row at the top.
 | `↵` | Confirm the row's choice |
 | `←/→` `+/-` | On the video row: change codec, bitrate, Dolby Vision handling |
 | `F6` / `F7` | Codec / target bitrate |
-| `F8` | Delete or keep the source file after encoding (deleted, it takes its `.nfo` and Jellyfin images along, not its `.srt`) |
+| `F8` | Delete or keep the source file after encoding (deleted, it takes its `.nfo`, Jellyfin images and `.trickplay` folder along, not its `.srt`) |
 | `F9` | **Add an external track** — leads to the donor file choice |
 | `F4` | Change profile |
 | `F1` / `F2` | Dry run / Encode this file only, without going back to the list |

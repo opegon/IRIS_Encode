@@ -2827,7 +2827,7 @@ msgstr ""
 #: tui/screens/config.py:54
 #: tui/screens/config.py:55
 #: tui/screens/config.py:220
-#: tui/screens/delete_confirm.py:42
+#: tui/screens/delete_confirm.py:46
 #: tui/screens/emplacements.py:62
 #: tui/screens/emplacements.py:84
 #: tui/screens/emplacements.py:161
@@ -3459,33 +3459,33 @@ msgstr ""
 msgid "Choose"
 msgstr ""
 
-#: tui/screens/delete_confirm.py:21
+#: tui/screens/delete_confirm.py:22
 #, python-brace-format
 msgid "File: {name}"
 msgstr ""
 
-#: tui/screens/delete_confirm.py:22
+#: tui/screens/delete_confirm.py:23
 #, python-brace-format
 msgid "Size: {size}"
 msgstr ""
 
-#: tui/screens/delete_confirm.py:23
+#: tui/screens/delete_confirm.py:24
 #: tui/screens/recursive_confirm.py:19
 #, python-brace-format
 msgid "Folder: {folder}"
 msgstr ""
 
-#: tui/screens/delete_confirm.py:29
+#: tui/screens/delete_confirm.py:30
 msgid "Also deleted (created by Jellyfin):"
 msgid_plural "Also deleted (created by Jellyfin):"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/screens/delete_confirm.py:36
+#: tui/screens/delete_confirm.py:40
 msgid "Permanent deletion — no recycle bin, no undo."
 msgstr ""
 
-#: tui/screens/delete_confirm.py:40
+#: tui/screens/delete_confirm.py:44
 msgid "Delete the file"
 msgstr ""
 

@@ -1,5 +1,31 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.24] — 2026-12-04
+
+### Le dossier `.trickplay` de Jellyfin part avec la source
+
+- **Demande** : le trickplay est activé dans Jellyfin, avec les images
+  enregistrées à côté du média. Une source supprimée laissait son dossier de
+  vignettes, qui ne décrit plus rien.
+- **Nom du dossier**, pris dans le code de Jellyfin
+  (`PathManager.GetTrickplayDirectory`) :
+  `Path.ChangeExtension(<fichier>, ".trickplay")` dans le dossier de la vidéo,
+  soit `Film.2020.trickplay` pour `Film.2020.mkv`, avec une sous-arborescence
+  `320 - 10x10\0.jpg…`. Option désactivée, les images sont dans les données
+  du serveur : rien à faire côté IRIS.
+- **Correction** : `annexes_jellyfin` (`core/annexes.py`) rend aussi ce
+  dossier (nom exact, sans casse) ; `supprimer_annexes` l'efface avec son
+  contenu. Cela couvre tous les chemins : suppression des sources après un
+  encodage ou un remux réussi (`X` pour la session, `F8` par fichier, chemins
+  Dolby Vision compris), et `Ctrl+D` dans le navigateur, dont la confirmation
+  le liste, suivi de `\`. Restent le `.trickplay` de la sortie et celui d'une
+  autre vidéo ; si une vidéo de même nom reste (`Film.avi` à côté de
+  `Film.mkv`), le dossier reste aussi (CR-24).
+- Tests : trois cas dans `tests/test_annexes.py`. Contre-vérifiés sur
+  l'ancien code : deux échouent (dossier absent de la liste, dossier resté),
+  le troisième, qui vérifie qu'aucun autre `.trickplay` n'est pris, sert de
+  garde-fou.
+
 ## [v0.9.3.23] — 2026-12-03
 
 ### Une sortie SDR ne se dit plus HDR (IE-208)

@@ -1,6 +1,7 @@
 """tui/screens/delete_confirm.py — Confirmation avant suppression d'un fichier."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from rich.text import Text
@@ -29,7 +30,10 @@ class DeleteConfirmModal(ConfirmModal):
             lignes += [Text(""), Text(ngettext(
                 "Also deleted (created by Jellyfin):",
                 "Also deleted (created by Jellyfin):", len(annexes)))]
-            lignes += [Text(f"  {p.name}", style="dim") for p in annexes]
+            # Le dossier `.trickplay` part avec son contenu : le séparateur
+            # final le distingue d'un fichier.
+            lignes += [Text(f"  {p.name}{os.sep if p.is_dir() else ''}", style="dim")
+                       for p in annexes]
         body = Text("\n").join([
             *lignes,
             Text(""),

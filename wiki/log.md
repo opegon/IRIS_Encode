@@ -828,3 +828,11 @@ en SDR. `sidedata=mode=delete` les retire ; IRIS le pose en v0.9.3.23. Chemin
 `libplacebo` non mesuré (outil absent du poste). La phrase du TODO qui citait
 la spec v0.8.8.9 (« les marques HDR partent ») visait les marques du nom de
 fichier, pas les métadonnées du flux.
+
+## [2026-12-04] ingest | Dossier .trickplay de Jellyfin
+
+Nom et emplacement des vignettes trickplay enregistrées à côté du média, lus
+dans le code de Jellyfin (`PathManager.GetTrickplayDirectory`,
+`TrickplayManager`) : `<nom sans dernière extension>.trickplay\<largeur> - <l>x<h>\<i>.jpg`.
+La page de documentation trickplay répondait 404. Page mise à jour :
+[[jellyfin]]. Code : `core/annexes.py` (v0.9.3.24).

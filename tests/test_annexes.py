@@ -92,5 +92,45 @@ def test_supprimer_apres_la_video(tmp_path):
     assert _noms(sorted(d.iterdir())) == ["Film.fr.srt"]
 
 
+def _trickplay(dossier: Path, nom: str) -> Path:
+    """Le dossier que Jellyfin écrit avec « Enregistrer les images trickplay
+    à côté du média » : `PathManager.GetTrickplayDirectory` le nomme
+    `Path.ChangeExtension(<fichier>, ".trickplay")`, une résolution par
+    sous-dossier, les tuiles en `<i>.jpg`."""
+    sous = dossier / nom / "320 - 10x10"
+    sous.mkdir(parents=True)
+    for f in ("0.jpg", "1.jpg", ".jellyfin-trickplay"):
+        (sous / f).write_bytes(b"x")
+    return dossier / nom
+
+
+def test_le_dossier_trickplay_est_une_annexe(tmp_path):
+    d = _dossier(tmp_path, ["Film.2020.mkv", "Film.2020.nfo"])
+    _trickplay(d, "Film.2020.trickplay")
+    assert _noms(annexes_jellyfin(d / "Film.2020.mkv")) == [
+        "Film.2020.nfo", "Film.2020.trickplay"]
+
+
+def test_le_trickplay_des_autres_reste(tmp_path):
+    """Celui de la sortie, celui d'une vidéo au nom voisin, celui d'une
+    vidéo de même nom (CR-24 : Jellyfin le donne aux deux)."""
+    d = _dossier(tmp_path, ["Film.mkv", "Film-extended.mkv", "Film.2020.mkv"])
+    for nom in ("Film.hevc-iris.trickplay", "Film-extended.trickplay",
+                "Film.2020.trickplay"):
+        _trickplay(d, nom)
+    assert annexes_jellyfin(d / "Film.mkv") == []
+    _trickplay(d, "Film.trickplay")
+    (d / "Film.avi").write_bytes(b"x")
+    assert annexes_jellyfin(d / "Film.mkv") == []
+
+
+def test_supprimer_emporte_le_trickplay(tmp_path):
+    d = _dossier(tmp_path, ["Film.mkv", "Film.fr.srt"])
+    _trickplay(d, "FILM.trickplay")
+    (d / "Film.mkv").unlink()
+    assert supprimer_annexes(d / "Film.mkv") == []
+    assert _noms(sorted(d.iterdir())) == ["Film.fr.srt"]
+
+
 def test_dossier_disparu(tmp_path):
     assert annexes_jellyfin(tmp_path / "absent" / "Film.mkv") == []

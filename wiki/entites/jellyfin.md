@@ -77,6 +77,7 @@ nommés sur elle *(observé sur la bibliothèque de l'utilisateur, 2026-10-07)* 
 <nom>.nfo
 <nom>-poster.jpg  <nom>-backdrop.jpg  <nom>-landscape.jpg  <nom>-logo.png
 <nom>-thumb.jpg   (épisodes, et certains films)
+<nom>.trickplay\  (vignettes de la barre de lecture, si enregistrées à côté du média)
 season.nfo        (dossier de saison : à la saison, pas à un épisode)
 ```
 

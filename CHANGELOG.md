@@ -33,6 +33,11 @@
   `profiles.toml` du dépôt et écrivait son `config.toml`.
 - Docs : spec § 6, § 6.1, § 8.6, § 12.0 ; GUIDE et GUIDE.fr ;
   `docs/determination-debit*.md` et `docs/conception-debits.md` (Anime livré).
+- **Arbre de décision relevé en 0.9.3.27** : pièce 6.1 (SRT suivi de l'ASS
+  avec `ass_keep_original`) et 8.2 (ASS d'origine gardé derrière son SRT),
+  numéros de ligne des sources recalés sur le code (décalés depuis la
+  v0.9.3.23) ; `IRIS_Encode_arbre_de_decision_v0.9.3.27.pdf` remplace celui de
+  la v0.9.3.23.
 
 ## [v0.9.3.26] — 2026-12-04
 

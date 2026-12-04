@@ -43,7 +43,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 
 # Version du code sur laquelle le contenu des pièces a été relevé et vérifié.
-RELEVE = "0.9.3.23"
+RELEVE = "0.9.3.27"
 
 # Corps minimal accepté pour le texte d'un diagramme, une fois mis à l'échelle.
 CORPS_MIN_PT = 7.5
@@ -246,7 +246,7 @@ flowchart TD
       ["L'agrandissement est un choix de session, désactivé au lancement (Ctrl+U à l'accueil) ; l'Aperçu le règle par fichier.",
        "Une 720p n'est jamais agrandie, même recadrée en scope (1280×536) : encodée, elle ne fait pas mieux que la 720p laissée au lecteur (mesuré, docs/conception-debits.md § 8). Une SD agrandie vise 2 500k, qui garde presque tout l'apport de la super-résolution.",
        "Les facteurs 1,2 (zone morte) et 2,7 (plafond) se règlent dans la section [decision] de config.toml."],
-      "core/decision.py:1136 decide_video · :1103 _refus_agrandissement · SEUIL_AGRANDISSEMENT_SD(_LARGEUR) · core/super_resolution.py · core/dovi.py refus_pilote")
+      "core/decision.py:1137 decide_video · :1104 _refus_agrandissement · SEUIL_AGRANDISSEMENT_SD(_LARGEUR) · core/super_resolution.py · core/dovi.py refus_pilote")
 
 piece("Décision vidéo", "4.2", "port",
       "Le cadre de sortie et le sort du Dolby Vision sont fixés avant d'examiner les cas",
@@ -279,7 +279,7 @@ flowchart TD
       ["Une source est 4K dès que son grand côté atteint 3 200 px ou son petit côté 1 700 px (un scope 3832×1600 compris).",
        "Une source verticale est jugée sur son grand et son petit côté ; le cadre se pose dans son orientation.",
        "Aucune sortie HDR n'est confiée à H.264 : la décision automatique garde une source HDR en HEVC."],
-      "core/decision.py:1201 _decide_video_classique · :1212-1240 profil 5 · :991 _resolve_limits · :1121 _decide_dv · :124 peut_reencoder_en_dv")
+      "core/decision.py:1202 _decide_video_classique · :1213-1241 profil 5 · :992 _resolve_limits · :1122 _decide_dv · :125 peut_reencoder_en_dv")
 
 piece("Décision vidéo", "4.3", "port",
       "Le premier cas qui répond l'emporte ; le SKIP n'intervient qu'en dernier",
@@ -309,7 +309,7 @@ flowchart TD
        "Rapports et plancher mesurés (docs/conception-debits.md § 7 et § 9) : 0,85 est le plus bas rapport sans défaut visible sur aucune planche.",
        "Le cas 3 vaut quelle que soit la définition : VP9, AV1, VC-1, MPEG-2 ou DivX sont réencodés.",
        "Les cas 1 à 3 l'emportent sur le retrait du RPU : un réencodage le supprime déjà. Un SKIP peut encore devenir REMUX au chapitre 6."],
-      "core/decision.py:1281-1384 · :904 cible_conversion_h264 · :937 cible_reduction_4k · TOLERANCE_DEBIT_PCT · CODECS_LISIBLES")
+      "core/decision.py:1282-1386 · :905 cible_conversion_h264 · :938 cible_reduction_4k · TOLERANCE_DEBIT_PCT · CODECS_LISIBLES")
 
 # ── 5. Audio ──────────────────────────────────────────────────────────────────
 piece("Décision audio", "5.1", "port",
@@ -343,7 +343,7 @@ flowchart TD
        "Les codes « fre » et « fra » désignent la même langue (normalize_language).",
        "Si la piste 0 est illisible, le rôle de piste originale passe à la première piste lisible.",
        "copier_pistes (Video Basic) garde toutes les pistes lisibles, toutes langues, sans regrouper HD et cœur."],
-      "core/decision.py:1508 decide_audio · :1738 _paires_coeur")
+      "core/decision.py:1525 decide_audio · :1755 _paires_coeur")
 
 piece("Décision audio", "5.2", "port",
       "Les pistes compatibles sont recopiées ; les autres sont transcodées selon leurs canaux",
@@ -371,7 +371,7 @@ flowchart TD
 """,
       ["Le multicanal sort en E-AC3 quand le profil fixe audio_hd_codec = eac3, en AC3 sinon.",
        "Une piste transcodée voit son titre corrigé (codec, disposition, mention Atmos retirée) ; une piste recopiée n'est jamais retitrée."],
-      "core/decision.py:1658 decide_codec_audio · :1480 _transcode_spec · :1709 audio_greffee")
+      "core/decision.py:1675 decide_codec_audio · :1497 _transcode_spec · :1726 audio_greffee")
 
 piece("Décision audio", "5.3", "port",
       "Une piste qui ne sort pas en AAC est précédée d'un AAC stéréo, lu par défaut",
@@ -395,7 +395,7 @@ flowchart TD
        "Le secours lit la même piste source ; son titre est corrigé (« FR E-AC3 5.1 Atmos » → « FR AAC 2.0 »).",
        "Une piste audio externe marquée par défaut garde la priorité. Les pistes greffées ne reçoivent pas de secours.",
        "Clé absente d'un profil : pas de secours. Les profils livrés l'activent."],
-      "core/decision.py:1623 _poser_secours_aac · :1601 sorties_audio · core/encoder.py:756 drapeaux_secours")
+      "core/decision.py:1640 _poser_secours_aac · :1618 sorties_audio · core/encoder.py:756 drapeaux_secours")
 
 # ── 6. Sous-titres, remux, conteneur ──────────────────────────────────────────
 piece("Sous-titres, remux et conteneur", "6.1", "port",
@@ -419,7 +419,7 @@ flowchart TD
   KEEP --> OCR{"PGS ou VobSub fr/en<br/>seconv présent, hors disque,<br/>DV et copier_pistes ?"}
   OCR -->|oui| OCR2(["SRT par OCR<br/>repli : PGS gardé"])
   OCR -->|non| ASS{"ASS/SSA et ass_to_srt<br/>hors panneaux, chansons,<br/>disque, DV, copier_pistes ?"}
-  ASS -->|oui| ASS2(["SRT converti<br/>repli : ASS gardé"])
+  ASS -->|oui| ASS2(["SRT converti, suivi de l'ASS<br/>si ass_keep_original<br/>repli : ASS gardé"])
   ASS -->|non| KEEP2(["Gardé tel quel"])
   class MAN,TT,CPS,LG,LG2,DBL,OCR,ASS test
   class OCR2,ASS2,KEEP2 ok
@@ -427,8 +427,9 @@ flowchart TD
 """,
       ["Nature : un SRT forcé ne double qu'un PGS forcé, un SRT complet qu'un PGS complet. Sans langue déclarée, un PGS n'est jamais dit doublé.",
        "« Hors DV » : ni STRIP_DV ni ENCODE_DV, chemins qui écrivent la sortie sans build_command.",
-       "copier_pistes garde tous les sous-titres transportables, PGS doublés compris, sans aucune conversion."],
-      "core/decision.py:2040 decide_subtitles · :2100 _pgs_doubles · :2073 ocr_prevu · :2086 ass_converti · core/ocr.py · core/ass.py")
+       "copier_pistes garde tous les sous-titres transportables, PGS doublés compris, sans aucune conversion.",
+       "ass_keep_original (preset Anime) : le SRT prend la langue, le nom et les drapeaux de la piste ; l'ASS qui le suit perd « défaut » et garde ses polices."],
+      "core/decision.py:2057 decide_subtitles · :2117 _pgs_doubles · :2090 ocr_prevu · :2103 ass_converti · core/ocr.py · core/ass.py")
 
 piece("Sous-titres, remux et conteneur", "6.2", "port",
       "Un SKIP devient REMUX dès qu'une piste ferait transcoder la chaîne de lecture",
@@ -451,7 +452,7 @@ flowchart TD
 """,
       ["Une piste écartée pour sa langue ne déclenche rien : le lecteur ne la choisit pas.",
        "Rappelé par chaque écran qui change les pistes (Pistes, Assistant, Aperçu)."],
-      "core/decision.py:2144 motifs_remux · :2173 ajuster_remux")
+      "core/decision.py:2161 motifs_remux · :2190 ajuster_remux")
 
 piece("Sous-titres, remux et conteneur", "6.3", "port",
       "Le MP4 est retenu quand tout y tient ; il cède au MKV plutôt que de perdre une piste",
@@ -478,7 +479,7 @@ flowchart TD
       ["Un mux sans réencodage (SKIP + pistes greffées) sort toujours en .mux-iris.mkv, seul format de mkvmerge.",
        "En sortie MKV, un mov_text de la source est converti en SRT : le muxeur Matroska de ffmpeg le refuse.",
        "Une greffe sans perte n'est recopiée, donc n'impose le MKV, qu'avec preserve_hd_audio ou copier_pistes."],
-      "core/decision.py:630 needs_mkv · :600 sous_titres_ecartes · :580 _mkv_impose_par_l_audio")
+      "core/decision.py:631 needs_mkv · :601 sous_titres_ecartes · :581 _mkv_impose_par_l_audio")
 
 # ── 7. Nommage ────────────────────────────────────────────────────────────────
 piece("Nom de sortie", "7.1", "port",
@@ -531,7 +532,7 @@ flowchart TD
 """,
       ["Exemple : Film.2160p.DV.HDR10.x265.TrueHD.7.1-GROUP devient Film.1080p.HDR10.E-AC3.5.1.hevc-iris.",
        "Le nom n'est jamais relu sur le disque après coup : figé une fois, il sert aussi à effacer une sortie partielle sans risque."],
-      "core/decision.py:707 _stem_a_jour · :418 suffixe_sans_redite · :1761 resoudre_sorties · core/scanner.py (stem_*)")
+      "core/decision.py:708 _stem_a_jour · :419 suffixe_sans_redite · :1778 resoudre_sorties · core/scanner.py (stem_*)")
 
 # ── 8. Exécution ──────────────────────────────────────────────────────────────
 piece("Exécution", "8.1", "port",
@@ -580,7 +581,7 @@ flowchart TD
   AP2 --> PO{"MP4 et texte à silence<br/>de plus de 1 800 s<br/>ou WebVTT brut ?"}
   PO -->|oui| PO2["Porteur Matroska"]
   PO -->|non| RF
-  PO2 --> RF["Sous-titres refaits<br/>WebVTT → SRT, OCR, ASS → SRT"]
+  PO2 --> RF["Sous-titres refaits<br/>WebVTT → SRT, OCR, ASS → SRT<br/>(+ ASS d'origine derrière)"]
   RF --> SS{"S ou X<br/>pendant l'OCR ?"}
   SS -->|oui| SK(["Arrêté"])
   SS -->|non| BC(["Commande<br/>pièce 8.3"])
@@ -688,7 +689,7 @@ flowchart TD
        "HEVC NVENC sort aussi en 10 bits en SDR si le sondage l'a ouvert ainsi (+0,1 à +0,4 point VMAF mesuré).",
        "Tone mapping SDR sur la carte : ffmpeg à libplacebo présent, accepté par le pilote au lancement (dovi.ffmpeg_dv_pret) et essai Vulkan réussi (une fois par session, dovi.vulkan_ok) ; sinon Hable au processeur. RPU appliqué pour une source DV. Après tout tone mapping, sidedata retire écran de mastering et MaxCLL, que ffmpeg faisait suivre.",
        "hevc_mp4toannexb sur une copie : depuis le flux Annex B, le muxeur MP4 reconstruit un en-tête hvcC complet ; sans lui, ffmpeg en écrivait un vide, code de retour nul (IE-205)."],
-      "core/encoder.py:1154 build_command · :162 filtre_tonemap_sdr · :1634 hevc_mp4toannexb · core/dovi.py vulkan_ok, ffmpeg_dv_pret · filtre_tout_puce · regle_debit · _hdr10_quality")
+      "core/encoder.py:1154 build_command · :162 filtre_tonemap_sdr · :1652 hevc_mp4toannexb · core/dovi.py vulkan_ok, ffmpeg_dv_pret · filtre_tout_puce · regle_debit · _hdr10_quality")
 
 # ── 10. Contrôle ──────────────────────────────────────────────────────────────
 piece("Contrôle et fin", "10", "port",

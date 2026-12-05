@@ -1,5 +1,24 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.28] — 2026-12-05
+
+### Documentation : schéma de la chaîne de diffusion
+
+- **Nouveau schéma** `docs/img/chaine_diffusion_fr.svg` et `_en.svg` (thèmes
+  clair et sombre). Il suit une vidéo du NAS jusqu'à l'écran : lecture
+  directe quand le client lit le fichier tel quel, sinon transcodage sur le
+  GPU (NVDEC, `tonemap_cuda`, NVENC) à chaque lecture. Il montre aussi le
+  goulot des sous-titres PGS incrustés en 4K, la recherche, les reverse
+  proxies et les clients. Les README (section sur la chaîne de diffusion)
+  l'affichent, avec ce qu'IRIS y fait : travailler en amont pour que la
+  réponse soit « oui ».
+- **Wiki** : le serveur Jellyfin n'est plus « sans transcodage matériel ».
+  Les pages `chaine-de-diffusion`, `jellyfin` et `sous-titres` sont
+  corrigées : le GPU tient le temps réel (×1,6 à ×8,9), un PGS incrusté en
+  4K ne le tient pas (×0,06 à ×0,9). Relevé
+  `wiki/raw/2026-12-05-transcodage-gpu-serveur.md`.
+- Aucun changement de code.
+
 ## [v0.9.3.27] — 2026-12-04
 
 ### Preset Anime (IE-210)

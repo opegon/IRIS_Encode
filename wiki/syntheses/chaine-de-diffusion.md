@@ -1,7 +1,8 @@
 ---
 type: synthese
-maj: 2026-11-13
+maj: 2026-12-05
 sources:
+  - "[[source-2026-12-05-transcodage-gpu]]"
   - "[[source-2026-11-13-transcodekiller]]"
   - "[[source-readme]]"
   - "[[source-2026-09-24-utilisateur]]"
@@ -14,11 +15,20 @@ La bibliothèque est servie par Jellyfin et regardée surtout sur un téléviseu
 LG. Une sortie IRIS n'est réussie que si toute la chaîne la lit **sans rien
 transcoder**.
 
+![La chaîne de diffusion : Jellyfin ne transcode sur le GPU que si le client ne lit pas le fichier tel quel](../../docs/img/chaine_diffusion_fr.svg)
+
+Le schéma suit une vidéo du NAS jusqu'à l'écran. Quand le client lit le
+fichier tel quel, il part sans retouche. Sinon, le GPU le transcode à chaque
+lecture, et un sous-titre image à incruster le ralentit au point de rendre la
+lecture impossible en 4K. *(observé, mesures dans
+[[source-2026-12-05-transcodage-gpu]])* Version anglaise :
+`docs/img/chaine_diffusion_en.svg`.
+
 ## Les maillons
 
 | Maillon | Ce qu'il impose | Niveau |
 |---|---|---|
-| **[[jellyfin|Serveur Jellyfin]], sans transcodage matériel** | Tout format que le client refuse déclenche un transcodage **logiciel**, à chaque lecture. En 4K HDR, le processeur ne tient pas le temps réel. | observé |
+| **[[jellyfin|Serveur Jellyfin]], transcodage sur le GPU** | Tout format que le client refuse déclenche un transcodage, à chaque lecture. Le GPU tient le temps réel (×1,6 à ×8,9) ; l'incrustation d'un sous-titre image en 4K, faite en partie sur le processeur, ne le tient pas (×0,06 à ×0,9). Jusqu'en novembre 2026, transcodage logiciel seulement. | observé |
 | **[[lg-oled-g3|Téléviseur LG OLED G3]]** (2023, webOS 23), client Jellyfin webOS | Aucun audio sans perte (ni TrueHD, ni DTS-HD MA). Matroska capricieux. Dolby Vision profil 8 : remux HLS avec coupures audio. DTS : gel au saut sur les modèles 2023. | observé (README) |
 | **Barre de son en eARC** | Décode tout. Mais dès que le téléviseur mixe ses propres haut-parleurs avec elle, c'est lui qui décode, et aucun flux sans perte ne l'atteint. | observé (README) |
 | **Clients iOS (Swiftfin)** | Permissifs via VLCKit, qui lit le MKV et le DTS. Le lecteur natif d'Apple est plus strict et ne sait pas changer de piste audio : inutilisable sur un fichier multilingue. | observé (README) |
@@ -45,8 +55,10 @@ L'AC3 reste le repli universel. Voir [[audio|Audio]], [[sous-titres|Sous-titres]
 | Conteneur ou codec non déclaré lisible par le client | Remux ou transcodage |
 | Débit au-dessus de la limite réglée dans le client | Transcodage pour réduire le débit |
 
-Sans transcodage matériel, **tout transcodage vidéo d'une source 4K est
-perdu d'avance**.
+Le GPU absorbe le transcodage vidéo, même en 4K HDR. Ce qui reste perdu
+d'avance en 4K, c'est **un sous-titre image à incruster** : son image est mise
+à l'échelle sur le processeur à chaque trame (×0,06 à ×0,9 mesurés). Sur un
+serveur sans GPU, tout transcodage vidéo d'une source 4K l'est.
 
 ## Symptôme : le son part, l'image ne vient pas, puis plantage
 

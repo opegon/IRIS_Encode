@@ -1,6 +1,6 @@
 # IRIS ENCODE — Installation guide
 
-**Version**: 0.9.3.27 — Windows (macOS/Linux support planned)
+**Version**: 0.9.3.28 — Windows (macOS/Linux support planned)
 
 *[Version française : README.fr.md](README.fr.md)*
 
@@ -21,6 +21,14 @@ to be touched. IRIS ENCODE starts from the opposite assumption: **decide what
 needs touching, and touch only that.**
 
 ### The playback chain and its constraints
+
+The diagram follows a video from the NAS to the screen, on the setup IRIS was
+built for. When the client can play the file as is, Jellyfin sends it
+untouched. Otherwise the server transcodes it on the GPU, on every playback.
+IRIS works upstream, on the NAS, so that the answer is "yes". The speeds were
+measured on an RTX 3070 Mobile.
+
+![The playback chain: Jellyfin transcodes on the GPU only when the client cannot play the file as is](docs/img/chaine_diffusion_en.svg)
 
 | Link | What it imposes |
 |---|---|

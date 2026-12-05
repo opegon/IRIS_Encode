@@ -851,3 +851,15 @@ IE-210 livré en v0.9.3.27. Avec `ass_keep_original`, un ASS converti sort en
 SRT (drapeaux de la piste), puis en ASS d'origine sans « défaut », polices
 gardées. Il suffit de mapper deux fois la même piste source (vérifié de bout en bout
 avec ffmpeg 8.1.2). Page mise à jour : [[sous-titres]].
+
+## [2026-12-05] ingest | Schéma de la chaîne de diffusion, transcodage sur le GPU
+
+Le schéma de la stack Jellyfin et de la chaîne vidéo, venu du dossier
+d'infrastructure de l'utilisateur, entre dans le dépôt, rendu neutre (ni
+domaine, ni adresse, ni numéro de VM) : `docs/img/chaine_diffusion_fr.svg`
+et `_en.svg`, affichés dans les deux README et dans [[chaine-de-diffusion]].
+Il contredisait le wiki, qui disait le serveur « sans transcodage matériel » :
+corrigé dans [[chaine-de-diffusion]], [[jellyfin]] et [[sous-titres]]. Le GPU tient
+le temps réel (×1,6 à ×8,9) ; un PGS incrusté en 4K ne le tient toujours pas
+(×0,06 à ×0,9). Relevé : [[2026-12-05-transcodage-gpu-serveur]] ; source :
+[[source-2026-12-05-transcodage-gpu]].

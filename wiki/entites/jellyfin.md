@@ -1,8 +1,9 @@
 ---
 type: entite
 categorie: materiel
-maj: 2026-11-13
+maj: 2026-12-05
 sources:
+  - "[[source-2026-12-05-transcodage-gpu]]"
   - "[[source-2026-11-13-transcodekiller]]"
   - "[[source-2026-10-06-sar-scale]]"
   - "[[source-2026-09-30-lecture]]"
@@ -12,7 +13,10 @@ sources:
 
 # Jellyfin
 
-Serveur multimédia de l'utilisateur. **Sans transcodage matériel.** *(observé)*
+Serveur multimédia de l'utilisateur, en Docker dans une VM. **Transcodage sur
+le GPU** (RTX 3070 Mobile, NVDEC, `tonemap_cuda`, NVENC) ; jusqu'en novembre
+2026, transcodage logiciel seulement. *(observé,
+[[source-2026-12-05-transcodage-gpu]])*
 Place dans la chaîne : [[chaine-de-diffusion]].
 
 ## Ce qu'il fait d'un fichier
@@ -21,7 +25,7 @@ Place dans la chaîne : [[chaine-de-diffusion]].
 |---|---|
 | **Lecture directe** | aucun : le fichier part tel quel |
 | Flux direct / remux | réempaquetage (HLS), léger mais source de coupures audio sur le client webOS |
-| **Transcodage** | décodage et réencodage **logiciels** ; intenable en 4K HDR |
+| **Transcodage** | décodage, conversion en SDR et réencodage sur le GPU, à chaque lecture (×1,6 à ×8,9) ; un sous-titre image à incruster le fait tomber sous le temps réel en 4K (×0,06 à ×0,9) |
 
 Tout format que le client ne déclare pas lisible déclenche un transcodage,
 **à chaque lecture**. *(observé, README)*

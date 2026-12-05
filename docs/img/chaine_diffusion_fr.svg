@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 696" width="760" height="696" role="img" aria-label="Le GPU ne travaille que si le client ne lit pas le fichier tel quel">
+<style>
+.fond{fill:#ffffff}.ink{fill:#191919}.ink2{fill:#666666}.bord{stroke:#bdbdbd;fill:none}.fl{fill:#bdbdbd}
+.acc{stroke:#257de0;fill:#257de0;fill-opacity:.12}.avert{stroke:#eb6f1f;fill:#eb6f1f;fill-opacity:.12}.sav{stroke:#eb6f1f}
+@media (prefers-color-scheme: dark){
+.fond{fill:#191919}.ink{fill:#efefef}.ink2{fill:#9c9c9c}.bord{stroke:#4d4d4d}.fl{fill:#4d4d4d}
+.acc{stroke:#338ced;fill:#338ced;fill-opacity:.18}.avert{stroke:#e76624;fill:#e76624;fill-opacity:.18}.sav{stroke:#e76624}}
+text{font-family:Segoe UI,Helvetica,Arial,sans-serif}
+</style>
+<defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="fl" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="fond" width="760" height="696"/>
+<text x="24" y="32" class="ink" font-size="15" text-anchor="start" font-weight="600">Le GPU ne travaille que si le client ne lit pas le fichier tel quel</text>
+<rect class="bord" x="24" y="56" width="200" height="72" rx="8" stroke-width="1.25"/>
+<text x="40" y="80" class="ink" font-size="13" text-anchor="start" font-weight="600">NAS</text>
+<text x="40" y="96" class="ink2" font-size="11.5" text-anchor="start">films, séries, musique, livres</text>
+<text x="40" y="112" class="ink2" font-size="11.5" text-anchor="start">AV1, HEVC, 4K, HDR10, DV</text>
+<rect class="bord" x="280" y="56" width="200" height="72" rx="8" stroke-width="1.25"/>
+<text x="296" y="80" class="ink" font-size="13" text-anchor="start" font-weight="600">Montages CIFS</text>
+<text x="296" y="96" class="ink2" font-size="11.5" text-anchor="start">partages du NAS sur l'hôte</text>
+<text x="296" y="112" class="ink2" font-size="11.5" text-anchor="start">Docker attend les montages</text>
+<rect class="bord" x="536" y="56" width="200" height="72" rx="8" stroke-width="1.25"/>
+<text x="552" y="80" class="ink" font-size="13" text-anchor="start" font-weight="600">Jellyfin (Docker)</text>
+<text x="552" y="96" class="ink2" font-size="11.5" text-anchor="start">bibliothèques en /media</text>
+<text x="552" y="112" class="ink2" font-size="11.5" text-anchor="start">segments HLS en /cache</text>
+<polygon class="bord" points="552,184 636,148 720,184 636,220" stroke-width="1.25"/>
+<text x="636" y="182" class="ink" font-size="12" text-anchor="middle">Le client lit-il</text>
+<text x="636" y="197" class="ink" font-size="12" text-anchor="middle">le fichier tel quel ?</text>
+<rect class="bord" x="24" y="240" width="488" height="160" rx="8" stroke-width="1.25"/>
+<text x="496" y="262" class="ink" font-size="13" text-anchor="end" font-weight="600">Transcodage par ffmpeg, sur le GPU NVIDIA</text>
+<text x="40" y="368" class="ink2" font-size="11.5" text-anchor="start">GPU donné à la VM (vfio-pci), pilote NVIDIA ;</text>
+<text x="40" y="384" class="ink2" font-size="11.5" text-anchor="start">conteneur : NVIDIA Container Toolkit (capacité video)</text>
+<rect class="bord" x="40" y="272" width="136" height="72" rx="8" stroke-width="1.25"/>
+<text x="52" y="296" class="ink" font-size="13" text-anchor="start" font-weight="600">Décodage NVDEC</text>
+<text x="52" y="312" class="ink2" font-size="11.5" text-anchor="start">AV1, HEVC, H.264</text>
+<text x="52" y="328" class="ink2" font-size="11.5" text-anchor="start">sur le GPU</text>
+<rect class="bord" x="200" y="272" width="136" height="72" rx="8" stroke-width="1.25"/>
+<text x="212" y="296" class="ink" font-size="13" text-anchor="start" font-weight="600">tonemap_cuda</text>
+<text x="212" y="312" class="ink2" font-size="11.5" text-anchor="start">HDR et DV vers SDR</text>
+<text x="212" y="328" class="ink2" font-size="11.5" text-anchor="start">sur le GPU</text>
+<rect class="acc" x="360" y="272" width="136" height="72" rx="8" stroke-width="2"/>
+<text x="372" y="296" class="ink" font-size="13" text-anchor="start" font-weight="600">Encodage NVENC</text>
+<text x="372" y="312" class="ink" font-size="11.5" text-anchor="start">HEVC ou H.264</text>
+<text x="372" y="328" class="ink" font-size="11.5" text-anchor="start">×1,6 à ×8,9 mesurés</text>
+<rect class="avert" x="24" y="416" width="488" height="72" rx="8" stroke-width="1.25"/>
+<text x="40" y="440" class="ink" font-size="13" text-anchor="start" font-weight="600">Sous-titres PGS à incruster : goulot</text>
+<text x="40" y="456" class="ink" font-size="11.5" text-anchor="start">image mise à l'échelle sur le processeur à chaque trame</text>
+<text x="40" y="472" class="ink" font-size="11.5" text-anchor="start">en 4K : ×0,06 à ×0,9, la lecture ne suit pas</text>
+<rect class="bord" x="24" y="504" width="488" height="72" rx="8" stroke-width="1.25"/>
+<text x="40" y="528" class="ink" font-size="13" text-anchor="start" font-weight="600">Recherche : JellySearch et Meilisearch</text>
+<text x="40" y="544" class="ink2" font-size="11.5" text-anchor="start">Traefik envoie les requêtes avec searchTerm à JellySearch,</text>
+<text x="40" y="560" class="ink2" font-size="11.5" text-anchor="start">qui lit l'index Meilisearch de jellyfin.db, refait toutes les 2 h</text>
+<rect class="bord" x="536" y="272" width="200" height="72" rx="8" stroke-width="1.25"/>
+<text x="552" y="296" class="ink" font-size="13" text-anchor="start" font-weight="600">Traefik</text>
+<text x="552" y="312" class="ink2" font-size="11.5" text-anchor="start">reverse proxy local</text>
+<text x="552" y="328" class="ink2" font-size="11.5" text-anchor="start">HTTP clair sur le LAN</text>
+<rect class="bord" x="536" y="376" width="200" height="72" rx="8" stroke-width="1.25"/>
+<text x="552" y="400" class="ink" font-size="13" text-anchor="start" font-weight="600">nginx</text>
+<text x="552" y="416" class="ink2" font-size="11.5" text-anchor="start">reverse proxy public, 443</text>
+<text x="552" y="432" class="ink2" font-size="11.5" text-anchor="start">TLS Let's Encrypt</text>
+<rect class="bord" x="536" y="480" width="200" height="56" rx="8" stroke-width="1.25"/>
+<text x="552" y="504" class="ink" font-size="13" text-anchor="start" font-weight="600">Cloudflare</text>
+<text x="552" y="520" class="ink2" font-size="11.5" text-anchor="start">proxy, TLS Full strict</text>
+<rect class="bord" x="536" y="568" width="200" height="104" rx="8" stroke-width="1.25"/>
+<text x="552" y="592" class="ink" font-size="13" text-anchor="start" font-weight="600">Clients</text>
+<text x="552" y="608" class="ink2" font-size="11.5" text-anchor="start">LG OLED, SHIELD :</text>
+<text x="552" y="624" class="ink2" font-size="11.5" text-anchor="start">lecture directe</text>
+<text x="552" y="640" class="ink2" font-size="11.5" text-anchor="start">iOS, Firefox :</text>
+<text x="552" y="656" class="ink2" font-size="11.5" text-anchor="start">transcodés en SDR</text>
+<path class="bord" d="M224 92H280" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="bord" d="M480 92H536" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="bord" d="M636 128V148" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="bord" d="M552 184H108V272" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="bord" d="M636 220V272" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="bord" d="M176 308H200" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="bord" d="M336 308H360" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="bord" d="M496 308H536" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="bord" d="M512 540H524V336H536" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="bord" d="M636 344V376" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="bord" d="M636 448V480" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="bord" d="M636 536V568" stroke-width="1.25" marker-end="url(#fl)"/>
+<path class="sav" d="M268 416V400" fill="none" stroke-width="1.25" stroke-dasharray="4 4"/>
+<text x="252" y="84" class="ink2" font-size="11.5" text-anchor="middle">SMB 3.0</text>
+<text x="508" y="84" class="ink2" font-size="11.5" text-anchor="middle">volumes</text>
+<text x="330" y="176" class="ink2" font-size="11.5" text-anchor="middle">non : transcodage</text>
+<text x="628" y="248" class="ink2" font-size="11.5" text-anchor="end">oui : lecture directe</text>
+<text x="516" y="300" class="ink2" font-size="11.5" text-anchor="middle">HLS</text>
+<text x="644" y="364" class="ink2" font-size="11.5" text-anchor="start">HTTP</text>
+<text x="644" y="468" class="ink2" font-size="11.5" text-anchor="start">HTTPS</text>
+<text x="644" y="556" class="ink2" font-size="11.5" text-anchor="start">HTTPS</text>
+</svg>

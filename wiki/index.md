@@ -12,7 +12,7 @@ ingestion. Conventions et opérations : [[SCHEMA]]. Historique : [[log]].
 
 | Page | Résumé |
 |---|---|
-| [[chaine-de-diffusion]] | Jellyfin sans transcodage matériel → LG G3 : le seul jeu de formats accepté partout, ce qui fait transcoder, diagnostic d'une lecture qui échoue |
+| [[chaine-de-diffusion]] | Schéma de la chaîne, Jellyfin (transcodage sur le GPU) → LG G3 : le seul jeu de formats accepté partout, ce qui fait transcoder, diagnostic d'une lecture qui échoue |
 | [[pieges-et-lecons]] | Défauts silencieux rencontrés, règles qui en sont sorties, hypothèses infirmées |
 | [[questions-ouvertes]] | Ce qui reste à vérifier, et comment le trancher |
 
@@ -82,6 +82,7 @@ ingestion. Conventions et opérations : [[SCHEMA]]. Historique : [[log]].
 | [[source-2026-12-03-sdr-metadonnees-hdr]] | Sortie SDR : écran de mastering et MaxCLL suivaient les images à travers le tone mapping ; `sidedata=mode=delete` les retire |
 | [[source-2026-11-08-yt-dlp-ejs]] | yt-dlp : moteur JavaScript requis pour YouTube (Deno par défaut), scripts inclus dans l'exe ; releases et empreintes de première installation |
 | [[source-2026-11-13-revue]] | Revue du 2026-11-13 : Matroska refuse un `mov_text` recopié, `.srt` UTF-16 pris pour du cp1252, `idet` sur une mire progressive (ffmpeg 6.1.1) |
+| [[source-2026-12-05-transcodage-gpu]] | Le serveur Jellyfin transcode sur le GPU (×1,6 à ×8,9) ; un PGS incrusté en 4K reste intenable (×0,06 à ×0,9) ; schéma de la chaîne repris dans `docs/img/` |
 | [[source-2026-11-13-transcodekiller]] | Sortie IRIS « qui plante » dans Chrome : remux HLS (E-AC3 non lu) tué par le greffon TranscodeKiller du serveur, ffmpeg sans erreur |
 | [[source-2026-11-13-sous-titres-81]] | Les deux relevés de la revue rejoués en ffmpeg 8.1.2 : `-c:s:N srt` pour un `mov_text` vers MKV, UTF-16 à BOM lu seul ; mkvmerge non concerné |
 | [[source-2026-10-04-localisation]] | Audit de localisation et décisions de l'utilisateur : politique de traduction, glossaire |
@@ -142,3 +143,4 @@ ingestion. Conventions et opérations : [[SCHEMA]]. Historique : [[log]].
 | [[2026-12-04-paliers-anime]] | Paliers du profil Anime : onze sources d'animation 1080p (dont trois 4K HDR10 réduites) et quatre extraits 720p, `hevc_nvenc` 1 200–3 500k, VMAF et CAMBI (8 bits) ; 2D numérique pliée à 2 000k, grain et 3D pas avant 3 500k ; décidé : paliers des séries |
 | [[2026-12-03-sdr-metadonnees-hdr]] | Sorties SDR d'une source fabriquée et de deux DV réelles : mastering et CLL gardés, retirés par `sidedata` (NVENC, libx265, MKV, MP4) |
 | [[2026-11-29-cadence-declaree-fausse]] | MKV déclarant 200 i/s pour 25 : `hevc_nvenc` sort à 1/8 du débit cible ; `-r` corrige (IE-209) |
+| [[2026-12-05-transcodage-gpu-serveur]] | Serveur Jellyfin : GPU donné à la VM, chaîne NVDEC → `tonemap_cuda` → NVENC, mesures avec et sans PGS incrusté en 4K, essai NVENC sous pilote 620 |

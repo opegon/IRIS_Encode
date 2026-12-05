@@ -1,7 +1,8 @@
 ---
 type: concept
-maj: 2026-12-04
+maj: 2026-12-05
 sources:
+  - "[[source-2026-12-05-transcodage-gpu]]"
   - "[[source-2026-11-13-sous-titres-81]]"
   - "[[source-spec]]"
   - "[[source-changelog]]"
@@ -23,8 +24,10 @@ sources:
 | **VobSub** (DVD) | image | ✗ | ✓ | idem |
 
 **Aucun client ne reçoit un sous-titre image tel quel** (observé, README).
-Sur un serveur sans transcodage matériel, un PGS sélectionné suffit à rendre
-un film 4K illisible (voir [[chaine-de-diffusion|Chaîne de diffusion]]).
+Un PGS sélectionné suffit à rendre un film 4K illisible, même quand le serveur
+transcode sur le GPU : l'image du sous-titre est mise à l'échelle sur le
+processeur à chaque trame (×0,06 à ×0,9, *observé*, voir
+[[chaine-de-diffusion|Chaîne de diffusion]]).
 
 Un sous-titre image n'a **pas de texte** : il ne se mesure pas pour un
 recalage (voir [[synchronisation|Synchronisation]]) et ne se convertit pas

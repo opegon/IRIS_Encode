@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'installation
 
-**Version** : 0.9.3.27 — Windows (support macOS/Linux prévu)
+**Version** : 0.9.3.28 — Windows (support macOS/Linux prévu)
 
 *[English version: README.md](README.md)*
 
@@ -20,6 +20,14 @@ n'avait aucun besoin d'être retouchée. IRIS ENCODE part de l'hypothèse invers
 **décider ce qu'il faut toucher, et ne toucher que cela.**
 
 ### La chaîne de diffusion et ses contraintes
+
+Le schéma suit une vidéo du NAS jusqu'à l'écran, sur l'installation pour
+laquelle IRIS a été conçu. Quand le client lit le fichier tel quel, Jellyfin
+le lui envoie sans y toucher. Sinon, le serveur le transcode sur le GPU, à
+chaque lecture. IRIS travaille en amont, sur le NAS, pour que la réponse soit
+« oui ». Les vitesses ont été mesurées sur une RTX 3070 Mobile.
+
+![La chaîne de diffusion : Jellyfin ne transcode sur le GPU que si le client ne lit pas le fichier tel quel](docs/img/chaine_diffusion_fr.svg)
 
 | Maillon | Ce qu'il impose |
 |---|---|

@@ -7,6 +7,7 @@ A4 (un diagramme Mermaid par page, mis à l'échelle de la page).
 
     python outils/arbre_decision.py            # PDF à la racine du projet
     python outils/arbre_decision.py --html     # garde aussi le HTML à côté
+    python outils/arbre_decision.py --a3       # vue d'ensemble condensée, une page A3 paysage
 
 Il faut un Microsoft Edge ou un Google Chrome récent (impression sans
 interface ; la variable IRIS_NAVIGATEUR en impose un) et l'accès réseau :
@@ -47,6 +48,9 @@ RELEVE = "0.9.3.27"
 
 # Corps minimal accepté pour le texte d'un diagramme, une fois mis à l'échelle.
 CORPS_MIN_PT = 7.5
+# Pour la vue d'ensemble A3 (--a3), plus dense : 5,4 pt au relevé 0.9.3.27,
+# vérifié lisible ; en dessous de 5 pt, condenser les blocs.
+CORPS_MIN_A3_PT = 5.0
 
 MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet",
         "août", "septembre", "octobre", "novembre", "décembre")
@@ -726,6 +730,259 @@ flowchart TD
       "tui/screens/run.py:833-893 · :915 _supprimer_source · :896 _audio_vide · core/encoder.py:642 defaut_sortie")
 
 
+# ── Vue d'ensemble A3 (--a3) ──────────────────────────────────────────────────
+# Les 22 pièces ramenées à une page A3 paysage : chaque test est gardé, les
+# libellés sont raccourcis et les étapes linéaires fusionnées. Les seuils et
+# les exceptions restent dans les pièces. À revoir avec elles quand le code change.
+A3_TITRE = "Un fichier traverse onze blocs de tests, de l'outil manquant au contrôle de la sortie"
+A3_SOUS_TITRE = ("Vue condensée des 22 pièces du document A4, qui détaille seuils et exceptions. "
+                 "Tout changement manuel de piste ou de réglage relance les blocs 3 à 8.")
+A3_BLOCS = [
+    ("1 · Lancement et entrée · 2, 3.1", """
+flowchart TB
+  a1{"config.toml<br/>lisible ?"} -->|non| a2["Réglages<br/>par défaut"]
+  a1 -->|oui| a3{"ffmpeg et<br/>ffprobe ?"}
+  a2 --> a3
+  a3 -->|non| a4["Installation<br/>proposée, SHA256"]
+  a4 --> a5{"Présents ?"}
+  a5 -->|non| a6(["Arrêt"])
+  a5 -->|oui| a7["Outils optionnels<br/>absents : branches<br/>fermées · encodeurs<br/>matériels sondés"]
+  a3 -->|oui| a7
+  a7 --> a8{"Extension<br/>vidéo ?"}
+  a8 -->|non| a9["Non listé"]
+  a8 -->|oui| a10{"Intermédiaire<br/>ou sortie -iris ?"}
+  a10 -->|oui| a11["Grisé, hors<br/>sélection"]
+  a10 -->|non| a12{"Disque ISO,<br/>BDMV, VIDEO_TS ?"}
+  a12 -->|oui| a13["Un titre =<br/>une source"]
+  a12 -->|non| a14{"ffprobe lit un<br/>flux vidéo ?"}
+  a13 --> a14
+  a14 -->|non| a15(["Illisible"])
+  a14 -->|oui| a16(["Source"])
+  class a1,a3,a5,a8,a10,a12,a14 test
+  class a6,a15 err
+  class a9,a11 off
+  class a16 ok
+"""),
+    ("2 · Analyse · 3.2, 3.3", """
+flowchart TB
+  b1{"rawvideo à<br/>fourcc nul ?"} -->|oui| b2["Codec lu au<br/>1er paquet"]
+  b1 -->|non| b3["Débit de la vidéo<br/>seule : flux, BPS,<br/>conteneur − pistes"]
+  b2 --> b3
+  b3 --> b4{"m2ts sans<br/>langue ?"}
+  b4 -->|oui| b5["Langues par<br/>mkvmerge -J"]
+  b4 -->|non| b6{"Sous-titre<br/>WebVTT brut ?"}
+  b5 --> b6
+  b6 -->|oui| b7["Refait en SRT"]
+  b6 -->|non| b8{"HEVC sans<br/>VPS/SPS/PPS ?"}
+  b7 --> b8
+  b8 -->|oui| b9["parametres_<br/>hors_entete"]
+  b8 -->|non| b10["HDR10 et profil<br/>Dolby Vision lus"]
+  b9 --> b10
+  b10 --> b11{"SD sans SAR<br/>fiable ?"}
+  b11 -->|oui| b12["SAR estimé<br/>4:3, 16:9 ou<br/>indéterminé"]
+  b11 -->|non| b13{"≤ 576 lignes,<br/>25 / 29,97 i/s ?"}
+  b12 --> b13
+  b13 -->|oui| b14{"idet : peigne<br/>sous 10 % ?"}
+  b14 -->|non| b15{"fieldmatch :<br/>≤ 15 % ?"}
+  b14 -->|oui| b16["PROGRESSIF"]
+  b15 -->|oui| b17["TELECINE"]
+  b15 -->|non| b18["ENTRELACE"]
+  b13 -->|non| b19(["VideoInfo"])
+  b16 & b17 & b18 --> b19
+  class b1,b4,b6,b8,b11,b13,b14,b15 test
+  class b19 ok
+"""),
+    ("3 · Vidéo : agrandissement et cadre · 4.1, 4.2", """
+flowchart TB
+  c1{"Agrandissement<br/>demandé ?"} -->|oui| c2{"Source SD ?"}
+  c2 -->|oui| c3{"palier_cible"}
+  c3 -->|agrandir| c4{"Refus ? HDR,<br/>libplacebo, pilote,<br/>Vulkan"}
+  c4 -->|non| c5(["Super-résolution<br/>1080p HEVC 2 500k<br/>480p, 720p H.264"])
+  c1 -->|non| c6
+  c2 -->|non| c6
+  c3 -->|"cadre 1080p,<br/>hors 1,2 à 2,7"| c6
+  c4 -->|oui| c6{"Cadre<br/>_resolve_limits"}
+  c6 --> c7["4K + keep_4k : natif<br/>4K : 1080p<br/>≈ 1080p : natif<br/>reste : 720p"]
+  c7 --> c8{"Dolby<br/>Vision ?"}
+  c8 -->|oui| c9["dv_action : dv,<br/>hdr10 ou sdr"]
+  c8 -->|non| c10{"Profil 5 sans<br/>libplacebo ?"}
+  c9 --> c10
+  c10 -->|oui| c11(["SKIP"])
+  c10 -->|non| c12["Base : H.264 sous<br/>1080 hors HDR,<br/>sinon HEVC"]
+  c12 --> c13{"dv_action DV<br/>et HEVC ?"}
+  c13 -->|oui| c14{"peut_reencoder<br/>_en_dv ?"}
+  c14 -->|oui| c15["ENCODE_DV"]
+  c14 -->|non| c16["Vidéo recopiée"]
+  c13 -->|non| c17(["Cas 1 à 3"])
+  c15 & c16 --> c17
+  class c1,c2,c3,c4,c6,c8,c10,c13,c14 test
+  class c5,c12 enc
+  class c9,c15,c16 dv
+  class c11 off
+"""),
+    ("4 · Vidéo : cas 1 à 3 · 4.3", """
+flowchart TB
+  d1{"1 bis · débit<br/>inconnu ?"} -->|oui| d2(["Réencodage<br/>au débit cible"])
+  d1 -->|non| d3{"1 ter · H.264,<br/>convert_h264 ?"}
+  d3 -->|oui| d4(["HEVC à 0,70<br/>à 0,85 × source,<br/>borné"])
+  d3 -->|non| d5{"1 · débit > cible<br/>+ 10 % ?"}
+  d5 -->|oui| d6(["Réencodage<br/>au débit cible"])
+  d5 -->|non| d7{"2 · au-delà<br/>du cadre ?"}
+  d7 -->|oui| d8(["Réduction au cadre<br/>4K : 0,85 × source,<br/>borné"])
+  d7 -->|non| d9{"3 · ni h264<br/>ni hevc ?"}
+  d9 -->|oui| d10(["Réencodage<br/>débit source"])
+  d9 -->|non| d11{"HDR10 voulu,<br/>RPU retirable ?"}
+  d11 -->|oui| d12(["STRIP_DV"])
+  d11 -->|non| d13(["SKIP"])
+  class d1,d3,d5,d7,d9,d11 test
+  class d2,d4,d6,d8,d10 enc
+  class d12 dv
+  class d13 off
+"""),
+    ("5 · Audio : sélection · 5.1", """
+flowchart TB
+  e1{"Codec<br/>unknown ?"} -->|oui| e2(["Exclue"])
+  e1 -->|non| e3{"Sélection<br/>manuelle ?"}
+  e3 -->|oui| e4{"Cochée ?"}
+  e4 -->|non| e2
+  e4 -->|oui| e9
+  e3 -->|non| e5{"copier_pistes ?"}
+  e5 -->|oui| e9
+  e5 -->|non| e6{"Paire HD<br/>+ cœur ?"}
+  e6 -->|"HD sans preserve,<br/>cœur avec"| e2
+  e6 -->|sinon| e7{"Piste<br/>originale ?"}
+  e7 -->|oui| e9
+  e7 -->|non| e8{"Langue déclarée<br/>et non voulue ?"}
+  e8 -->|oui| e2
+  e8 -->|non| e9(["Retenue"])
+  class e1,e3,e4,e5,e6,e7,e8 test
+  class e2 off
+  class e9 ok
+"""),
+    ("6 · Audio : codec et secours · 5.2, 5.3", """
+flowchart TB
+  f1{"copier_pistes ?"} -->|oui| f2["COPY"]
+  f1 -->|non| f3{"Sans<br/>perte ?"}
+  f3 -->|oui| f4{"preserve_<br/>hd_audio ?"}
+  f4 -->|oui| f2
+  f3 -->|non| f5{"AAC, AC3, E-AC3<br/>compatibles ?"}
+  f5 -->|oui| f2
+  f4 -->|non| f6
+  f5 -->|non| f6{"TrueHD, DTS<br/>vers AC3 / E-AC3 ?"}
+  f6 -->|oui| f7["Débit source,<br/>640k / 1 024k max"]
+  f6 -->|non| f8{"Canaux ?"}
+  f8 -->|1, 2| f9["AAC"]
+  f8 -->|3 et +| f10["AC3 / E-AC3<br/>7.1 → 5.1"]
+  f2 & f7 & f9 & f10 --> f11{"Secours AAC ?<br/>sortie non AAC,<br/>pas d'AAC de<br/>même langue"}
+  f11 -->|oui| f12(["AAC stéréo<br/>avant, par défaut"])
+  f11 -->|non| f13(["Pas de secours"])
+  class f1,f3,f4,f5,f6,f8,f11 test
+  class f2 ok
+  class f7,f9,f10,f12 enc
+  class f13 off
+"""),
+    ("7 · Sous-titres et remux · 6.1, 6.2", """
+flowchart TB
+  g1{"Sélection<br/>manuelle ?"} -->|oui| g6
+  g1 -->|non| g2{"Télétexte ?"}
+  g2 -->|oui| g3(["Écarté"])
+  g2 -->|non| g4{"copier_pistes ?"}
+  g4 -->|oui| g10
+  g4 -->|non| g5{"Langue non voulue<br/>ou image doublée<br/>par un texte ?"}
+  g5 -->|oui| g3
+  g5 -->|non| g6["Retenu"]
+  g6 --> g7{"PGS, VobSub fr/en<br/>et seconv ?"}
+  g7 -->|oui| g8["SRT par OCR"]
+  g7 -->|non| g9{"ASS et<br/>ass_to_srt ?"}
+  g9 -->|oui| g11["SRT converti,<br/>+ ASS si gardé"]
+  g9 -->|non| g10["Tel quel"]
+  g8 & g10 & g11 --> g12{"Motif de remux ?<br/>audio, secours, PGS,<br/>OCR, ASS, SAR"}
+  g12 -->|"SKIP, oui"| g13(["REMUX"])
+  g12 -->|"REMUX, non"| g14(["Décision<br/>vidéo refaite"])
+  g12 -->|sinon| g15(["Inchangée"])
+  class g1,g2,g4,g5,g7,g9,g12 test
+  class g3,g15 off
+  class g6,g8,g10,g11,g13 ok
+"""),
+    ("8 · Conteneur et nom · 6.3, 7", """
+flowchart TB
+  h1{"container<br/>= mkv ?"} -->|oui| h2["MKV"]
+  h1 -->|non| h3{"STRIP_DV profil 7,<br/>sans perte copié<br/>ou greffe MKV ?"}
+  h3 -->|oui| h2
+  h3 -->|non| h4{"Image ou ASS<br/>restant ?"}
+  h4 -->|oui| h2
+  h4 -->|non| h5["MP4"]
+  h2 & h5 --> h6["Nom : marques,<br/>groupe, définition,<br/>codec dépassés<br/>retirés"]
+  h6 --> h7["HDR, audio,<br/>agrandissement<br/>réécrits"]
+  h7 --> h8["Suffixe .hevc-iris,<br/>.dv-iris, .remux-iris…"]
+  h8 --> h9{"Collision ?"}
+  h9 -->|oui| h10["Numéroté (2)"]
+  h9 -->|non| h11(["Nom figé"])
+  h10 --> h11
+  class h1,h3,h4,h9 test
+  class h2,h5,h11 ok
+"""),
+    ("9 · Aiguillage · 8.1, 8.2, 8.4", """
+flowchart TB
+  i1{"SKIP sans<br/>greffe ?"} -->|oui| i2(["Ignoré"])
+  i1 -->|non| i3{"SKIP<br/>+ greffes ?"}
+  i3 -->|oui| i4(["Mux mkvmerge"])
+  i3 -->|non| i5{"Titre de<br/>disque ?"}
+  i5 -->|oui| i6{"DV, ou<br/>extraction KO ?"}
+  i6 -->|oui| i7(["Erreur"])
+  i6 -->|non| i8
+  i5 -->|non| i8{"Dolby<br/>Vision ?"}
+  i8 -->|STRIP_DV| i9(["dovi_tool remove<br/>.hdr10-iris"])
+  i8 -->|ENCODE_DV| i10(["RPU extrait,<br/>réinjecté, .dv-iris"])
+  i8 -->|non| i11{"Greffe<br/>étirée ?"}
+  i11 -->|oui| i12{"Mux préalable<br/>réussi ?"}
+  i12 -->|non| i7
+  i12 -->|oui| i13
+  i11 -->|non| i13["Passe audio, porteur<br/>MKV, sous-titres<br/>refaits si besoin"]
+  i13 --> i14(["build_command"])
+  class i1,i3,i5,i6,i8,i11,i12 test
+  class i2 off
+  class i4 ok
+  class i7 err
+  class i9,i10 dv
+"""),
+    ("10 · Commande ffmpeg · 9, 8.3", """
+flowchart TB
+  j1{"Exécutable"} -->|"agrandir, profil 5,<br/>SDR Vulkan OK"| j2["ffmpeg à<br/>libplacebo"]
+  j1 -->|sinon| j3["ffmpeg<br/>principal"]
+  j2 & j3 --> j4["Décodage :<br/>tout-carte, -hwaccel<br/>ou processeur"]
+  j4 --> j5{"Mode<br/>vidéo"}
+  j5 -->|"DV gardé,<br/>REMUX"| j6["-c:v copy"]
+  j5 -->|hdr10_quality| j7["libx265"]
+  j5 -->|standard| j8["Filtres :<br/>désentrelacement,<br/>SAR, scale, tonemap"]
+  j8 --> j9["NVENC ou libx265<br/>10 bits si HDR"]
+  j6 & j7 & j9 --> j10{"Code 0 ?"}
+  j10 -->|non| j11{"Tout-carte,<br/>1re fois ?"}
+  j11 -->|oui| j12["Relance, filtres<br/>au processeur"]
+  j12 --> j10
+  j11 -->|non| j13(["Contrôle"])
+  j10 -->|oui| j13
+  class j1,j5,j10,j11 test
+  class j6 ok
+  class j7,j8,j9,j12 enc
+"""),
+    ("11 · Contrôle et fin · 10", """
+flowchart TB
+  k1{"Sortie lisible,<br/>durée et pistes<br/>audio complètes ?"} -->|non| k2["Échec : sortie<br/>partielle effacée"]
+  k1 -->|oui| k3["Succès"]
+  k3 --> k4{"Suppression choisie,<br/>non passé par S,<br/>hors disque ?"}
+  k4 -->|oui| k5["Source supprimée<br/>+ .nfo, images"]
+  k4 -->|non| k6["Source gardée"]
+  k2 & k5 & k6 --> k7["Intermédiaires<br/>effacés"]
+  k7 --> k8(["Fichier suivant"])
+  class k1,k4 test
+  class k2 err
+  class k3,k5 ok
+  class k6 off
+"""),
+]
+
+
 # ─── Rendu HTML ───────────────────────────────────────────────────────────────
 
 def e(t):
@@ -959,6 +1216,149 @@ def construire_html(date_doc: str) -> str:
     return doc
 
 
+CSS_A3 = """
+@page { size: A3 landscape; margin: 9mm 11mm 9mm 11mm;
+  @bottom-left { content: none; } @bottom-right { content: none; } }
+.page.a3 { width: 398mm; height: 278mm; break-after: auto; }
+.a3 .action { font-size: 15pt; }
+.a3 .run { margin-bottom: 2mm; padding-bottom: 1.5mm; }
+.a3 .sub { margin-bottom: 2mm; }
+.a3 .grille { flex: 1 1 auto; min-height: 0; border-top: 1.5pt solid var(--navy); padding-top: 2.5mm; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: space-between; gap: 0 1.8mm; overflow: hidden; }
+.a3 .coupure { flex-basis: 100%; height: 0; }
+.a3 .bloc { margin-bottom: 1.8mm; background: #F6F8FB; border: 0.5pt solid #B7C3CF; border-radius: 1.5mm; padding: 1mm 1.2mm 1.2mm; display: flex; flex-direction: column; align-items: center; }
+.a3 .bloc h3 { align-self: stretch; display: flex; justify-content: space-between; gap: 3mm; margin: 0; font-size: 8pt; line-height: 1.2; color: var(--navy); white-space: nowrap; }
+.a3 .bloc .p { align-self: stretch; margin: 0 0 1mm; font-size: 7pt; line-height: 1.2; color: var(--grey); white-space: nowrap; }
+.a3 .bloc h3 .s { color: var(--blue); }
+.a3 .bloc pre.mermaid { margin: 0; font-family: Arial, sans-serif; }
+.a3 .bloc svg { display: block; }
+.a3 .bas { display: flex; justify-content: space-between; align-items: flex-end; gap: 8mm; margin-top: 1.5mm; }
+.a3 .legend .lg { gap: 2mm; }
+.a3 .legend { display: flex; flex-wrap: wrap; gap: 1.5mm 6mm; margin: 0; font-size: 8pt; }
+.a3 .sw { width: 6mm; height: 3.5mm; border-width: 1pt; }
+.a3 .source { margin: 0; text-align: right; }
+"""
+
+# Une échelle commune à tous les blocs : la plus grande qui laisse les blocs,
+# rangés dans l'ordre en rangées successives, tenir dans la grille.
+JS_A3 = r"""
+mermaid.initialize({
+  startOnLoad: false, securityLevel: 'loose', theme: 'base',
+  themeVariables: { fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '15px',
+    primaryColor: '#F4F6F9', primaryBorderColor: '#8DA0B3', primaryTextColor: '#051C2C',
+    lineColor: '#051C2C', edgeLabelBackground: '#FFFFFF', tertiaryColor: '#FFFFFF' },
+  flowchart: { htmlLabels: true, curve: 'basis', nodeSpacing: 8, rankSpacing: 13,
+               padding: 5, useMaxWidth: false, diagramPadding: 2 }
+});
+window.__fit = [];
+(async () => {
+  await mermaid.run({ querySelector: 'pre.mermaid' });
+  const grille = document.querySelector('.grille');
+  const cs = getComputedStyle(grille);
+  const W = grille.clientWidth, H = grille.clientHeight - parseFloat(cs.paddingTop) - 2;
+  const gx = parseFloat(cs.columnGap);
+  const gy = parseFloat(getComputedStyle(grille.querySelector('.bloc')).marginBottom);
+  // Chaque bloc est dessiné deux fois, de haut en bas et de gauche à droite.
+  const blocs = [...grille.querySelectorAll('.bloc')].map((b) => {
+    const h3 = b.querySelector('h3');
+    const bs = getComputedStyle(b);
+    const px = parseFloat(bs.paddingLeft) + parseFloat(bs.paddingRight) + 2;
+    // Titre sur deux lignes qui ne se replient pas : hauteur fixe, largeur plancher.
+    const p = b.querySelector('.p');
+    const py = parseFloat(bs.paddingTop) + parseFloat(bs.paddingBottom) + 2 + h3.offsetHeight + p.offsetHeight + parseFloat(getComputedStyle(p).marginBottom);
+    // Largeur du contenu, pas de la boîte (étirée tant que le bloc n'a pas de largeur).
+    const largeur = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+    const tw = Math.max([...h3.children].reduce((t, c) => t + largeur(c), 0) + parseFloat(getComputedStyle(h3).columnGap || 0), largeur(p)) + px + 1;
+    const vues = [...b.querySelectorAll('svg')].map((svg) => ({ svg, w: svg.viewBox.baseVal.width, h: svg.viewBox.baseVal.height }));
+    return { b, vues, px, py, tw };
+  });
+  // Coupures de rangées au mieux (et non au plus tôt) : hauteur totale minimale.
+  const tient = (s, choix, coupures) => {
+    const n = blocs.length;
+    const dims = blocs.map((k, i) => { const v = k.vues[choix[i]]; return [Math.max(v.w * s + k.px, k.tw), v.h * s + k.py]; });
+    const mini = new Array(n + 1).fill(Infinity), suite = new Array(n + 1).fill(n);
+    mini[n] = -gy;
+    for (let i = n - 1; i >= 0; i--) {
+      let x = -gx, rang = 0;
+      for (let j = i; j < n; j++) {
+        x += dims[j][0] + gx;
+        if (x > W) break;
+        rang = Math.max(rang, dims[j][1]);
+        if (rang + gy + mini[j + 1] < mini[i]) { mini[i] = rang + gy + mini[j + 1]; suite[i] = j + 1; }
+      }
+    }
+    if (coupures) { for (let i = suite[0]; i < n; i = suite[i]) coupures.push(i); }
+    return mini[0] <= H;
+  };
+  const echelle = (choix) => {
+    let bas = 0.05, haut = 2.0;
+    for (let i = 0; i < 30; i++) { const m = (bas + haut) / 2; if (tient(m, choix)) bas = m; else haut = m; }
+    return bas;
+  };
+  let s = 0, meilleur = null;
+  for (let masque = 0; masque < (1 << blocs.length); masque++) {
+    const choix = blocs.map((_, i) => (masque >> i) & 1);
+    const e = echelle(choix);
+    if (e > s + 1e-4) { s = e; meilleur = choix; }
+  }
+  const coupures = [];
+  tient(s, meilleur, coupures);
+  for (const i of coupures) {
+    const c = document.createElement('div');
+    c.className = 'coupure';
+    grille.insertBefore(c, blocs[i].b);
+  }
+  blocs.forEach((k, i) => {
+    k.vues.forEach((v, j) => { v.svg.closest('pre').style.display = j === meilleur[i] ? '' : 'none'; });
+    const v = k.vues[meilleur[i]];
+    v.svg.style.maxWidth = 'none';
+    v.svg.setAttribute('width', (v.w * s).toFixed(1));
+    v.svg.setAttribute('height', (v.h * s).toFixed(1));
+    k.b.style.width = Math.max(v.w * s + k.px, k.tw).toFixed(1) + 'px';
+  });
+  window.__fit.push({ num: "Vue d'ensemble A3", echelle: +s.toFixed(3), corps_pt: +(15 * s * 0.75).toFixed(2),
+    sens: meilleur.map((c) => (c ? 'LR' : 'TB')).join(' ') });
+  document.body.setAttribute('data-ready', '1');
+})().catch((err) => { window.__fit = { erreur: String(err && err.message || err) }; })
+  .finally(() => fetch('/pret', { method: 'POST', body: JSON.stringify(window.__fit) }));
+"""
+
+
+def bloc_a3(i, titre, mermaid):
+    num, nom, pieces = titre.split(" · ")
+    suite = f'<span class="s">→ {i + 2}</span>' if i + 1 < len(A3_BLOCS) else ""
+    source_m = re.sub(r'(\b\w+)\{"(.*?)"\}', r'\1{{"\2"}}', mermaid.strip("\n"))
+    # Deux vues du même bloc ; la page garde celle qui laisse la plus grande échelle.
+    vues = "".join(
+        f'<pre class="mermaid">{e(source_m.replace("flowchart TB", "flowchart " + sens, 1) + chr(10) + CLASSES)}</pre>'
+        for sens in ("TB", "LR"))
+    return (f'<div class="bloc"><h3><span>{e(num)} · {e(nom)}</span>{suite}</h3>'
+            f'<p class="p">pièces {e(pieces)}</p>{vues}</div>')
+
+
+def construire_html_a3(date_doc: str) -> str:
+    """La vue d'ensemble seule, sur une page A3 paysage."""
+    blocs = "\n".join(bloc_a3(i, t, m) for i, (t, m) in enumerate(A3_BLOCS))
+    return f"""<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>IRIS Encode — Arbre de décision, vue d'ensemble A3</title>
+<style>{CSS}{CSS_A3}</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+</head><body>
+<img src="/attendre" alt="" style="display:none">
+<section class="page a3">
+  <div class="run"><span>IRIS Encode · Arbre de décision · vue d'ensemble</span><span>Version analysée {RELEVE} · {date_doc}</span></div>
+  <h2 class="action">{e(A3_TITRE)}</h2>
+  <p class="sub">{e(A3_SOUS_TITRE)}</p>
+  <div class="grille">
+{blocs}
+  </div>
+  <div class="bas">
+    <div class="legend">{legende()}</div>
+    <p class="source"><b>Source :</b> code IRIS Encode v{RELEVE} · détail et numéros de ligne : <code>IRIS_Encode_arbre_de_decision_v{RELEVE}.pdf</code></p>
+  </div>
+</section>
+<script>{JS_A3}</script>
+</body></html>"""
 
 
 # ─── Impression ───────────────────────────────────────────────────────────────
@@ -1076,8 +1476,15 @@ def main(argv: list[str]) -> int:
               "vérifier les pièces contre le code, puis relever RELEVE.")
 
     aujourd_hui = date.today()
-    doc = construire_html(f"{MOIS[aujourd_hui.month - 1].capitalize()} {aujourd_hui.year}")
-    sortie = RACINE / f"IRIS_Encode_arbre_de_decision_v{RELEVE}.pdf"
+    date_doc = f"{MOIS[aujourd_hui.month - 1].capitalize()} {aujourd_hui.year}"
+    if "--a3" in argv:
+        doc = construire_html_a3(date_doc)
+        sortie = RACINE / f"IRIS_Encode_arbre_de_decision_A3_v{RELEVE}.pdf"
+        corps_min = CORPS_MIN_A3_PT
+    else:
+        doc = construire_html(date_doc)
+        sortie = RACINE / f"IRIS_Encode_arbre_de_decision_v{RELEVE}.pdf"
+        corps_min = CORPS_MIN_PT
     if garder_html:
         sortie.with_suffix(".html").write_text(doc, encoding="utf-8")
 
@@ -1088,11 +1495,11 @@ def main(argv: list[str]) -> int:
     if isinstance(rapport, dict) and "erreur" in rapport:
         print(f"✗ Rendu Mermaid en échec : {rapport['erreur']}")
         return 1
-    petits = [r for r in rapport if r["corps_pt"] < CORPS_MIN_PT]
-    print(f"✓ {sortie.name} : {len(PIECES)} pièces, corps des diagrammes "
+    petits = [r for r in rapport if r["corps_pt"] < corps_min]
+    print(f"✓ {sortie.name} : {len(rapport)} schéma(s), corps "
           f"{min(r['corps_pt'] for r in rapport)} à {max(r['corps_pt'] for r in rapport)} pt")
     for r in petits:
-        print(f"⚠ {r['num']} : {r['corps_pt']} pt, sous {CORPS_MIN_PT} — découper la pièce")
+        print(f"⚠ {r['num']} : {r['corps_pt']} pt, sous {corps_min} — découper ou condenser")
     return 0 if not petits else 2
 
 

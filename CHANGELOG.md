@@ -1,5 +1,25 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.29] — 2026-12-05
+
+### Documentation : vue d'ensemble A3 de l'arbre de décision
+
+- **`python outils/arbre_decision.py --a3`** produit
+  `IRIS_Encode_arbre_de_decision_A3_v<RELEVE>.pdf` : tout l'arbre sur une
+  seule page A3 paysage. Les 22 pièces du document A4 sont condensées en
+  onze blocs numérotés (lancement et entrée, analyse, vidéo en deux temps,
+  audio en deux temps, sous-titres et remux, conteneur et nom, aiguillage,
+  commande ffmpeg, contrôle). Chaque test est gardé, les libellés sont
+  raccourcis, les seuils et exceptions renvoient aux pièces citées dans
+  l'en-tête de chaque bloc.
+- **Mise en page calculée** : chaque bloc est dessiné de haut en bas et de
+  gauche à droite ; la page retient, parmi toutes les combinaisons,
+  l'orientation et les coupures de rangées qui donnent la plus grande échelle
+  commune. Corps obtenu au relevé 0.9.3.27 : 5,4 pt (alerte sous 5 pt,
+  code 2). Les blocs sont écrits à la main, à revoir avec les pièces.
+- Document A4 inchangé (`RELEVE` reste 0.9.3.27). Aucun changement de code
+  de l'application.
+
 ## [v0.9.3.28] — 2026-12-05
 
 ### Documentation : schéma de la chaîne de diffusion

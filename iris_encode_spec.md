@@ -1,6 +1,6 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.28 — document de référence courant
+**Version** : 0.9.3.29 — document de référence courant
 **Date** : 2026-12-05
 **Statut** : stable
 
@@ -72,7 +72,7 @@ iris_encode/
 │   ├── glossaire.fr.csv          ← glossaire anglais → français (importable dans Weblate)
 │   └── fr/LC_MESSAGES/           ← iris_encode.po (traduction) et .mo (compilé, versionné)
 ├── outils/
-│   ├── arbre_decision.py         ← document PDF de l'arbre de décision (Edge ou Chrome)
+│   ├── arbre_decision.py         ← PDF de l'arbre de décision, A4 par pièces ou vue d'ensemble A3 (--a3)
 │   └── i18n.py                   ← extraction, mise à jour, compilation (développement)
 ├── tui/
 │   ├── app.py                    ← application Textual principale
@@ -4889,6 +4889,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.29 | 2026-12-05 | **Vue d'ensemble A3 de l'arbre de décision** (outil de documentation, aucun code de l'application) : `outils/arbre_decision.py --a3` produit `IRIS_Encode_arbre_de_decision_A3_v<RELEVE>.pdf`, les 22 pièces condensées en onze blocs sur une page A3 paysage ; chaque bloc est dessiné dans les deux sens et la page retient l'orientation et les coupures de rangées qui donnent la plus grande échelle commune (5,4 pt au relevé 0.9.3.27, alerte sous 5 pt) |
 | 0.9.3.28 | 2026-12-05 | **Schéma de la chaîne de diffusion** (documentation seule, aucun code) : `docs/img/chaine_diffusion_fr.svg` / `_en.svg`, affiché dans les README et dans la synthèse `chaine-de-diffusion` du wiki ; le wiki suit le serveur Jellyfin, qui transcode désormais sur le GPU |
 | 0.9.3.27 | 2026-12-04 | **Preset Anime** (§ 6, § 6.1, § 8.6, § 12.0, IE-210) : preset `anime` livré après `serie_4k`, débits de Série (banc du 2026-12-04), audio `fre` / `jpn` / `eng` ; `ass_keep_original` : chaque ASS de dialogue converti sort en SRT, avec les drapeaux de la piste, suivi de l'ASS d'origine sans « défaut », polices gardées, « → SRT + ASS » à l'écran, case du formulaire ; un preset livré nouveau (`PRESETS_AJOUTES`) est ajouté **une fois** à un `profiles.toml` existant, à sa place, et annoncé — la liste des presets proposés vit dans `config.toml` (`[app] presets_proposes`), un preset supprimé ne revient pas · `tests/test_preset_anime.py`, `test_ass_srt.py` |
 | 0.9.3.26 | 2026-12-04 | **Débits du futur profil Anime mesurés** (documentation seule, aucun code) : `docs/determination-debit.md` / `.fr.md` § 5, `docs/conception-debits.md` § 12, courbes `docs/img/paliers_anime_*.svg` · paliers retenus = ceux du profil Série (1080p 2 000 / 2 500 / 3 500k, 720p 1 500 / 2 000 / 2 500k) |

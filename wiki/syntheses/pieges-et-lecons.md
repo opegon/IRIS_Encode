@@ -1,7 +1,8 @@
 ---
 type: synthese
-maj: 2026-11-24
+maj: 2026-12-09
 sources:
+  - "[[source-2026-12-09-sous-titre-long]]"
   - "[[source-2026-10-29-fichier-colle]]"
   - "[[source-2026-10-06-sar-scale]]"
   - "[[source-2026-10-04-mov-text]]"
@@ -68,6 +69,7 @@ une ligne de moins dans une liste.
 | Morceau d'audio présent deux fois | points d'insertion non croissants | [[synchronisation|Synchronisation]] |
 | Piste alignée refusée | saillance comparée entre ratios | [[synchronisation|Synchronisation]] |
 | Sous-titre forcé affiché dès les premières images (MP4) | silence de plus de 2 147 s dans une piste `mov_text` *(mesuré, v0.8.9.62)* | [[sous-titres#Long silence en MP4|Sous-titres]] |
+| Sortie MP4 complète effacée, « en erreur », rien au journal (v0.9.3.29) | durée attendue prise au conteneur, allongée par un sous-titre qui finit après l'image ; le MP4 ne compte que l'image et le son *(mesuré, IE-211)* | [[sous-titres#Sous-titre plus long que l'image|Sous-titres]] |
 | Sous-titres affichés d'office | drapeau par défaut posé par mkvmerge | [[sous-titres|Sous-titres]] |
 | L'interface perd des frappes | sous-processus héritant du `stdin` du terminal | [[sous-processus]] |
 | Barre de progression figée | deux tubes, un seul lu | [[sous-processus]] |

@@ -83,6 +83,7 @@ ingestion. Conventions et opérations : [[SCHEMA]]. Historique : [[log]].
 | [[source-2026-11-08-yt-dlp-ejs]] | yt-dlp : moteur JavaScript requis pour YouTube (Deno par défaut), scripts inclus dans l'exe ; releases et empreintes de première installation |
 | [[source-2026-11-13-revue]] | Revue du 2026-11-13 : Matroska refuse un `mov_text` recopié, `.srt` UTF-16 pris pour du cp1252, `idet` sur une mire progressive (ffmpeg 6.1.1) |
 | [[source-2026-12-05-transcodage-gpu]] | Le serveur Jellyfin transcode sur le GPU (×1,6 à ×8,9) ; un PGS incrusté en 4K reste intenable (×0,06 à ×0,9) ; schéma de la chaîne repris dans `docs/img/` |
+| [[source-2026-12-09-sous-titre-long]] | Un sous-titre qui finit après l'image allonge le conteneur ; la sortie MP4, qui ne le compte pas, passait pour écourtée et était effacée |
 | [[source-2026-11-13-transcodekiller]] | Sortie IRIS « qui plante » dans Chrome : remux HLS (E-AC3 non lu) tué par le greffon TranscodeKiller du serveur, ffmpeg sans erreur |
 | [[source-2026-11-13-sous-titres-81]] | Les deux relevés de la revue rejoués en ffmpeg 8.1.2 : `-c:s:N srt` pour un `mov_text` vers MKV, UTF-16 à BOM lu seul ; mkvmerge non concerné |
 | [[source-2026-10-04-localisation]] | Audit de localisation et décisions de l'utilisateur : politique de traduction, glossaire |
@@ -144,3 +145,4 @@ ingestion. Conventions et opérations : [[SCHEMA]]. Historique : [[log]].
 | [[2026-12-03-sdr-metadonnees-hdr]] | Sorties SDR d'une source fabriquée et de deux DV réelles : mastering et CLL gardés, retirés par `sidedata` (NVENC, libx265, MKV, MP4) |
 | [[2026-11-29-cadence-declaree-fausse]] | MKV déclarant 200 i/s pour 25 : `hevc_nvenc` sort à 1/8 du débit cible ; `-r` corrige (IE-209) |
 | [[2026-12-05-transcodage-gpu-serveur]] | Serveur Jellyfin : GPU donné à la VM, chaîne NVDEC → `tonemap_cuda` → NVENC, mesures avec et sans PGS incrusté en 4K, essai NVENC sous pilote 620 |
+| [[2026-12-09-sous-titre-plus-long-que-l-image]] | Trois épisodes à sous-titre plus long que l'image : durées des pistes, remux MP4, verdict du contrôle de sortie avant et après IE-211 |

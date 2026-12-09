@@ -44,7 +44,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 
 # Version du code sur laquelle le contenu des pièces a été relevé et vérifié.
-RELEVE = "0.9.3.27"
+RELEVE = "0.9.3.30"
 
 # Corps minimal accepté pour le texte d'un diagramme, une fois mis à l'échelle.
 CORPS_MIN_PT = 7.5
@@ -195,7 +195,7 @@ flowchart TD
        "Un tag BPS qui dépasse le débit du conteneur est périmé (recopié par ffmpeg sans recalcul) et écarté.",
        "Une piste dont le débit reste introuvable ne retire rien : le résultat penche vers le réencodage.",
        "En-tête HEVC sans paramètres : fréquent sur les WEB-DL issus de hev1, les paramètres n'étant que dans le flux. Recopié tel quel en MP4 hvc1, il donnait un fichier illisible (IE-205)."],
-      "core/scanner.py (_video_bitrate, _codec_annexe_b, _completer_langues, _reconnaitre_webvtt_brut, _hdr10_metadata, :1066 parametres_hors_entete)")
+      "core/scanner.py (_video_bitrate, _codec_annexe_b, _completer_langues, _reconnaitre_webvtt_brut, _hdr10_metadata, :1094 parametres_hors_entete)")
 
 piece("Entrée et analyse", "3.3", "port",
       "Les sources SD sont mesurées : proportion d'image et entrelacement",
@@ -703,7 +703,7 @@ piece("Contrôle et fin", "10", "port",
 flowchart TD
   R(["Fin du processus"]) --> C0{"Code 0 ?"}
   C0 -->|non| KO
-  C0 -->|oui| C1{"Sortie présente,<br/>non vide, lisible<br/>par ffprobe, de la<br/>durée attendue ?"}
+  C0 -->|oui| C1{"Sortie présente,<br/>non vide, lisible<br/>par ffprobe, de la<br/>durée de l'image<br/>et du son ?"}
   C1 -->|non| KO
   C1 -->|oui| C2{"Chaque piste audio<br/>≥ 1/10 de la durée ?"}
   C2 -->|non| KO["Échec · sortie partielle<br/>effacée · cause diagnostiquée"]
@@ -725,9 +725,10 @@ flowchart TD
 """,
       ["ffmpeg peut rendre un code nul avec une piste audio amputée : le contrôle relit la sortie.",
        "Une sortie que ffprobe refuse d'ouvrir est un échec et la source reste (IE-205) ; un ffprobe absent ou une durée illisible ne font pas échouer.",
+       "Durée attendue : la plus longue piste vidéo ou audio de la source, jamais au-delà du conteneur (IE-211) ; un sous-titre qui finit après l'image ne l'allonge plus, et une sortie MP4 complète n'est plus jugée écourtée.",
        "Suppression choisie : X à l'accueil pour la session (confirmée, jamais écrite), ou le choix par fichier de l'écran Pistes, qui l'emporte.",
        "Les intermédiaires (audio à part, porteur, chapitres, SRT refaits, mux préalable) sont effacés dans tous les cas ; les pistes recalées seulement après un succès."],
-      "tui/screens/run.py:833-893 · :915 _supprimer_source · :896 _audio_vide · core/encoder.py:642 defaut_sortie")
+      "tui/screens/run.py:833-893 · :915 _supprimer_source · :896 _audio_vide · core/encoder.py:642 defaut_sortie · core/scanner.py:836 _duree_image_et_son")
 
 
 # ── Vue d'ensemble A3 (--a3) ──────────────────────────────────────────────────

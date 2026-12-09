@@ -1,7 +1,8 @@
 ---
 type: concept
-maj: 2026-12-05
+maj: 2026-12-09
 sources:
+  - "[[source-2026-12-09-sous-titre-long]]"
   - "[[source-2026-12-05-transcodage-gpu]]"
   - "[[source-2026-11-13-sous-titres-81]]"
   - "[[source-spec]]"
@@ -195,6 +196,17 @@ dont la première réplique arrive tard. *(mesuré, [[source-2026-10-04-mov-text
 IRIS passe ces pistes par un Matroska porteur où une réplique invisible
 (espace insécable, 1 ms) coupe chaque tranche de 1 800 s (v0.8.9.62,
 `core/sous_titres.py`).
+
+## Sous-titre plus long que l'image
+
+**Un sous-titre peut finir après l'image, et allonger d'autant le conteneur.**
+Matroska donne au fichier la durée de sa piste la plus longue : une à sept
+minutes de plus sur trois épisodes réels, dues à la dernière réplique d'une
+piste anglaise ou forcée. Le muxeur MP4 de ffmpeg donne au fichier la durée
+de l'image et du son ; la piste `mov_text` garde la sienne. *(mesuré,
+[[source-2026-12-09-sous-titre-long]])* Une durée attendue prise au conteneur
+faisait juger écourtée, puis effacer, une sortie MP4 complète : IRIS prend
+celle de l'image et du son (v0.9.3.30, IE-211).
 
 ## Langues
 

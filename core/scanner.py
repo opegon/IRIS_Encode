@@ -833,6 +833,30 @@ def _duration_tag(raw: str) -> float:
         return 0.0
 
 
+def _duree_image_et_son(streams: list[dict], conteneur: float) -> float:
+    """La durée de l'image et du son, sans les sous-titres (IE-211).
+
+    Celle du conteneur est celle de sa piste la plus longue : un sous-titre
+    qui finit après l'image l'allonge. Une sortie MP4, dont la durée ne compte
+    que l'image et le son, était alors jugée écourtée et effacée. La durée
+    d'une piste se lit dans ffprobe (MP4) ou dans l'étiquette `DURATION`
+    (Matroska) ; aucune lisible, ou plus longue que le conteneur, et c'est
+    celle du conteneur qui reste.
+    """
+    durees = []
+    for s in streams:
+        if s.get("codec_type") not in ("video", "audio"):
+            continue
+        tags = {k.lower(): v for k, v in (s.get("tags") or {}).items()}
+        d = (_safe_float(s.get("duration"))
+             or _duration_tag(str(tags.get("duration", ""))))
+        if d > 0:
+            durees.append(d)
+    if durees and max(durees) < conteneur:
+        return max(durees)
+    return conteneur
+
+
 def _fraction(valeur: str, unite: int) -> Optional[int]:
     """« 35400/50000 » → la valeur exprimee dans l'unite voulue.
 
@@ -1077,7 +1101,7 @@ def scan(path: Path) -> VideoInfo:
     # devenait la cible d'un codec à convertir.
     bitrate = _video_bitrate(vid, streams, fmt)
 
-    duration    = _safe_float(fmt.get("duration"))
+    duration    = _duree_image_et_son(streams, _safe_float(fmt.get("duration")))
     frame_count = _safe_int(vid.get("nb_frames"))
 
     # Estimation frame_count si absent (duration × fps)

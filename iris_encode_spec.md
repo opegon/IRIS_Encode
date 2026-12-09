@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.29 — document de référence courant
-**Date** : 2026-12-05
+**Version** : 0.9.3.30 — document de référence courant
+**Date** : 2026-12-09
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -4134,7 +4134,13 @@ partout ailleurs elle ouvre ou valide, ici elle lançait l'encodage sans confirm
   **La sortie est contrôlée d'abord** (`encoder.defaut_sortie`, v0.9.2.7,
   CR-127), sur les trois chemins : présente, non vide, et d'une durée égale à
   celle de la source à la tolérance du collage près (`joiner.derive_duree` :
-  2 s ou 1 %). Sinon le fichier est en **ERREUR** et la source reste ; une
+  2 s ou 1 %). La durée de la source est celle de l'**image et du son**
+  (`scanner._duree_image_et_son`, v0.9.3.30, IE-211) : la plus longue des
+  pistes vidéo et audio, lue dans ffprobe ou dans l'étiquette Matroska
+  `DURATION`, jamais au-delà de celle du conteneur, qui reste quand aucune
+  n'est lisible. Celle du conteneur comptait un sous-titre finissant après
+  l'image : une sortie MP4, dont la durée l'ignore, passait pour écourtée
+  et était effacée. Sinon le fichier est en **ERREUR** et la source reste ; une
   durée absente ne fait pas échouer, mais un fichier que ffprobe refuse
   d'ouvrir, si (v0.9.3.14, IE-205 : ce refus passait pour une durée illisible,
   et la source d'un profil `delete_source` partait). Un code de retour nul de
@@ -4889,6 +4895,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.30 | 2026-12-09 | **La durée attendue ne compte plus les sous-titres** (§ 14.7, IE-211) : `scanner._duree_image_et_son` prend la plus longue des pistes vidéo et audio (ffprobe ou étiquette `DURATION`), bornée par celle du conteneur ; un sous-titre finissant une à sept minutes après l'image faisait juger écourtée, puis effacer, une sortie MP4 complète · `tests/test_duree_utile.py` |
 | 0.9.3.29 | 2026-12-05 | **Vue d'ensemble A3 de l'arbre de décision** (outil de documentation, aucun code de l'application) : `outils/arbre_decision.py --a3` produit `IRIS_Encode_arbre_de_decision_A3_v<RELEVE>.pdf`, les 22 pièces condensées en onze blocs sur une page A3 paysage ; chaque bloc est dessiné dans les deux sens et la page retient l'orientation et les coupures de rangées qui donnent la plus grande échelle commune (5,4 pt au relevé 0.9.3.27, alerte sous 5 pt) |
 | 0.9.3.28 | 2026-12-05 | **Schéma de la chaîne de diffusion** (documentation seule, aucun code) : `docs/img/chaine_diffusion_fr.svg` / `_en.svg`, affiché dans les README et dans la synthèse `chaine-de-diffusion` du wiki ; le wiki suit le serveur Jellyfin, qui transcode désormais sur le GPU |
 | 0.9.3.27 | 2026-12-04 | **Preset Anime** (§ 6, § 6.1, § 8.6, § 12.0, IE-210) : preset `anime` livré après `serie_4k`, débits de Série (banc du 2026-12-04), audio `fre` / `jpn` / `eng` ; `ass_keep_original` : chaque ASS de dialogue converti sort en SRT, avec les drapeaux de la piste, suivi de l'ASS d'origine sans « défaut », polices gardées, « → SRT + ASS » à l'écran, case du formulaire ; un preset livré nouveau (`PRESETS_AJOUTES`) est ajouté **une fois** à un `profiles.toml` existant, à sa place, et annoncé — la liste des presets proposés vit dans `config.toml` (`[app] presets_proposes`), un preset supprimé ne revient pas · `tests/test_preset_anime.py`, `test_ass_srt.py` |

@@ -1067,7 +1067,7 @@ msgstr[1] "profiles.toml illisible ({error}). Session tenue sur les {count} prof
 msgid "profiles.toml unreadable ({error}). Loading the built-in profile [{profile}]."
 msgstr "profiles.toml illisible ({error}). Chargement du profil [{profile}] intégré."
 
-#: core/scanner.py:1054
+#: core/scanner.py:1078
 msgid "no video stream"
 msgstr "aucun flux vidéo"
 

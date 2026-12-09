@@ -1,5 +1,33 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.30] — 2026-12-09
+
+### Correction : une sortie MP4 complète était effacée (IE-211)
+
+- **Symptôme** : des fichiers « en erreur » en sortie MP4, sans rien au
+  journal ; le MP4 écrit par ffmpeg disparaissait à la fin du traitement.
+  La source restait intacte.
+- **Cause** : la durée attendue était celle du conteneur source, c'est-à-dire
+  de sa piste la plus longue. Un sous-titre qui finit après l'image (de une à
+  sept minutes sur les trois épisodes rencontrés) l'allongeait. Le MP4 ne
+  compte que l'image et le son : le contrôle de sortie (`defaut_sortie`) le
+  jugeait écourté et l'effaçait. En sortie MKV, la durée inclut les
+  sous-titres, d'où un défaut limité au MP4.
+- **Correction** : au scan, la durée est celle de la plus longue piste vidéo
+  ou audio (`scanner._duree_image_et_son` : durée ffprobe, ou étiquette
+  Matroska `DURATION`), sans dépasser celle du conteneur, qui reste quand
+  aucune n'est lisible. La progression et le temps restant, qui partaient de
+  la même durée, sont justes aussi. Une sortie réellement écourtée est
+  toujours refusée.
+- `tests/test_duree_utile.py` ; vérifié de bout en bout sur l'épisode réel
+  (remux MP4 accepté, troncature simulée refusée).
+- Wiki : `sous-titres` (section « Sous-titre plus long que l'image »),
+  `pieges-et-lecons`, relevé du 2026-12-09.
+- **Arbre de décision relevé en 0.9.3.30** : la pièce 10 (contrôle de sortie)
+  teste la durée de l'image et du son, avec une note IE-211 ; référence de
+  ligne de `parametres_hors_entete` corrigée. PDF A4 et A3 régénérés, ceux de
+  la 0.9.3.27 supprimés.
+
 ## [v0.9.3.29] — 2026-12-05
 
 ### Documentation : vue d'ensemble A3 de l'arbre de décision

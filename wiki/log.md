@@ -863,3 +863,14 @@ corrigé dans [[chaine-de-diffusion]], [[jellyfin]] et [[sous-titres]]. Le GPU t
 le temps réel (×1,6 à ×8,9) ; un PGS incrusté en 4K ne le tient toujours pas
 (×0,06 à ×0,9). Relevé : [[2026-12-05-transcodage-gpu-serveur]] ; source :
 [[source-2026-12-05-transcodage-gpu]].
+
+## [2026-12-09] ingest | Sous-titre plus long que l'image, sortie MP4 effacée
+
+Trois épisodes rapportés « en erreur », rien au journal : leur sous-titre
+finit une à sept minutes après l'image, la durée du conteneur aussi. La
+sortie MP4, complète, ne compte que l'image et le son ; le contrôle de sortie
+la jugeait écourtée et l'effaçait. IE-211 livré en v0.9.3.30 : la durée
+attendue est celle de l'image et du son. Relevé :
+[[2026-12-09-sous-titre-plus-long-que-l-image]] ; source :
+[[source-2026-12-09-sous-titre-long]] ; pages mises à jour : [[sous-titres]],
+[[pieges-et-lecons]].

@@ -494,7 +494,7 @@ class FileDecision:
     video:             VideoDecision
     audio:             list[AudioDecision]  = field(default_factory=list)
     subtitle_indices:       list[int] | None = None  # None = tout garder
-    delete_source_override: bool | None      = None  # None = suivre profil
+    delete_source_override: bool | None      = None  # None = suivre la session
     external_tracks:   list["ExternalTrack"] = field(default_factory=list)
     # Fichier réellement donné à ffmpeg, quand il diffère de la source : c'est
     # le cas après un mux préalable, qu'une piste étirée impose. `info.path`

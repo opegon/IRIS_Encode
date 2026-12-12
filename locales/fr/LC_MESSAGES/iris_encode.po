@@ -5524,8 +5524,8 @@ msgid "dovi_tool missing"
 msgstr "dovi_tool absent"
 
 #: tui/screens/tracks.py:510
-msgid "(profile)"
-msgstr "(profil)"
+msgid "(session)"
+msgstr "(session)"
 
 #: tui/screens/tracks.py:549
 msgid "video modified"

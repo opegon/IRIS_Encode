@@ -246,7 +246,9 @@ déjà sous le palier. Reste à savoir **combien de débit garder**.
 
 **Règle retenue** (source H.264 de débit vidéo `s`) :
 
-- `s` < **3 000k** : fichier gardé tel quel ;
+- `s` < **3 000k** : pas de conversion ; le fichier est gardé tel quel, sauf
+  s'il dépasse le palier + 10 % : il est alors réencodé **au palier**, comme
+  toute autre source (2 800k → 2 500k en Série standard) ;
 - sinon : `cible = min(palier ; max(0,70 × s ; min(0,85 × s ; 4 250k)))`.
 
 Autrement dit : 0,85 × la source jusqu'à 5 Mb/s, 0,70 × au-delà, avec un
@@ -306,7 +308,7 @@ défaut : la frontière est entre 2,5 et 3 Mb/s. **Plancher retenu : 3 000k.**
 | SD (≤ 576 lignes) agrandie en 1080p | ≈ 2 500k |
 | 720p (et SD gardée native), au-dessus du palier + 10 % | palier 720p, en H.264 : films 2 000 / 3 000 / 4 000k, séries 1 500 / 2 000 / 2 500k ; pas d'agrandissement |
 | H.264 ≥ 1080p avec `convert_h264`, source ≥ 3 000k | `min(palier ; max(0,70 × s ; min(0,85 × s ; 4 250k)))` |
-| H.264 sous 3 000k | gardé tel quel |
+| H.264 sous 3 000k | gardé tel quel ; au palier s'il le dépasse de plus de 10 % (paliers 2 000 et 2 500k) |
 | Profil Anime | paliers du profil Série : 1080p 2 000 / 2 500 / 3 500k, 720p 1 500 / 2 000 / 2 500k |
 
 Hors conversion H.264, une source sous la cible + 10 % n'est jamais réencodée

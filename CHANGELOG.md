@@ -1,5 +1,24 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.34] — 2026-12-12
+
+### Suites de la revue des presets : un libellé et la règle H.264 (IE-213, points 1 à 3)
+
+- **Écran Pistes** : le sort de la source, quand il n'est pas réglé pour le
+  fichier, s'affichait « (profil) ». Il suit la session depuis la 0.9.3.17
+  (`X` à l'accueil) : le libellé dit « (session) ».
+- **Documentation** (`docs/determination-debit`, deux langues) : un H.264 sous
+  3 000k était dit « gardé tel quel ». Le code le réencode au palier quand il
+  le dépasse de plus de 10 % (2 800k → 2 500k en Série standard).
+- **Décidé, sans changement du code** : ce réencodage au palier demeure (le
+  palier est un plafond pour toute source, sans saut à 3 000k ; l'écart à la
+  formule de la note de conception ne dépasse pas 162k, en faveur du débit).
+  Une SD non agrandie garde le palier 720p : sortie H.264, mesurée comme telle,
+  sans comparaison directe avec les 2 500k en HEVC d'une SD agrandie.
+- Test : `test_ligne_video_et_bandeau_d_aide_visibles_a_160_colonnes` attend
+  « (session) » (échoue sur l'écran de la 0.9.3.33).
+- Arbre de décision : rien à reprendre, aucune décision ne change.
+
 ## [v0.9.3.33] — 2026-12-12
 
 ### Une cadence déclarée fausse ne divise plus le débit (IE-209)

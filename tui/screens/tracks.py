@@ -507,7 +507,7 @@ class TracksScreen(TableNavMixin, ColumnResizeMixin, Screen["TracksSelection | N
         if self._ov_delete is None:
             del_profile = self._decision.profile.data.get("delete_source", False)
             orig_lbl = (("⚠ " + pgettext("source file", "delete")) if del_profile
-                        else ("○ " + pgettext("source file", "keep"))) + " " + _("(profile)")
+                        else ("○ " + pgettext("source file", "keep"))) + " " + _("(session)")
             orig_sty = "bold dark_orange" if del_profile else "green"
         elif del_src:
             orig_lbl = "⚠ " + pgettext("source file", "delete").upper()

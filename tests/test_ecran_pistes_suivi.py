@@ -105,7 +105,7 @@ def test_ligne_video_et_bandeau_d_aide_visibles_a_160_colonnes(tmp_path):
             return _texte_ecran(app)
 
     ecran = asyncio.run(_scenario())
-    assert _("(profile)") in ecran               # le champ « original »
+    assert _("(session)") in ecran               # le champ « original »
     assert _("Select / deselect") in ecran       # le bandeau d'aide
 
 

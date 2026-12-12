@@ -243,7 +243,9 @@ keep**.
 
 **Chosen rule** (H.264 source with video bitrate `s`):
 
-- `s` < **3,000k**: file kept as is;
+- `s` < **3,000k**: no conversion; the file is kept as is, unless it exceeds
+  the tier + 10 %: it is then re-encoded **at the tier**, like any other
+  source (2,800k → 2,500k in Series standard);
 - otherwise: `target = min(tier, max(0.70 × s, min(0.85 × s, 4,250k)))`.
 
 In words: 0.85 × the source up to 5 Mb/s, 0.70 × beyond, with a 4,250k bridge
@@ -302,7 +304,7 @@ source at 2.9 Mb/s converted with no visible defect: the boundary lies between
 | SD (≤ 576 lines) upscaled to 1080p | ≈ 2,500k |
 | 720p (and SD kept native), above the tier + 10 % | 720p tier, as H.264: films 2,000 / 3,000 / 4,000k, series 1,500 / 2,000 / 2,500k; no upscaling |
 | H.264 ≥ 1080p with `convert_h264`, source ≥ 3,000k | `min(tier, max(0.70 × s, min(0.85 × s, 4,250k)))` |
-| H.264 below 3,000k | kept as is |
+| H.264 below 3,000k | kept as is; at the tier if it exceeds it by more than 10 % (2,000 and 2,500k tiers) |
 | Anime profile | the Series profile tiers: 1080p 2,000 / 2,500 / 3,500k, 720p 1,500 / 2,000 / 2,500k |
 
 Apart from H.264 conversion, a source below target + 10 % is never re-encoded

@@ -312,6 +312,7 @@ def build_comparaison_command(decision: FileDecision, platform: PlatformProfile,
            "-i", str(entree), "-t", f"{longueur:.3f}",
            "-filter_complex", graphe, "-map", "[v]", "-map", "0:a:0?",
            "-c:v", encoder, "-pix_fmt", pix_fmt,
+           *cadence_imposee(decision),
            *regle_debit(encoder, vid.target_bitrate),
            *option_preset(encoder, preset)]
     if vid.action != VideoAction.ENCODE_AV1:
@@ -1046,6 +1047,23 @@ def option_preset(encodeur: str, preset: str) -> list[str]:
     return ["-preset", preset]
 
 
+def cadence_imposee(decision: FileDecision) -> list[str]:
+    """`-r`, pour une source dont la cadence déclarée est fausse (IE-209).
+
+    L'encodeur répartit son débit sur la cadence que ffmpeg lui annonce : 200
+    i/s déclarées pour 25 réelles rendaient 1/8 du débit, et un flux brut
+    huit fois trop d'images. Une cadence juste n'est jamais imposée.
+    """
+    from fractions import Fraction
+    if not decision.info.cadence_corrigee:
+        return []
+    cadence = decision.info.frame_rate
+    # `decimate` retire une image sur cinq (télécinéma inverse, IE-174).
+    if (decision.filtre_entrelacement or "").endswith("decimate"):
+        cadence = str(Fraction(cadence) * 4 / 5)
+    return ["-r", cadence]
+
+
 def regle_debit(encodeur: str, cible: int) -> list[str]:
     """Les options de débit d'un encodage, d'après l'encodeur **effectif**.
 
@@ -1141,6 +1159,7 @@ def build_dv_video_command(decision, platform, sortie_hevc: Path,
         "-map",       "0:v:0",
         "-c:v",       platform.encoder_hevc,
         *([] if sur_carte else ["-pix_fmt", pix_fmt]),
+        *cadence_imposee(decision),
         *regle_debit(platform.encoder_hevc, vid.target_bitrate),
         *option_preset(platform.encoder_hevc,
                        profile.get("preset_encoder", "medium")),
@@ -1451,6 +1470,7 @@ def build_command(
     # ── Mapping ───────────────────────────────────────────────────────────────
     cmd += ["-map", "0:v:0"]
     if encodeur_de(cmd) != "copy":
+        cmd += cadence_imposee(decision)
         cmd += effacer_statistiques("v:0")
 
     included_audio = sorties_audio(decision.audio)

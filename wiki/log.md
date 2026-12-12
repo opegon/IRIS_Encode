@@ -874,3 +874,12 @@ attendue est celle de l'image et du son. Relevé :
 [[2026-12-09-sous-titre-plus-long-que-l-image]] ; source :
 [[source-2026-12-09-sous-titre-long]] ; pages mises à jour : [[sous-titres]],
 [[pieges-et-lecons]].
+
+## [2026-12-12] ingest | Cadence déclarée fausse : défaut confirmé et corrigé
+
+Le défaut *supposé* le 2026-11-29 est confirmé dans la chaîne d'IRIS (144k
+pour 1 000k) et corrigé en v0.9.3.33 (IE-209). Appris en plus : un flux brut
+sort avec huit fois trop d'images. Relevé :
+[[2026-12-12-cadence-fausse-correctif]] ; source :
+[[source-2026-12-12-cadence-fausse]] ; pages mises à jour : [[codecs-video]],
+[[ffmpeg]], [[pieges-et-lecons]].

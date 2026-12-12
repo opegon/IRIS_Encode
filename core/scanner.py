@@ -16,6 +16,7 @@ import subprocess
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from fractions import Fraction
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Optional
 
@@ -545,6 +546,9 @@ class VideoInfo:
     color_primaries: str                 = ""
     color_range:     str                 = ""
     frame_rate:      str                 = ""    # "24/1", "24000/1001"…
+    # `frame_rate` est mesurée : celle que déclare le fichier est fausse
+    # (IE-209). L'encodage doit alors l'imposer, ffmpeg lirait la fausse.
+    cadence_corrigee: bool               = False
     # Ordre des trames déclaré par le flux : « progressive », « tt », « bb »,
     # « tb », « bt », ou « » s'il ne dit rien (IE-122).
     field_order:     str                 = ""
@@ -857,6 +861,55 @@ def _duree_image_et_son(streams: list[dict], conteneur: float) -> float:
     return conteneur
 
 
+# Au-delà, une cadence déclarée se vérifie (IE-209) : sur 135 sources réelles,
+# aucune juste ne dépasse 60 i/s, la seule fausse en annonce 200.
+_CADENCE_DOUTEUSE = 60.5
+_CADENCES_USUELLES = ("24000/1001", "24/1", "25/1", "30000/1001", "30/1",
+                      "48/1", "50/1", "60000/1001", "60/1")
+
+
+def _cadence_mesuree(path: Path, declaree: str, duree: float) -> str:
+    """La cadence réelle d'une source qui en déclare une douteuse, ou « ».
+
+    Un Matroska peut annoncer 5 ms par image pour des images espacées de
+    40 ms : l'encodeur répartit alors son débit sur huit fois trop d'images.
+    Les horodatages de trois fenêtres de paquets disent la vraie cadence.
+    Vide si la déclaration n'est pas douteuse, ou si les fenêtres ne
+    s'accordent pas sur une cadence usuelle et régulière : imposer une cadence
+    fixe à une source qui varie lui ferait perdre des images.
+    """
+    try:
+        if Fraction(declaree) <= _CADENCE_DOUTEUSE or duree <= 0:
+            return ""
+        mesures = set()
+        for part in (0.1, 0.5, 0.9):
+            data = _ffprobe_json([
+                "-select_streams", "v:0", "-show_entries", "packet=pts_time",
+                "-read_intervals", f"{duree * part:.3f}%+#150", str(path)])
+            # Les paquets viennent dans l'ordre du décodage : aux bords de la
+            # fenêtre, des images B manquent.
+            instants = sorted(float(paquet["pts_time"])
+                              for paquet in data.get("packets", [])
+                              if "pts_time" in paquet)[8:-8]
+            if len(instants) < 25:
+                return ""
+            moyen = (instants[-1] - instants[0]) / (len(instants) - 1)
+            # 20 % : un horodatage Matroska est arrondi à la milliseconde.
+            if moyen <= 0 or any(abs(apres - avant - moyen) > moyen * 0.2
+                                 for avant, apres in zip(instants, instants[1:])):
+                return ""
+            ecarts = {usuelle: abs(Fraction(usuelle) * moyen - 1)
+                      for usuelle in _CADENCES_USUELLES}
+            proche = min(ecarts, key=ecarts.get)
+            if ecarts[proche] > 0.002:
+                return ""
+            mesures.add(proche)
+    except Exception as err:
+        _log.debug("frame rate check failed for %s (%s)", path, err)
+        return ""
+    return mesures.pop() if len(mesures) == 1 else ""
+
+
 def _fraction(valeur: str, unite: int) -> Optional[int]:
     """« 35400/50000 » → la valeur exprimee dans l'unite voulue.
 
@@ -1104,9 +1157,15 @@ def scan(path: Path) -> VideoInfo:
     duration    = _duree_image_et_son(streams, _safe_float(fmt.get("duration")))
     frame_count = _safe_int(vid.get("nb_frames"))
 
+    declaree = vid.get("r_frame_rate", "")
+    reelle   = "" if titre_dvd else _cadence_mesuree(path, declaree, duration)
+    if reelle:
+        _log.warning("%s declares %s fps but its timestamps say %s, which is used",
+                     path, declaree, reelle)
+
     # Estimation frame_count si absent (duration × fps)
     if frame_count == 0 and duration > 0:
-        fps_str = vid.get("r_frame_rate", "0/1")
+        fps_str = reelle or declaree
         try:
             num, den = fps_str.split("/")
             fps = float(num) / float(den)
@@ -1173,7 +1232,8 @@ def scan(path: Path) -> VideoInfo:
         color_space=vid.get("color_space", "") or "",
         color_primaries=vid.get("color_primaries", "") or "",
         color_range=vid.get("color_range", "") or "",
-        frame_rate=vid.get("r_frame_rate", ""),
+        frame_rate=reelle or declaree,
+        cadence_corrigee=bool(reelle),
         field_order=vid.get("field_order", "") or "",
         sar=vid.get("sample_aspect_ratio", "") or "",
         pix_fmt=pix_fmt,

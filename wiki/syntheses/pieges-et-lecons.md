@@ -70,6 +70,7 @@ une ligne de moins dans une liste.
 | Piste alignée refusée | saillance comparée entre ratios | [[synchronisation|Synchronisation]] |
 | Sous-titre forcé affiché dès les premières images (MP4) | silence de plus de 2 147 s dans une piste `mov_text` *(mesuré, v0.8.9.62)* | [[sous-titres#Long silence en MP4|Sous-titres]] |
 | Sortie MP4 complète effacée, « en erreur », rien au journal (v0.9.3.29) | durée attendue prise au conteneur, allongée par un sous-titre qui finit après l'image ; le MP4 ne compte que l'image et le son *(mesuré, IE-211)* | [[sous-titres#Sous-titre plus long que l'image|Sous-titres]] |
+| Débit obtenu très inférieur à la cible (1/8), image dégradée | cadence déclarée fausse, sur laquelle l'encodeur répartit son débit *(mesuré, IE-209)* | [[codecs-video#La cadence déclarée fixe le budget par image|Codecs vidéo]] |
 | Sous-titres affichés d'office | drapeau par défaut posé par mkvmerge | [[sous-titres|Sous-titres]] |
 | L'interface perd des frappes | sous-processus héritant du `stdin` du terminal | [[sous-processus]] |
 | Barre de progression figée | deux tubes, un seul lu | [[sous-processus]] |

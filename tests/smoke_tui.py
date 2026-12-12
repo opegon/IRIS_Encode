@@ -568,6 +568,11 @@ async def scenario_external_tracks() -> None:
             from core.sync import SyncResult as _SR
             from tui.screens.sync import SyncScreen as _Sync
             from tui.widgets.footer import KeyFooter as _Pied
+            from core.muxer import SyncOrigin as _Origine
+            # Une mesure refusee laisse la piste sans reglage : celui fait au
+            # clavier plus haut vaudrait decision de l'utilisateur.
+            _origine = vf.sync_origin
+            vf.delay_ms, vf.sync_origin = 0, _Origine.NONE
             _refus = _SR(0, None, 0.1, False, "x", best_delay_ms=2600,
                          floor=0.25, n_events=500, speech_ratio=0.4)
             app.push_screen(_Sync(sync._decision, assistant=True,
@@ -586,7 +591,7 @@ async def scenario_external_tracks() -> None:
             await pilot.press("backspace")
             await pilot.pause(0.5)
             assert app.screen is sync, type(app.screen).__name__
-            vf.delay_ms = -1100
+            vf.delay_ms, vf.sync_origin = -1100, _origine
             print("[11b2] Recalage depuis l'assistant : mesure reprise, F force, "
                   "F2 sans effet, retour par backspace")
 

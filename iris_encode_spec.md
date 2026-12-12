@@ -1,6 +1,6 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.32 — document de référence courant
+**Version** : 0.9.3.33 — document de référence courant
 **Date** : 2026-12-12
 **Statut** : stable
 
@@ -4511,6 +4511,21 @@ aucune image et finissait sur « Conversion failed! » ; avec, l'encodage et la
 recopie passent (mesuré, ffmpeg 8.1.2). ffprobe, lui, refuse `-codec:v hevc`
 sur ce flux : les propriétés de couleur ne sont pas relues.
 
+**Cadence déclarée fausse** (v0.9.3.33, IE-209) — un Matroska peut annoncer
+une durée d'image sans rapport avec ses horodatages (200 i/s pour 25 réelles).
+Au-delà de 60 i/s déclarées (`_CADENCE_DOUTEUSE`), `_cadence_mesuree()` lit les
+horodatages de 150 paquets à 10, 50 et 90 % de la durée. Si les trois fenêtres
+sont régulières (écarts à 20 % près) et donnent la même cadence usuelle (à
+0,2 % près), elle remplace celle du fichier dans `VideoInfo.frame_rate`, donc
+dans `frame_count` et le mux du Dolby Vision, et `cadence_corrigee` passe à
+vrai. `encoder.cadence_imposee()` pose alors `-r` sur toute vidéo réencodée
+(`build_command`, `build_dv_video_command`, extrait de comparaison), aux 4/5
+après un `decimate`. Sans `-r`, l'encodeur répartit sa cible sur la cadence
+déclarée (144k pour 1 000k, mesuré) et un flux brut sort avec huit fois trop
+d'images. Une source à cadence variable, ou vraiment au-delà de 60 i/s, garde
+sa déclaration ; un DVD et une vidéo recopiée ne sont pas concernés. La
+correction s'écrit au journal.
+
 ### 15.1 `VideoInfo`
 
 `bitrate` porte le débit du **flux vidéo**, jamais celui du conteneur.
@@ -4928,6 +4943,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.33 | 2026-12-12 | **Cadence déclarée fausse** (§ 15, IE-209) : au-delà de 60 i/s déclarées, `scanner._cadence_mesuree` vérifie sur les horodatages ; la cadence réelle va dans `frame_rate` (`cadence_corrigee`) et `encoder.cadence_imposee` pose `-r` ; le débit sortait à 1/8 de la cible, et la passe vidéo Dolby Vision avec huit fois trop d'images · `tests/test_cadence_declaree.py` |
 | 0.9.3.32 | 2026-12-12 | **Le refus d'une mesure reste sur sa piste** (§ 14.4) : `ExternalTrack.mesure`, `donneur`, `refus_en_attente` ; `SyncResult.cause`, `candidat_utile`, `anchor_mismatch` ; `F`/`G`/`P` par piste, plages du même donneur seulement (F6) ; recours du bandeau selon la cause ; message rattaché à sa piste · `tests/test_refus_par_piste.py` |
 | 0.9.3.31 | 2026-12-11 | **Une piste greffée non recalée se confirme avant de sortir** (§ 14.4) : `muxer.pistes_non_recalees` (origine `NONE` : jamais mesurée ou mesure refusée), `common.confirmer_greffes` avant `F2` (recalage, assistant, aperçu, accueil), `F3` et le mux de l'assistant ; l'étape 4 de l'assistant le signale · `tests/test_greffes_non_recalees.py` |
 | 0.9.3.30 | 2026-12-09 | **La durée attendue ne compte plus les sous-titres** (§ 14.7, IE-211) : `scanner._duree_image_et_son` prend la plus longue des pistes vidéo et audio (ffprobe ou étiquette `DURATION`), bornée par celle du conteneur ; un sous-titre finissant une à sept minutes après l'image faisait juger écourtée, puis effacer, une sortie MP4 complète · `tests/test_duree_utile.py` |

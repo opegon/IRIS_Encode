@@ -1,6 +1,6 @@
 ---
 type: concept
-maj: 2026-12-04
+maj: 2026-12-12
 sources:
   - "[[source-spec]]"
   - "[[source-changelog]]"
@@ -13,6 +13,7 @@ sources:
   - "[[source-2026-10-29-nvenc-preset-slow]]"
   - "[[source-conception-upscaling]]"
   - "[[source-2026-11-04-libplacebo-shader-chemin]]"
+  - "[[source-2026-12-12-cadence-fausse]]"
 ---
 
 # Codecs vidéo
@@ -248,6 +249,15 @@ serré qui l'oblige à le dépenser. Desserrer le plafond le fait **sous-consomm
 | ABR seul, sans VBV | 93,7 % | — |
 
 *(mesuré)* Les deux branches doivent différer ; `tests/test_x265_debit.py` y veille.
+
+### La cadence déclarée fixe le budget par image
+
+L'encodeur divise sa cible par la cadence que le fichier **déclare**, pas par
+celle de ses horodatages. Un Matroska annonçant 200 i/s pour 25 réelles sort à
+144k pour 1 000k demandés *(mesuré, `h264_nvenc`, 2026-12-12)*. Au-delà de
+60 i/s déclarées, IRIS vérifie sur les horodatages et impose la vraie cadence
+par `-r` (v0.9.3.33, spec § 15). Reste exposée : une source à cadence variable
+qui déclare plus de 60 i/s.
 
 ## Mesurer le débit vidéo
 

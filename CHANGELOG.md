@@ -1,5 +1,38 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.33] — 2026-12-12
+
+### Une cadence déclarée fausse ne divise plus le débit (IE-209)
+
+- **Constat** : *Le petit Baigneur* (HDTV 720p) déclare 200 i/s pour 25
+  réelles. L'encodeur répartit sa cible sur la cadence déclarée : 144 kb/s
+  obtenus pour 1 000 demandés, image dégradée d'autant. Le nombre d'images
+  estimé était faux du même facteur. La passe vidéo d'un réencodage Dolby
+  Vision, qui écrit un flux brut, sortirait huit fois trop d'images
+  (5 999 pour 750, mesuré sur ce fichier, qui n'est pas Dolby Vision).
+- **Changement** :
+  - `scanner._cadence_mesuree` : au-delà de 60 i/s déclarées, les horodatages
+    de trois fenêtres de 150 paquets donnent la cadence réelle. Elle remplace
+    la déclaration dans `frame_rate` et `frame_count` ; `cadence_corrigee` le
+    dit, et le journal aussi.
+  - `encoder.cadence_imposee` : `-r <cadence réelle>` sur toute vidéo
+    réencodée d'une telle source (4/5 après un télécinéma inverse).
+- **Inchangé** : les sources à 60 i/s ou moins (aucune lecture de plus), les
+  vraies cadences élevées, la cadence variable (une cadence fixe y perdrait
+  des images, le défaut y demeure donc), les vidéos recopiées.
+- **Mesuré** sur le fichier en cause : 1 086 kb/s pour 1 000 demandés, 1 500
+  images en 60 s. Sur 135 fichiers de test, lui seul est contredit par ses
+  horodatages.
+- Tests : `tests/test_cadence_declaree.py` (8 tests ; les 4 qui portent sur la
+  correction, écrits avant elle, échouaient sur le comportement).
+- Deux tests corrigés, sans changement de l'application : le test de fumée
+  attendait un refus en attente sur une piste réglée à la main (scénario de la
+  0.9.3.32) ; `test_ecran_pistes_suivi` retirait le profil actif pendant que
+  l'accueil chargeait encore.
+- **Arbre de décision relevé en 0.9.3.33** : pièces 3.2 (cadence), 8.4 et 9
+  (`-r`), bloc 2 de la vue A3, numéros de ligne recalés. PDF A4 et A3
+  régénérés, ceux de la 0.9.3.30 supprimés.
+
 ## [v0.9.3.32] — 2026-12-12
 
 ### Le refus d'une mesure reste sur sa piste, et le bandeau propose le bon recours

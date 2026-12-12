@@ -1,7 +1,7 @@
 ---
 type: entite
 categorie: outil
-maj: 2026-11-13
+maj: 2026-12-12
 sources:
   - "[[source-2026-11-13-sous-titres-81]]"
   - "[[source-2026-11-13-revue]]"
@@ -21,6 +21,7 @@ sources:
   - "[[source-2026-09-24-diagnostic]]"
   - "[[source-2026-09-26-nvenc-pilote]]"
   - "[[source-2026-10-04-mov-text]]"
+  - "[[source-2026-12-12-cadence-fausse]]"
 ---
 
 # ffmpeg
@@ -148,6 +149,10 @@ sans libx265 : `ffmpeg -encoders | findstr x265`.
   le détruit, sans erreur : `CP1252` réinterprète cet UTF-8 (« Ã‰tÃ© »,
   code 0), `UTF-16` le rend illisible. Ne rien dire pour un fichier à BOM.
   *(mesuré, ffmpeg 6.1.1 et 8.1.2, 2026-11-13, [[source-2026-11-13-sous-titres-81]])*
+- Vers un flux brut (`-f hevc`), sans horodatage, ffmpeg redouble les images
+  pour tenir la cadence **déclarée** de la source : 5 999 images pour 750 sur
+  un fichier qui annonce 200 i/s au lieu de 25. En Matroska, non. `-r` en
+  sortie corrige les deux. *(mesuré, ffmpeg 8.1, 2026-12-12)*
 
 ## Encodeurs
 

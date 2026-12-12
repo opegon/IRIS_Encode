@@ -44,7 +44,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 
 # Version du code sur laquelle le contenu des pièces a été relevé et vérifié.
-RELEVE = "0.9.3.30"
+RELEVE = "0.9.3.33"
 
 # Corps minimal accepté pour le texte d'un diagramme, une fois mis à l'échelle.
 CORPS_MIN_PT = 7.5
@@ -171,31 +171,36 @@ flowchart TD
 
 piece("Entrée et analyse", "3.2", "port",
       "Le débit retenu est celui de la vidéo seule, jamais celui du conteneur",
-      "Enrichissements du VideoInfo : codec caché, débit, langues, sous-titres illisibles, en-tête HEVC, HDR",
+      "Enrichissements du VideoInfo : codec caché, débit, cadence, langues, sous-titres illisibles, en-tête HEVC, HDR",
       """
 flowchart TD
   S(["Source lisible"]) --> RAW{"rawvideo à<br/>fourcc nul ?"}
   RAW -->|oui| ANB["1er paquet Annex B<br/>→ HEVC ou H.264 imposé"]
   RAW -->|non| BR
   ANB --> BR["Débit de la VIDÉO seule<br/>1 · bit_rate du flux<br/>2 · tag BPS si ≤ conteneur<br/>3 · conteneur − autres pistes"]
+  BR --> CD{"Plus de 60 i/s<br/>déclarées ?"}
+  CD -->|oui| CD2["Cadence vérifiée<br/>sur les horodatages"]
+  CD -->|non| WV
+  CD2 --> WV
   BR --> LG{"m2ts sans langue<br/>sur une piste ?"}
   LG -->|oui| MKJ["Langues lues par<br/>mkvmerge -J"]
   LG -->|non| WV
   MKJ --> WV{"Sous-titre<br/>codec unknown ?"}
   WV -->|en-tête WEBVTT| WV2["WebVTT brut<br/>refait en SRT"]
   WV -->|non| HV
-  WV2 --> HV{"HEVC à en-tête<br/>sans VPS/SPS/PPS ?<br/>extradata ≤ 23 octets"}
-  HV -->|oui| HV2["parametres_hors_entete<br/>→ copie MP4, chapitre 9"]
+  WV2 --> HV{"HEVC à en-tête<br/>sans VPS/SPS/PPS ?"}
+  HV -->|oui| HV2["parametres_hors_entete<br/>→ chapitre 9"]
   HV -->|non| HDR
   HV2 --> HDR(["HDR10 lu dans les SEI<br/>profil Dolby Vision relevé<br/>→ pièce 3.3"])
-  class RAW,LG,WV,HV test
+  class RAW,CD,LG,WV,HV test
   class HDR ok
 """,
       ["Le débit comparé à la cible exclut l'audio et les sous-titres : 9 611 kb/s de conteneur pour 5 364 kb/s de vidéo, mesuré sur un film avec TrueHD.",
        "Un tag BPS qui dépasse le débit du conteneur est périmé (recopié par ffmpeg sans recalcul) et écarté.",
        "Une piste dont le débit reste introuvable ne retire rien : le résultat penche vers le réencodage.",
-       "En-tête HEVC sans paramètres : fréquent sur les WEB-DL issus de hev1, les paramètres n'étant que dans le flux. Recopié tel quel en MP4 hvc1, il donnait un fichier illisible (IE-205)."],
-      "core/scanner.py (_video_bitrate, _codec_annexe_b, _completer_langues, _reconnaitre_webvtt_brut, _hdr10_metadata, :1094 parametres_hors_entete)")
+       "Cadence et langues : deux contrôles indépendants. Un MKV annonçant 200 i/s pour 25 sortait à 1/8 du débit demandé (IE-209).",
+       "En-tête HEVC sans paramètres (extradata ≤ 23 octets) : fréquent sur les WEB-DL issus de hev1, les paramètres n'étant que dans le flux. Recopié tel quel en MP4 hvc1, il donnait un fichier illisible (IE-205)."],
+      "core/scanner.py (_video_bitrate, :871 _cadence_mesuree, _codec_annexe_b, _completer_langues, _reconnaitre_webvtt_brut, _hdr10_metadata, :1147 parametres_hors_entete)")
 
 piece("Entrée et analyse", "3.3", "port",
       "Les sources SD sont mesurées : proportion d'image et entrelacement",
@@ -399,7 +404,7 @@ flowchart TD
        "Le secours lit la même piste source ; son titre est corrigé (« FR E-AC3 5.1 Atmos » → « FR AAC 2.0 »).",
        "Une piste audio externe marquée par défaut garde la priorité. Les pistes greffées ne reçoivent pas de secours.",
        "Clé absente d'un profil : pas de secours. Les profils livrés l'activent."],
-      "core/decision.py:1640 _poser_secours_aac · :1618 sorties_audio · core/encoder.py:756 drapeaux_secours")
+      "core/decision.py:1640 _poser_secours_aac · :1618 sorties_audio · core/encoder.py:757 drapeaux_secours")
 
 # ── 6. Sous-titres, remux, conteneur ──────────────────────────────────────────
 piece("Sous-titres, remux et conteneur", "6.1", "port",
@@ -622,7 +627,7 @@ flowchart TD
       ["« Commande refusée » : sortie identique à la source, ou encodeur que le sondage du lancement a déjà refusé (la cause du sondage est affichée au lieu de l'erreur ffmpeg).",
        "Relance hors puce : un fichier fait de deux encodages collés change de paramètres en route ; les filtres sur la carte ne savent pas se reconstruire (« Error reinitializing filters »).",
        "Pas de relance si le fichier a été passé (S) ou le lot arrêté."],
-      "tui/screens/run.py:751-833 · core/encoder.py:545 relancer_hors_puce")
+      "tui/screens/run.py:751-833 · core/encoder.py:546 relancer_hors_puce")
 
 piece("Exécution", "8.4", "land",
       "Les chemins Dolby Vision passent par dovi_tool et mkvmerge plutôt que par build_command",
@@ -654,6 +659,7 @@ flowchart TB
       ["Le retrait du RPU laisse l'image intacte bit à bit et conserve un éventuel HDR10+.",
        "Un profil 7 en STRIP_DV sort toujours en MKV : seul dovi_tool remove retire sa couche d'amélioration.",
        "ENCODE_DV exige une base HDR10 et une définition inchangée : le RPU décrit un cadrage image par image.",
+       "Cadence déclarée fausse (pièce 3.2) : -r à l'étape 3, sinon le flux brut sort avec trop d'images pour le RPU ; mkvmerge reçoit la même cadence (IE-209).",
        "Le retrait vers MP4 étiquette hvc1 sans risque d'en-tête vide : le filtre dovi_rpu réécrit l'en-tête HEVC depuis les paramètres du flux (IE-205, mesuré)."],
       "tui/screens/run.py:1421 _strip_dv · :1702 _encode_dv · core/dovi.py")
 
@@ -680,7 +686,7 @@ flowchart TD
   TP & HA & HC --> VM{"Mode vidéo"}
   VM -->|DV gardé ou REMUX| VC(["-c:v copy<br/>MP4 HEVC : hvc1, et<br/>hevc_mp4toannexb si<br/>paramètres hors en-tête"])
   VM -->|hdr10_quality| VQ(["libx265 + métadonnées<br/>maxrate = cible"])
-  VM -->|standard| FL["Filtres dans l'ordre :<br/>1 · télécinéma ou bwdif<br/>2 · setsar SAR imposé<br/>3 · pixels carrés<br/>4 · scale au cadre<br/>5 · si SDR : tonemap + sidedata"]
+  VM -->|standard| FL["Filtres dans l'ordre :<br/>1 · télécinéma ou bwdif<br/>2 · setsar SAR imposé<br/>3 · pixels carrés, scale<br/>4 · si SDR : tonemap + sidedata"]
   FL --> VS(["Encodeur :<br/>NVENC vbr, maxrate 1,5 × cible<br/>libx265 maxrate = cible<br/>10 bits si HDR"])
   class N0,N1,N2,HW,VM test
   class VQ,VS,FL enc
@@ -688,12 +694,13 @@ flowchart TD
   class E1 err
   class E0 off
 """,
-      ["Tout-carte exclu pour : SDR, Dolby Vision, hdr10_quality, désentrelacement, pixels non carrés, dimension impaire, source non décodable par la puce.",
+      ["Tout-carte exclu pour : SDR, Dolby Vision, hdr10_quality, désentrelacement, pixels non carrés, taille impaire, codec non lu par la puce.",
        "-hwaccel exclu pour : SDR (libplacebo ou zscale), profil 5, agrandissement, vidéo recopiée, hdr10_quality.",
        "HEVC NVENC sort aussi en 10 bits en SDR si le sondage l'a ouvert ainsi (+0,1 à +0,4 point VMAF mesuré).",
        "Tone mapping SDR sur la carte : ffmpeg à libplacebo présent, accepté par le pilote au lancement (dovi.ffmpeg_dv_pret) et essai Vulkan réussi (une fois par session, dovi.vulkan_ok) ; sinon Hable au processeur. RPU appliqué pour une source DV. Après tout tone mapping, sidedata retire écran de mastering et MaxCLL, que ffmpeg faisait suivre.",
-       "hevc_mp4toannexb sur une copie : depuis le flux Annex B, le muxeur MP4 reconstruit un en-tête hvcC complet ; sans lui, ffmpeg en écrivait un vide, code de retour nul (IE-205)."],
-      "core/encoder.py:1154 build_command · :162 filtre_tonemap_sdr · :1652 hevc_mp4toannexb · core/dovi.py vulkan_ok, ffmpeg_dv_pret · filtre_tout_puce · regle_debit · _hdr10_quality")
+       "-r impose la cadence mesurée quand celle du fichier est fausse (pièce 3.2, IE-209).",
+       "hevc_mp4toannexb sur une copie : sans lui, le muxeur MP4 écrit un en-tête hvcC vide, code de retour nul (IE-205)."],
+      "core/encoder.py:1173 build_command · :162 filtre_tonemap_sdr · cadence_imposee · :1672 hevc_mp4toannexb · core/dovi.py vulkan_ok, ffmpeg_dv_pret · filtre_tout_puce · regle_debit · _hdr10_quality")
 
 # ── 10. Contrôle ──────────────────────────────────────────────────────────────
 piece("Contrôle et fin", "10", "port",
@@ -728,7 +735,7 @@ flowchart TD
        "Durée attendue : la plus longue piste vidéo ou audio de la source, jamais au-delà du conteneur (IE-211) ; un sous-titre qui finit après l'image ne l'allonge plus, et une sortie MP4 complète n'est plus jugée écourtée.",
        "Suppression choisie : X à l'accueil pour la session (confirmée, jamais écrite), ou le choix par fichier de l'écran Pistes, qui l'emporte.",
        "Les intermédiaires (audio à part, porteur, chapitres, SRT refaits, mux préalable) sont effacés dans tous les cas ; les pistes recalées seulement après un succès."],
-      "tui/screens/run.py:833-893 · :915 _supprimer_source · :896 _audio_vide · core/encoder.py:642 defaut_sortie · core/scanner.py:836 _duree_image_et_son")
+      "tui/screens/run.py:833-893 · :915 _supprimer_source · :896 _audio_vide · core/encoder.py:643 defaut_sortie · core/scanner.py:840 _duree_image_et_son")
 
 
 # ── Vue d'ensemble A3 (--a3) ──────────────────────────────────────────────────
@@ -769,7 +776,10 @@ flowchart TB
   b1{"rawvideo à<br/>fourcc nul ?"} -->|oui| b2["Codec lu au<br/>1er paquet"]
   b1 -->|non| b3["Débit de la vidéo<br/>seule : flux, BPS,<br/>conteneur − pistes"]
   b2 --> b3
-  b3 --> b4{"m2ts sans<br/>langue ?"}
+  b3 --> b20{"Plus de 60 i/s<br/>déclarées ?"}
+  b20 -->|oui| b21["Cadence lue sur<br/>les horodatages"]
+  b20 -->|non| b4{"m2ts sans<br/>langue ?"}
+  b21 --> b4
   b4 -->|oui| b5["Langues par<br/>mkvmerge -J"]
   b4 -->|non| b6{"Sous-titre<br/>WebVTT brut ?"}
   b5 --> b6
@@ -790,7 +800,7 @@ flowchart TB
   b15 -->|non| b18["ENTRELACE"]
   b13 -->|non| b19(["VideoInfo"])
   b16 & b17 & b18 --> b19
-  class b1,b4,b6,b8,b11,b13,b14,b15 test
+  class b1,b20,b4,b6,b8,b11,b13,b14,b15 test
   class b19 ok
 """),
     ("3 · Vidéo : agrandissement et cadre · 4.1, 4.2", """

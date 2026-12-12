@@ -161,7 +161,9 @@ def test_f4_vers_un_profil_sans_anglais_decoche_l_anglais(tmp_path):
         app = IrisEncodeApp(start_path=tmp_path)
         async with app.run_test(size=(200, 50)) as pilot:
             await pilot.pause(0.3)
-            app.profiles = {"a": dec.profile, "b": autre}
+            # Ajoutés, pas substitués : l'accueil charge encore le dossier et
+            # cherche le profil actif.
+            app.profiles = {**app.profiles, "a": dec.profile, "b": autre}
             app.push_screen(TracksScreen(dec))
             await pilot.pause(0.4)
             ecran = app.screen

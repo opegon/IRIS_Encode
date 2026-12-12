@@ -534,7 +534,8 @@ async def _measure_run(td: Path, slug: str, label: str,
         if not segments:
             await shot(app, slug, label, "SyncScreen")
             return
-        if sync._segments is None:
+        if not any(t.mesure is not None and t.mesure.segments
+                   for t in sync._tracks):
             skipped(slug, label,
                     "la mesure a conclu à un palier unique : aucune plage à "
                     "montrer (l'écran n'existe qu'en cas de montage différent)")

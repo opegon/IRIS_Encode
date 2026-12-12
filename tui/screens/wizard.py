@@ -46,11 +46,12 @@ from core.decision import (ACTION_CYCLE, AudioAction, choisir_sar,
                            force_skip_to_encode,
                            sortie_prevue, libelle_copie, libelle_ocr,
                            libelle_srt)
-from core.muxer import SyncOrigin, TrackKind, propager_recalage
+from core.muxer import (SyncOrigin, TrackKind, pistes_non_recalees,
+                        propager_recalage)
 from core.sync import SyncResult, measure_external_track
 
 from ..common import avertir_h264_sdr
-from ..common import (confier_a_la_file, langue_affichee, nom_codec, bitrate_picker_config, codec_picker_opts, fmt_duration,
+from ..common import (confier_a_la_file, confirmer_greffes, langue_affichee, nom_codec, bitrate_picker_config, codec_picker_opts, fmt_duration,
                       footer_line2, retour_accueil, tronquer_milieu,
                       libelle_ecartee, actions_ecran, cellule, colonne_fixe,
                       libelle_type_piste, texte_style, touche)
@@ -447,6 +448,17 @@ class WizardScreen(TableNavMixin, Screen):
         t = Text()
         t.append(_("Ready") + "\n\n", style="bold")
         t.append(f"  {_('Output')}   {sortie_prevue(d).name}\n\n", style="bold")
+        # Une mesure refusée laisse la piste à 0 ms : l'étape 3 l'a dit une
+        # fois, en passant ; le lancement le redit (F9).
+        n = len(pistes_non_recalees(self._dec.external_tracks))
+        if n:
+            t.append("  ⚠ " + ngettext(
+                "{count} added track not resynced: it would go out with a zero "
+                "offset — {key} to go back to it.",
+                "{count} added tracks not resynced: they would go out with a "
+                "zero offset — {key} to go back to them.", n).format(
+                    count=n, key=touche("backspace")) + "\n\n",
+                style="bold dark_orange")
         if self._muxable():
             t.append("  " + _("Recommended: mux. Nothing needs re-encoding, the "
                               "tracks are added by mkvmerge and the picture "
@@ -737,6 +749,8 @@ class WizardScreen(TableNavMixin, Screen):
     def _mesure_finie(self, notes: list[str],
                       resultats: list[tuple[object, SyncResult]] = ()) -> None:
         nouvelles = [t for t, _r in resultats]
+        for piste, res in resultats:
+            piste.mesure = res   # le recalage et la sortie y retrouvent le refus
         self._resultats = [(t, r) for t, r in self._resultats
                            if not any(t is n for n in nouvelles)] + list(resultats)
         self._mesure = False
@@ -781,7 +795,8 @@ class WizardScreen(TableNavMixin, Screen):
                 self._i = _ORDRE.index(Etape.TERMINE)
                 self._afficher()
 
-            self.app.push_screen(ecran, _apres)
+            confirmer_greffes(self.app, [self._dec],
+                              lambda: self.app.push_screen(ecran, _apres))
         else:
             # La file d'encodage prend le relais (IE-100) : l'assistant
             # rend la liste des fichiers, où l'on choisit le suivant.

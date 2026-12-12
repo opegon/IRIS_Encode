@@ -38,11 +38,11 @@ from core.muxer import (mkvmerge_reussi,
     sample_windows, timecode,
 )
 from core.sync import (
-    Segment, SyncResult, extract_subtitle, measure_external_track,
+    Cause, Segment, SyncResult, extract_subtitle, measure_external_track,
     measure_with_anchor, read_cues, reperes_proposables, _TEXT_SUB_EXT,
 )
 
-from ..common import (confier_a_la_file, langue_affichee, barre_etat, actions_ecran, footer_line2, colonne_fixe, libelle_type_piste, raccourcis, touche,
+from ..common import (confier_a_la_file, confirmer_greffes, langue_affichee, barre_etat, actions_ecran, footer_line2, colonne_fixe, libelle_type_piste, raccourcis, touche,
                       tronquer_milieu, retour_accueil)
 from ..mixins import TableNavMixin
 from ..widgets.entete import Entete
@@ -148,6 +148,56 @@ def _hint() -> str:
 def _hint_no_lang() -> str:
     return "⚠ " + _("Missing language — +/- or {key} to choose it. Without it, "
                     "the track would come out as “und”.").format(key=touche("enter"))
+
+
+def recours(t: ExternalTrack) -> str:
+    """Le geste qui répond à la cause du refus de `t`, en une ligne.
+
+    Le bandeau proposait toujours F, y compris quand le candidat valait 0 par
+    défaut ou que le guide conseillait C ou R : le bon geste n'était écrit
+    que dans le guide.
+    """
+    res = t.mesure
+    cause = res.cause if res is not None else None
+    if cause is None:
+        return ""
+    if cause == Cause.MONTAGE:
+        return _("{apply_key} resyncs this track over the segments, {show_key} "
+                 "shows them.").format(apply_key=touche("p"), show_key=touche("g"))
+    if cause == Cause.PEU_DE_REPLIQUES:
+        return _("Too few lines to measure — {key} copies the offset of the "
+                 "audio from the same file.").format(key=touche("c"))
+    if cause == Cause.PEU_DE_PAROLE:
+        return _("Wrong audio track? {key} plays it to check.").format(
+            key=touche("v"))
+    if cause == Cause.RIEN_A_MESURER:
+        return _("Nothing was measured — {key} copies the offset of another "
+                 "track, or set it by hand with +/-.").format(key=touche("c"))
+    if cause == Cause.DESACCORD_REPERE:
+        return _("Check both moments, then give the anchor point again with "
+                 "{key}.").format(key=touche("r"))
+    if cause == Cause.SANS_ALIGNEMENT and t.kind == TrackKind.SUBTITLE:
+        return _("{anchor_key} gives an anchor point heard in the movie, "
+                 "{force_key} applies {delay} ms anyway.").format(
+                     anchor_key=touche("r"), force_key=touche("f"),
+                     delay=f"{res.best_delay_ms:+d}")
+    return _("{key} applies {delay} ms anyway — check it in a player.").format(
+        key=touche("f"), delay=f"{res.best_delay_ms:+d}")
+
+
+def message_refus(t: ExternalTrack) -> str:
+    """Le refus de `t` tel que le bandeau le montre : cause, mesures, recours.
+
+    Trois lignes, la hauteur du message : le compte rendu en donne deux, le
+    recours prend la troisième — celle où le compte rendu mettait le
+    candidat ou les plages, que le recours reprend.
+    """
+    lignes = t.mesure.report().split("\n")[:2] if t.mesure else []
+    return "\n".join(lignes + [recours(t)])
+
+
+# Désigne la piste sous le curseur au moment du message (`SyncScreen._set_hint`)
+_COURANTE = object()
 
 
 class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
@@ -260,11 +310,11 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
         # alors sur la piste voisine — et `_propager` le recopiait sur les
         # sous-titres du mauvais donneur, sans que rien ne le signale.
         #
-        # (piste, décalage) proposé par une mesure refusée
-        self._candidate: tuple[ExternalTrack, int] | None = None
-        # (piste, plages) de la dernière mesure ayant constaté un montage
-        # différent — consultables avec 'g', jamais appliquées
-        self._segments: tuple[ExternalTrack, list[Segment]] | None = None
+        #
+        # Le candidat et les plages d'une mesure refusée vivent sur la piste
+        # (`ExternalTrack.mesure`) ; le message du bandeau, lui, est rattaché
+        # à la piste dont il parle, et ne s'affiche que sur elle.
+        self._message_piste: ExternalTrack | None = None
 
     # ── Composition ───────────────────────────────────────────────────────────
 
@@ -357,7 +407,8 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
     def _row(self, i: int) -> tuple:
         t    = self._tracks[i]
         kind = libelle_type_piste(t.kind)
-        origin = {
+        origin = Text(_("refused"), style="bold dark_orange") \
+            if t.refus_en_attente else {
             SyncOrigin.NONE:     Text("—", style="dim"),
             SyncOrigin.MEASURED: Text(_("measured"), style="green"),
             SyncOrigin.MANUAL:   Text(_("manual"), style="cyan"),
@@ -412,7 +463,17 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
             missing = sum(1 for t in self._tracks if not t.language)
         # Un message de mesure survit à la navigation : sans ça, la moindre
         # flèche effaçait le résultat et l'écran semblait n'avoir rien fait.
-        message = self._hint_override or (_hint_no_lang() if missing else _hint())
+        i = self._current()
+        cur = self._tracks[i] if i is not None else None
+        if self._hint_override and (self._message_piste is None
+                                    or self._message_piste is cur):
+            message = self._hint_override
+        elif cur is not None and cur.refus_en_attente:
+            # Un refus garde sa cause et son recours tant que la piste est à
+            # 0 : la cellule « échec » s'effaçait au premier mouvement.
+            message = message_refus(cur)
+        else:
+            message = _hint_no_lang() if missing else _hint()
         self.query_one("#sync-hint", Static).update(
             ligne_champ(_FIELDS[self._field_idx]) + "\n" + message
         )
@@ -420,6 +481,7 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
     @on(DataTable.RowHighlighted)
     def _on_row_highlight(self, _evt: DataTable.RowHighlighted) -> None:
         self._refresh_all()
+        self._refresh_hint()            # le message dépend de la piste visée
 
     # ── Navigation entre champs ───────────────────────────────────────────────
 
@@ -630,35 +692,33 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
             self.app.bell()
             self._proposer_refus(i, piste, res)
             return
-        self._candidate = None
-        self._segments  = None
         t = piste
+        t.mesure      = res
         t.delay_ms    = res.delay_ms
         t.stretch     = res.stretch
         t.sync_origin = SyncOrigin.MEASURED
         t.copied_from = None
         self._refresh_row(i)
-        self._set_hint(res.report() + self._note_propagation(self._propager(i)))
+        self._set_hint(res.report() + self._note_propagation(self._propager(i)),
+                       piste=t)
         self._update_status()
 
     def _proposer_refus(self, i: int, piste: ExternalTrack,
                         res: SyncResult) -> None:
-        """Une mesure refusée : son candidat et ses plages restent à portée."""
-        self._set_origin_cell(i, Text(_("failed"), style="bold dark_orange"))
-        # Le candidat refusé reste applicable : il est souvent correct
-        # malgré une confiance basse, et un décalage d'une minute est
-        # hors de portée des touches +/-.
-        self._candidate = (piste, res.best_delay_ms)
-        self._segments  = (piste, res.segments) if res.segments else None
-        if res.segments:
-            # report() porte déjà les paliers et renvoie vers 'g' :
-            # proposer d'appliquer un décalage unique serait ici trompeur.
-            self._set_hint(res.report())
-        else:
-            self._set_hint(res.report() + "\n"
-                           + _("{key} applies {delay} ms anyway — check it "
-                               "in a player.").format(
-                               key=touche("f"), delay=f"{res.best_delay_ms:+d}"))
+        """Une mesure refusée : son candidat et ses plages restent à portée.
+
+        Ils sont rangés sur la piste : mesurer une autre piste ne les efface
+        plus. Le candidat reste applicable — il est souvent correct malgré
+        une confiance basse, et un décalage d'une minute est hors de portée
+        des touches +/-.
+        """
+        piste.mesure = res
+        self._refresh_row(i)                     # « refusée » si la piste est à 0
+        if not piste.refus_en_attente:
+            # Réglée avant cette mesure : son réglage tient, le refus se
+            # signale le temps du message.
+            self._set_origin_cell(i, Text(_("failed"), style="bold dark_orange"))
+        self._set_hint(message_refus(piste), piste=piste)
 
     def _reprendre_mesure(self) -> None:
         """Montre la mesure de l'assistant qui demande une vérification.
@@ -676,7 +736,9 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
                 continue                              # piste retirée depuis
             self.query_one(DataTable).move_cursor(row=i)
             if res.ok:
-                self._set_hint(res.report())
+                if piste.mesure is None:
+                    piste.mesure = res
+                self._set_hint(res.report(), piste=piste)
             else:
                 self._proposer_refus(i, piste, res)
             return
@@ -815,14 +877,40 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
                 error=texte_erreur(e)))
         self.app.call_from_thread(self._apply_measure, t, res)
 
-    def _set_hint(self, text: str) -> None:
+    def _set_hint(self, text: str, piste: object = _COURANTE) -> None:
         """Message persistant : il survit à la navigation entre champs.
+
+        Il est rattaché à une piste — par défaut celle sous le curseur, sinon
+        celle que nomme l'appelant (un résultat qui revient d'un worker) — et
+        ne s'affiche que sur elle : ailleurs, le bandeau montre l'état de la
+        piste visée. Le compte rendu de la mesure d'une piste s'affichait
+        sinon sous une autre.
 
         Passe par `_refresh_hint` : écrire directement dans le bandeau
         effacerait la ligne du champ actif, que ce message ne remplace pas.
         """
+        if piste is _COURANTE:
+            i = self._current()
+            piste = self._tracks[i] if i is not None else None
         self._hint_override = text
+        self._message_piste = piste
         self._refresh_hint()
+
+    def _plages(self, t: ExternalTrack) -> tuple[ExternalTrack, list[Segment]] | None:
+        """Les plages qui valent pour `t` : les siennes, sinon celles d'une
+        piste **du même fichier donneur** — l'audio de préférence.
+
+        Les pistes d'un même donneur partagent son montage ; celles d'un autre
+        fichier, non. P recalait jusque-là n'importe quelle piste sur les
+        dernières plages relevées, quel que soit son donneur (F6).
+        """
+        if t.mesure is not None and t.mesure.segments:
+            return t, t.mesure.segments
+        voisines = [u for u in self._tracks
+                    if u is not t and u.mesure is not None and u.mesure.segments
+                    and u.fichier_donneur == t.fichier_donneur]
+        voisines.sort(key=lambda u: u.kind != TrackKind.AUDIO)
+        return (voisines[0], voisines[0].mesure.segments) if voisines else None
 
     def action_apply_candidate(self) -> None:
         """
@@ -833,22 +921,25 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
         médiocre. Et un décalage de l'ordre de la minute serait inatteignable
         avec +/-.
         """
-        if self._candidate is None:
+        i = self._current()
+        if i is None:
+            return
+        t = self._tracks[i]
+        res = t.mesure
+        # Une piste refaite sur des plages a changé de fichier : le candidat
+        # mesuré sur l'ancien ne la concerne plus.
+        if res is None or res.ok or t.donneur is not None:
             self._set_hint(_("No candidate pending — run a measurement with "
                              "{key} first.").format(key=touche("m")))
             return
-        piste, delay = self._candidate
-        i = self._rang(piste)
-        if i is None:                       # piste retirée depuis la mesure
-            self._candidate = None
-            self._set_hint(_("The measured track has been removed — the "
-                             "candidate no longer applies to anything."))
+        if not res.candidat_utile:
+            self._set_hint(_("This measurement has no candidate: nothing could "
+                             "be correlated.") + "\n" + recours(t))
             return
-        t = piste
+        delay = res.best_delay_ms
         t.delay_ms    = delay
         t.sync_origin = SyncOrigin.MANUAL     # non validé par la corrélation
         t.copied_from = None
-        self._candidate = None
         self._refresh_row(i)
         # Un candidat forcé reste une décision de l'utilisateur : les
         # sous-titres du même donneur la suivent comme ils suivraient une
@@ -867,13 +958,14 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
         donne pas le moyen de les recaler, et poser l'un des paliers sur toute
         la piste serait faux partout ailleurs.
         """
-        if self._segments is None:
+        i = self._current()
+        plages = self._plages(self._tracks[i]) if i is not None else None
+        if plages is None:
             self._set_hint(_("No segment to show — they only appear after a "
                              "measurement that found a different cut."))
             return
-        piste, segs = self._segments
-        nom = piste.source_path.name if self._rang(piste) is not None else ""
-        self.app.push_screen(SegmentsScreen(segs, nom))
+        piste, segs = plages
+        self.app.push_screen(SegmentsScreen(segs, piste.source_path.name))
 
     def action_apply_segments(self) -> None:
         """
@@ -891,17 +983,34 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
         i = self._current()
         if i is None:
             return
-        if self._segments is None:
-            self._set_hint(_("No known segment — first measure the donor's "
-                             "audio track with {key}.").format(key=touche("m")))
+        t = self._tracks[i]
+        if t.donneur is not None:
+            self._set_hint(_("This track has already been resynced over "
+                             "segments — remove it and add it again to start "
+                             "over."))
+            return
+        plages = self._plages(t)
+        if plages is None:
+            ailleurs = [u for u in self._tracks
+                        if u.mesure is not None and u.mesure.segments]
+            if ailleurs:
+                # Les plages d'un autre donneur décrivent un autre montage :
+                # les appliquer ici décalerait la piste à tort (F6).
+                self._set_hint(_("The known segments come from “{file}”: they "
+                                 "only apply to tracks from that file. Measure "
+                                 "this track's file with {key}.").format(
+                                     file=ailleurs[0].fichier_donneur.name,
+                                     key=touche("m")))
+            else:
+                self._set_hint(_("No known segment — first measure the donor's "
+                                 "audio track with {key}.").format(key=touche("m")))
             return
 
         if self._measuring:
             self._set_hint(_("An operation is already running — let it finish."))
             return
 
-        segs = self._segments[1]
-        t = self._tracks[i]
+        segs = plages[1]
         if t.kind == TrackKind.SUBTITLE:
             self._en_texte(t, lambda src: self._build_corrected_subtitle(t, src, segs))
             return
@@ -950,9 +1059,10 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
         if fichier is None:
             self.app.bell()
             self._set_origin_cell(i, Text(_("failed"), style="bold dark_orange"))
-            self._set_hint(_("Cannot resync.") + "\n" + " · ".join(notes))
+            self._set_hint(_("Cannot resync.") + "\n" + " · ".join(notes), piste=t)
             return
 
+        t.donneur     = t.fichier_donneur    # les plages restent celles du donneur
         t.source_path = fichier
         t.source_tid  = 0            # la piste produite est seule dans son fichier
         t.delay_ms    = 0
@@ -966,7 +1076,8 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
             _("Track resynced — offset now zero.") + "\n"
             f"{fichier.name}{reserve}\n"
             + _("{play_key} to check in mpv, {sample_key} for a muxed "
-                "sample.").format(play_key=touche("v"), sample_key=touche("k")))
+                "sample.").format(play_key=touche("v"), sample_key=touche("k")),
+            piste=t)
 
     def _build_corrected_subtitle(self, t: ExternalTrack, src: Path,
                                   segs: list[Segment]) -> None:
@@ -980,9 +1091,11 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
             shift_srt(src, segs, out)
         except Exception as e:
             self.app.bell()
-            self._set_hint(_("Cannot correct: {error}").format(error=texte_erreur(e)))
+            self._set_hint(_("Cannot correct: {error}").format(error=texte_erreur(e)),
+                           piste=t)
             return
 
+        t.donneur     = t.fichier_donneur
         t.source_path = out
         t.source_tid  = 0            # un .srt nu n'a qu'une piste, d'id 0
         t.delay_ms    = 0
@@ -1000,7 +1113,8 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
                                                            steps=paliers) + "\n"
             f"{out.name}\n"
             + _("{play_key} to check in mpv, {sample_key} for a muxed "
-                "sample.").format(play_key=touche("v"), sample_key=touche("k")))
+                "sample.").format(play_key=touche("v"), sample_key=touche("k")),
+            piste=t)
 
     # ── Contrôle à l'œil ──────────────────────────────────────────────────────
 
@@ -1229,7 +1343,6 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
 
         def _added() -> None:
             self._hint_override = ""
-            self._candidate = None
             self._build_table(keep_cursor=True)
             self._update_status()
 
@@ -1298,7 +1411,8 @@ class SyncScreen(TableNavMixin, Screen["list[ExternalTrack] | None"]):
             self._build_table(keep_cursor=True)
             self._update_status()
 
-        self.app.push_screen(MuxScreen(self._decision), _after_mux)
+        confirmer_greffes(self.app, [self._decision], lambda: self.app.push_screen(
+            MuxScreen(self._decision), _after_mux))
 
     # ── Encodage direct : ffmpeg absorbe les pistes dans la même passe ────────
 

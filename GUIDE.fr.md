@@ -1,7 +1,7 @@
 # IRIS ENCODE — Guide d'utilisation
 
-**Version** : 0.9.3.30
-**Date** : 2026-12-04
+**Version** : 0.9.3.32
+**Date** : 2026-12-12
 
 *[English version: GUIDE.md](GUIDE.md)*
 
@@ -442,6 +442,21 @@ bandeau annonce combien de pistes ont suivi, et leur colonne d'origine affiche
 Deux pistes ne suivent jamais : celles d'un **autre fichier**, et celles que
 vous avez déjà mesurées ou réglées à la main — une décision prise ne s'écrase
 pas. `C` sert pour ces cas-là.
+
+**Une piste non recalée se confirme avant de sortir.** Une mesure refusée
+laisse la piste à 0 ms, comme une piste ajoutée et jamais mesurée. `F2`, `F3`,
+le lancement de l'assistant et `F2` sur l'accueil demandent alors confirmation,
+en nommant les pistes concernées ; « Revenir » (le choix par défaut) laisse sur
+l'écran où vous étiez. Une piste que vous savez juste à 0 ms : confirmez, ou
+touchez son décalage (`+` puis `-`) pour la marquer réglée à la main.
+
+**Un refus reste sur sa piste.** Tant qu'une piste refusée est à 0 ms, sa
+colonne Origine indique « refusé » et, curseur dessus, le bandeau redonne la
+cause et le geste qui y répond : `P` sur un montage différent, `C` pour un
+sous-titre trop court, `R` pour un sous-titre sans alignement, `F` quand le
+candidat mérite d'être essayé — jamais quand rien n'a pu être mesuré. Mesurer
+une autre piste ne l'efface plus, et `F`, `G` et `P` agissent sur la piste sous
+le curseur.
 
 ### 2.5 Aperçu — ce qui sera fait
 
@@ -942,8 +957,10 @@ qui suit, face à un rip streaming.
    lit tout le donneur (barre de progression).
 4. `V` ou `K` pour contrôler, puis `F2` ou `F3`.
 
-Les plages restent en mémoire tant qu'aucune nouvelle mesure n'est lancée :
-une seule détection, sur l'audio, sert aux trois pistes. C'est le chemin le plus
+Les plages restent rattachées à la piste mesurée : une seule détection, sur
+l'audio, sert aux pistes **du même fichier donneur**, même après une mesure sur
+un sous-titre. `P` refuse les plages d'un autre fichier — elles décrivent un
+autre montage — et ne refait pas une piste déjà recalée sur ses plages. C'est le chemin le plus
 sûr — le signal d'une piste audio est dense, celui d'un sous-titre est creux.
 L'application sait tout de même retrouver des plages sur un sous-titre seul,
 mais elle y arrive moins souvent ; si elle n'y parvient pas, `R` (§ 4.5bis).

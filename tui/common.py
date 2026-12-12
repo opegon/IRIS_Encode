@@ -13,7 +13,7 @@ from pathlib import Path
 from rich.cells import cell_len
 from rich.text import Text
 
-from core.i18n import N_, _, pgettext
+from core.i18n import N_, _, ngettext, pgettext
 from core import config as cfg_mod
 from core.muxer import TrackKind
 from core.decision import (
@@ -572,8 +572,55 @@ def avertir_h264_sdr(ecran, info, action: VideoAction) -> None:
         ecran.notify(_(AVERTISSEMENT_H264_SDR), severity="warning", timeout=8)
 
 
+def confirmer_greffes(app, decisions: list, suite) -> None:
+    """Appelle `suite()`, après confirmation si une piste greffée n'est pas
+    recalée (`muxer.pistes_non_recalees`).
+
+    Une mesure refusée laisse la piste à 0 ms sans rien en garder : F2 ou F3
+    la sortaient alors décalée, sans un mot (F9). La question vient **avant**
+    tout changement d'écran : « Revenir » laisse là où l'on était, pour
+    mesurer, forcer le candidat ou régler à la main. Le focus est sur
+    « Revenir » (`ConfirmModal`), le choix prudent.
+    """
+    from core.muxer import pistes_non_recalees
+
+    pistes = [t for d in decisions for t in pistes_non_recalees(d.external_tracks)]
+    if not pistes:
+        suite()
+        return
+    from .screens.confirm import ConfirmModal
+
+    lignes = [f"• {langue_affichee(t.language)} · "
+              f"{t.track_name or libelle_type_piste(t.kind)} — {t.source_path.name}"
+              # La cause d'un refus dit déjà quoi faire en revenant
+              + (f" · {_('measurement refused')}" if t.refus_en_attente else "")
+              for t in pistes[:5]]
+    if len(pistes) > 5:
+        lignes.append("…")
+    corps = (ngettext(
+        "{count} added track has not been resynced: it would go out with a "
+        "zero offset.",
+        "{count} added tracks have not been resynced: they would go out with "
+        "a zero offset.", len(pistes)).format(count=len(pistes))
+        + "\n\n" + "\n".join(lignes) + "\n\n"
+        + _("A refused measurement leaves a track in this state. Go back to "
+            "measure it, force its candidate or set it by hand."))
+
+    def _apres(ok) -> None:
+        if ok:
+            suite()
+
+    app.push_screen(ConfirmModal(
+        _("Track not resynced"), corps,
+        confirm_label=_("Go ahead anyway"), cancel_label=_("Go back"),
+        danger=True), _apres)
+
+
 def confier_a_la_file(app, decisions: list) -> None:
     """Met des décisions en file d'encodage depuis un écran de travail.
+
+    Une piste greffée non recalée fait d'abord confirmer (`confirmer_greffes`),
+    sur l'écran où l'on est.
 
     La navigation revient d'abord à la liste des fichiers — c'est là qu'on
     choisit le suivant (IE-100) ; l'aperçu, les pistes ou le recalage d'un
@@ -583,10 +630,13 @@ def confier_a_la_file(app, decisions: list) -> None:
     """
     from .screens.browser import BrowserScreen
 
-    if any(isinstance(e, BrowserScreen) for e in app.screen_stack):
-        while len(app.screen_stack) > 1 and not isinstance(app.screen, BrowserScreen):
-            app.pop_screen()
-    app.encoder(decisions)
+    def _confier() -> None:
+        if any(isinstance(e, BrowserScreen) for e in app.screen_stack):
+            while len(app.screen_stack) > 1 and not isinstance(app.screen, BrowserScreen):
+                app.pop_screen()
+        app.encoder(decisions)
+
+    confirmer_greffes(app, decisions, _confier)
 
 
 def retour_accueil(app) -> None:

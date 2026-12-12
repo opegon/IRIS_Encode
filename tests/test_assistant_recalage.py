@@ -62,14 +62,13 @@ def _recalage(pistes, mesures, *, assistant=True):
             self._assistant = assistant
             self._mesures_initiales = mesures
             self._tracks = pistes
-            self._candidate = None
-            self._segments = None
             self.table = _Table()
             self.dits: list[str] = []
 
         def query_one(self, *_a, **_k):        return self.table
-        def _set_hint(self, texte):            self.dits.append(texte)
+        def _set_hint(self, texte, piste=None): self.dits.append(texte)
         def _set_origin_cell(self, *a):        pass
+        def _refresh_row(self, i):             pass
 
     return _Faux()
 
@@ -78,7 +77,7 @@ def test_un_refus_rend_son_candidat_applicable_sans_remesurer(tmp_path):
     pistes = _pistes(tmp_path)
     e = _recalage(pistes, [(pistes[1], _refus(260))])
     e._reprendre_mesure()
-    assert e._candidate == (pistes[1], 260)
+    assert pistes[1].mesure.best_delay_ms == 260 and pistes[1].refus_en_attente
     assert e.table.ligne == 1
     assert "+260" in e.dits[-1]
 
@@ -87,14 +86,15 @@ def test_le_refus_passe_avant_la_mesure_a_verifier(tmp_path):
     pistes = _pistes(tmp_path)
     e = _recalage(pistes, [(pistes[0], _a_verifier()), (pistes[1], _refus())])
     e._reprendre_mesure()
-    assert e.table.ligne == 1 and e._candidate[0] is pistes[1]
+    assert e.table.ligne == 1 and pistes[1].refus_en_attente
+    assert not pistes[0].refus_en_attente
 
 
 def test_une_mesure_a_verifier_montre_son_compte_rendu(tmp_path):
     pistes = _pistes(tmp_path)
     e = _recalage(pistes, [(pistes[0], _a_verifier())])
     e._reprendre_mesure()
-    assert e.table.ligne == 0 and e._candidate is None
+    assert e.table.ligne == 0 and not pistes[0].refus_en_attente
     assert e.dits == [_a_verifier().report()]
 
 
@@ -110,7 +110,7 @@ def test_une_piste_retiree_depuis_est_ignoree(tmp_path):
     retiree = pistes.pop(1)
     e = _recalage(pistes, [(retiree, _refus())])
     e._reprendre_mesure()
-    assert e._candidate is None and e.dits == []
+    assert retiree.mesure is None and e.dits == []
 
 
 def test_depuis_lassistant_ajouter_et_lancer_restent_a_lassistant(tmp_path):

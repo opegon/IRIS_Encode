@@ -574,7 +574,7 @@ async def scenario_external_tracks() -> None:
                                   mesures=[(vf, _refus)]))
             await pilot.pause(0.8)
             verif = app.screen
-            assert verif is not sync and verif._candidate == (vf, 2600)
+            assert verif is not sync and vf.mesure is _refus and vf.refus_en_attente
             pied = str(verif.query_one(_Pied).query_one("#footer-body", Static).render())
             assert _("Encode") not in pied and _("Force") in pied, pied
             await pilot.press("f2")

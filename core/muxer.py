@@ -14,14 +14,18 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum, auto
 from pathlib import Path
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from .i18n import N_, ErreurAffichable, _
 from .scanner import (MARQUE_IRIS, normalize_language, stem_sans_groupe,
                       stem_sans_suffixe_produit)
+
+if TYPE_CHECKING:                      # annotation seule : core.sync importe ce module
+    from .sync import SyncResult
+
 
 # Suffixe appliqué quand on mux sans réencoder : le nom de sortie doit différer
 # de la source, qu'on ne réécrit jamais en place. `mux` est dans
@@ -114,6 +118,25 @@ class ExternalTrack:
     is_forced:   bool = False
     sync_origin: SyncOrigin  = SyncOrigin.NONE
     copied_from: Optional[int] = None   # index dans FileDecision.external_tracks
+    # Dernière mesure de cette piste, acceptée ou refusée. Elle vivait dans
+    # l'écran de recalage, en un seul exemplaire : mesurer une deuxième piste
+    # effaçait le refus de la première, son candidat et ses plages.
+    mesure:      Optional["SyncResult"] = field(default=None, compare=False,
+                                                repr=False)
+    # Fichier donneur d'origine, posé quand un recalage par plages remplace
+    # `source_path` par la piste fabriquée : les plages valent pour les
+    # pistes de ce donneur-là, et de lui seul.
+    donneur:     Optional[Path] = field(default=None, compare=False)
+
+    @property
+    def fichier_donneur(self) -> Path:
+        return self.donneur or self.source_path
+
+    @property
+    def refus_en_attente(self) -> bool:
+        """Mesure refusée que rien n'est venu remplacer : la piste est à 0."""
+        return (self.sync_origin == SyncOrigin.NONE
+                and self.mesure is not None and not self.mesure.ok)
 
     @property
     def has_sync(self) -> bool:
@@ -323,6 +346,18 @@ def propager_recalage(tracks: list[ExternalTrack], source: int) -> list[int]:
         t.copied_from = source
         touches.append(j)
     return touches
+
+
+def pistes_non_recalees(tracks: list[ExternalTrack]) -> list[ExternalTrack]:
+    """Les pistes greffées que rien n'a recalées : ni mesure acceptée, ni
+    report, ni réglage à la main.
+
+    Une mesure refusée laisse la piste dans cet état, à 0 ms, comme une piste
+    ajoutée sans jamais avoir été mesurée. Muxée ou encodée telle quelle, elle
+    sortirait décalée sans que rien ne le signale (F9, cinématique du
+    2026-12-11) : la sortie demande donc confirmation.
+    """
+    return [t for t in tracks if t.sync_origin == SyncOrigin.NONE]
 
 
 # ─── Construction de la commande ──────────────────────────────────────────────

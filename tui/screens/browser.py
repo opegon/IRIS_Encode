@@ -37,7 +37,7 @@ from core.decision import (
 )
 from core.scanner import (SCAN_WORKERS, analyser_entrelacement, deja_produit,
                           entrelacement_en_attente, scan, scan_directory_recursive)
-from ..common import sauver_config
+from ..common import confirmer_greffes, sauver_config
 from ..common import (barre_etat, colonne_fixe, SEP_ETAT,
     touche,
     cellule,
@@ -2108,7 +2108,8 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
                 self._selected.discard(path)
                 self._update_row_check(path)
             self._update_status()
-        self._app.encoder(decisions, apres=_decocher)
+        confirmer_greffes(self.app, decisions,
+                          lambda: self._app.encoder(decisions, apres=_decocher))
 
     # ─── Registre des réglages explicites ─────────────────────────────────────
 

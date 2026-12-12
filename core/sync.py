@@ -21,6 +21,7 @@ import subprocess
 import tempfile
 from collections import deque
 from dataclasses import dataclass, field
+from enum import Enum
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -190,6 +191,22 @@ class Segment:
                 f"  {self.delay_ms:+d} ms")
 
 
+class Cause(Enum):
+    """Pourquoi une mesure a été refusée — et donc quel recours proposer.
+
+    Le compte rendu d'un refus disait la raison en toutes lettres, mais le
+    bandeau ne proposait qu'un seul geste (forcer le candidat), y compris
+    quand ce candidat ne valait rien ou que le guide en conseillait un autre.
+    """
+    MONTAGE         = "cut"          # plages relevées : deux montages
+    PEU_DE_REPLIQUES = "few_lines"   # sous-titre trop court (forcés)
+    SATURATION      = "saturated"    # musique continue : candidat souvent juste
+    PEU_DE_PAROLE   = "no_speech"    # mauvaise piste audio ?
+    SANS_ALIGNEMENT = "no_alignment" # rien de commun
+    RIEN_A_MESURER  = "nothing"      # échec avant toute corrélation
+    DESACCORD_REPERE = "anchor"      # le point de repère contredit l'analyse
+
+
 @dataclass
 class SyncResult:
     delay_ms:   int
@@ -214,6 +231,43 @@ class SyncResult:
     # Plages détectées quand le décalage ne tient pas sur tout le film. Jamais
     # appliquées : elles expliquent un refus, elles ne le contournent pas.
     segments:      list["Segment"] = field(default_factory=list)
+    # Refus d'un point de repère contredit par l'analyse : rien d'autre ne
+    # le distingue d'un refus de corrélation ordinaire.
+    anchor_mismatch: bool = False
+
+    @property
+    def cause(self) -> Optional[Cause]:
+        """Classe un refus ; None pour une mesure acceptée.
+
+        `floor` reste à 0 tant qu'aucune corrélation n'a eu lieu : tous les
+        refus en amont (extraction, sous-titre illisible, vidéo muette…)
+        laissent la valeur par défaut, et leur candidat de 0 ms ne vaut rien.
+        """
+        if self.ok:
+            return None
+        if self.segments:
+            return Cause.MONTAGE
+        if self.anchor_mismatch:
+            return Cause.DESACCORD_REPERE
+        if self.floor == 0.0:
+            return Cause.RIEN_A_MESURER
+        if self.n_events < 20:
+            return Cause.PEU_DE_REPLIQUES
+        if self.speech_ratio > 0.60:
+            return Cause.SATURATION
+        if self.speech_ratio < 0.05:
+            return Cause.PEU_DE_PAROLE
+        return Cause.SANS_ALIGNEMENT
+
+    @property
+    def candidat_utile(self) -> bool:
+        """Le candidat d'un refus mérite-t-il d'être proposé ?
+
+        Non quand rien n'a été corrélé, ni quand le point de repère est
+        contredit : la valeur est alors 0 par défaut, pas un résultat.
+        """
+        return self.cause not in (None, Cause.RIEN_A_MESURER,
+                                  Cause.DESACCORD_REPERE)
 
     @property
     def sure(self) -> bool:
@@ -269,6 +323,11 @@ class SyncResult:
         candidat = _("best candidate {offset} ms").format(
             offset=f"{self.best_delay_ms:+d}")
         refus = "✗ " + _("Measurement refused — {reason}").format(reason=self.reason)
+        if self.cause == Cause.RIEN_A_MESURER:
+            # Rien n'a été corrélé : confiance, répliques et candidat ne sont
+            # que des valeurs par défaut, que le compte rendu affichait comme
+            # des mesures (« meilleur candidat +0 ms »).
+            return refus
         if self.segments:
             # Une ligne, quel que soit le nombre de plages : le détail tient
             # dans son propre écran, le bandeau n'a que trois lignes.
@@ -1519,7 +1578,7 @@ def measure_with_anchor(video: Path, subtitle: Path, *,
                           _("the given point says {given} ms, the analysis "
                             "finds {found} — check both moments").format(
                                 given=f"{centre:+d}", found=trouves),
-                          floor=MIN_CONFIDENCE)
+                          floor=MIN_CONFIDENCE, anchor_mismatch=True)
 
     if len(segments) == 1:
         return SyncResult(segments[0].delay_ms, None, segments[0].confidence,

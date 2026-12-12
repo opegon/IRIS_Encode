@@ -1,7 +1,7 @@
 # IRIS ENCODE — User guide
 
-**Version**: 0.9.3.30
-**Date**: 2026-12-04
+**Version**: 0.9.3.32
+**Date**: 2026-12-12
 
 *[Version française : GUIDE.fr.md](GUIDE.fr.md)*
 
@@ -433,6 +433,21 @@ many tracks followed, and their Sync column shows "copied from #N".
 Two kinds of track never follow: those from **another file**, and those you
 have already measured or set by hand — a decision made is not overwritten. `C`
 is there for those cases.
+
+**A track that was not resynced is confirmed before it goes out.** A refused
+measurement leaves the track at 0 ms, like a track added and never measured.
+`F2`, `F3`, the guided mode's launch and `F2` on Home then ask for
+confirmation, naming the tracks concerned; "Go back" (the default) leaves you
+on the screen you were on. For a track you know is right at 0 ms: confirm, or
+touch its offset (`+` then `-`) to mark it as set by hand.
+
+**A refusal stays on its track.** As long as a refused track is at 0 ms, its
+Origin column reads "refused" and, with the cursor on it, the hint bar gives
+the cause again and the matching action: `P` for a different cut, `C` for a
+subtitle too short, `R` for a subtitle with no alignment, `F` when the
+candidate is worth a try — never when nothing could be measured. Measuring
+another track no longer erases it, and `F`, `G` and `P` act on the track under
+the cursor.
 
 ### 2.5 Dry run — what will be done
 
@@ -921,8 +936,10 @@ a streaming rip.
    bar).
 4. `V` or `K` to check, then `F2` or `F3`.
 
-The segments stay in memory as long as no new measurement is started: a single
-detection, on the audio, serves all three tracks. It is the safest way — the
+The segments stay attached to the measured track: a single detection, on the
+audio, serves the tracks **from the same donor file**, even after a measurement
+on a subtitle. `P` refuses the segments of another file — they describe another
+cut — and does not redo a track already resynced over its segments. It is the safest way — the
 signal of an audio track is dense, that of a subtitle is sparse. The
 application can still find segments on a subtitle alone, but succeeds less
 often; if it does not, `R` (§ 4.5bis).

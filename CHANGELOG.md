@@ -1,5 +1,64 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.32] — 2026-12-12
+
+### Le refus d'une mesure reste sur sa piste, et le bandeau propose le bon recours
+
+- **Constat** (cinématique de l'injection de pistes externes, F1 à F7) :
+  l'écran de recalage ne gardait qu'un candidat et qu'une série de plages.
+  Mesurer une deuxième piste effaçait le refus de la première ; la cellule
+  « échec » disparaissait au premier mouvement ; `F` forçait le candidat de la
+  dernière piste mesurée, quel que soit le curseur ; `P` recalait une piste
+  sur les plages d'un autre fichier donneur (F6, vérifié par un test sur la
+  0.9.3.30 : un `.srt` étranger sortait décalé de +2000 ms). Le bandeau
+  proposait toujours `F`, même quand le candidat valait 0 par défaut.
+- **Changement** :
+  - `ExternalTrack.mesure` garde la dernière mesure de la piste,
+    `ExternalTrack.donneur` le fichier d'origine quand `P` remplace la source ;
+    `refus_en_attente` : origine `NONE` et mesure refusée.
+  - Colonne Origine : « refusé » tant que la piste refusée est à 0 ms.
+  - `SyncResult.cause` classe un refus (montage, peu de répliques, saturation,
+    peu de parole, sans alignement, rien à mesurer, désaccord avec le point de
+    repère) ; le bandeau en tire le recours (`P`, `C`, `F`, `V`, `R`).
+    `F` n'est plus proposé ni appliqué quand rien n'a été corrélé, et le
+    compte rendu n'y affiche plus « meilleur candidat +0 ms ».
+  - `F`, `G` et `P` agissent sur la piste sous le curseur. `G` et `P`
+    prennent ses plages, sinon celles d'une piste du même donneur ; `P`
+    refuse celles d'un autre fichier et ne refait pas une piste déjà recalée
+    sur ses plages.
+  - Un message du bandeau ne s'affiche que sur la piste dont il parle.
+  - L'assistant range ses mesures sur les pistes ; la confirmation de sortie
+    (0.9.3.31) marque « mesure refusée ».
+- **Conséquence** : un sous-titre `.srt` posé à côté du donneur est un autre
+  fichier ; `P` ne lui applique plus les plages de l'audio. Il se mesure seul,
+  ou se recale avec `R`.
+- Tests : `tests/test_refus_par_piste.py` (15 tests ; 9 échouent sur l'écran
+  de la 0.9.3.31) ; `test_assistant_recalage.py`, `test_recalage_ecran.py`,
+  `smoke_tui.py` et `shots_tui.py` suivent le nouvel emplacement du candidat.
+- Arbre de décision : rien à reprendre, le changement porte sur l'interface.
+
+## [v0.9.3.31] — 2026-12-11
+
+### Une piste greffée non recalée se confirme avant de sortir
+
+- **Constat** (cinématique de l'injection de pistes externes, point F9) : une
+  mesure refusée laisse la piste à 0 ms, origine « — », sans autre trace.
+  `F2`, `F3` et le lancement de l'assistant la sortaient décalée sans un mot ;
+  seule la langue était contrôlée.
+- **Changement** : `muxer.pistes_non_recalees` rend les pistes greffées jamais
+  recalées (origine `NONE` : ni mesure acceptée, ni report, ni réglage à la
+  main). `common.confirmer_greffes` les nomme dans une confirmation (focus sur
+  « Revenir ») avant `F2` du recalage, de l'assistant, de l'aperçu et de
+  l'accueil (`confier_a_la_file`, `BrowserScreen._confier`), avant `F3` du
+  recalage et le mux de l'assistant. La question vient avant tout changement
+  d'écran : « Revenir » laisse là où l'on était. L'étape 4 de l'assistant
+  affiche « ⚠ N pistes greffées non recalées ».
+- `K`, `V` et `F1` ne demandent rien : ce sont des contrôles.
+- Tests : `tests/test_greffes_non_recalees.py` (5 tests, contre-éprouvés sur
+  le code sans le changement : 4 échouent sur le comportement).
+- Arbre de décision : rien à reprendre, le changement porte sur l'interface,
+  pas sur une décision appliquée au fichier.
+
 ## [v0.9.3.30] — 2026-12-09
 
 ### Correction : une sortie MP4 complète était effacée (IE-211)

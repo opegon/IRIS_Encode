@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.30 — document de référence courant
-**Date** : 2026-12-09
+**Version** : 0.9.3.32 — document de référence courant
+**Date** : 2026-12-12
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -3962,6 +3962,39 @@ leurs valeurs — y annoncer un pas en millisecondes serait faux.
 | `F9` | Ajouter une autre piste |
 | `⌫` / `Esc` | Retour sans muxer — l'état reste dans le `FileDecision` |
 
+**Sortie d'une piste non recalée** (v0.9.3.31, F9 de la cinématique du
+2026-12-11). `muxer.pistes_non_recalees` rend les pistes greffées d'origine
+`NONE` : jamais mesurées, ou dont la mesure a été refusée — un refus ne laisse
+pas d'autre trace. `common.confirmer_greffes` demande alors confirmation
+(`ConfirmModal`, focus sur « Revenir ») en les nommant, **avant** tout
+changement d'écran. Elle est appelée par `confier_a_la_file` (F2 du recalage,
+de l'assistant, de l'aperçu), par `F2` de l'accueil (`BrowserScreen._confier`),
+par `F3` du recalage et par le mux de l'assistant, dont l'étape 4 affiche aussi
+« ⚠ N pistes greffées non recalées ». `K`, `V` et `F1` restent libres : ce sont
+des contrôles. Une piste juste à 0 ms se confirme, ou se touche (`+` puis `-`)
+pour passer en `MANUAL`.
+
+**Refus par piste** (v0.9.3.32, F1 à F7 de la cinématique). La dernière mesure
+vit sur la piste (`ExternalTrack.mesure`, hors comparaison), plus dans l'écran :
+`_candidate` et `_segments`, uniques pour l'écran, disparaissent.
+`refus_en_attente` (origine `NONE` et mesure refusée) affiche « refusé » dans
+la colonne Origine et, curseur sur la piste, le bandeau montre
+`message_refus` : deux lignes du compte rendu, puis `recours`, choisi par
+`SyncResult.cause` (`Cause` : montage → `P`/`G` ; peu de répliques → `C` ;
+saturation → `F` ; peu de parole → `V` ; sans alignement → `R` et `F` pour un
+sous-titre, `F` pour une audio ; rien à mesurer — `floor` resté à 0, aucune
+corrélation — → `C` ou la main ; désaccord avec le point de repère, drapeau
+`anchor_mismatch` → `R`). `F` force le candidat de la piste sous le curseur,
+sauf si `candidat_utile` est faux (rien à mesurer, désaccord) ; le compte rendu
+d'un refus sans corrélation n'affiche plus de candidat. `G` et `P` prennent
+les plages de la piste, sinon celles d'une piste du même
+`fichier_donneur` — l'audio d'abord. `P` pose `donneur` avant de remplacer
+`source_path` par la piste fabriquée, refuse les plages d'un autre donneur et
+ne refait pas une piste qui a déjà un `donneur`. Un message du bandeau est
+rattaché à sa piste (`_set_hint(…, piste=)`) et ne s'affiche que sur elle.
+L'assistant range ses mesures sur les pistes ; la confirmation de sortie
+marque « mesure refusée ».
+
 > **Pourquoi `C` compte.** En ajoutant une VF *et* ses sous-titres français, les
 > sous-titres ont presque toujours été écrits sur le timing du donneur : leur bon
 > décalage *est* celui de la piste audio. Une mesure indépendante contre la vidéo cible
@@ -4895,6 +4928,8 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.32 | 2026-12-12 | **Le refus d'une mesure reste sur sa piste** (§ 14.4) : `ExternalTrack.mesure`, `donneur`, `refus_en_attente` ; `SyncResult.cause`, `candidat_utile`, `anchor_mismatch` ; `F`/`G`/`P` par piste, plages du même donneur seulement (F6) ; recours du bandeau selon la cause ; message rattaché à sa piste · `tests/test_refus_par_piste.py` |
+| 0.9.3.31 | 2026-12-11 | **Une piste greffée non recalée se confirme avant de sortir** (§ 14.4) : `muxer.pistes_non_recalees` (origine `NONE` : jamais mesurée ou mesure refusée), `common.confirmer_greffes` avant `F2` (recalage, assistant, aperçu, accueil), `F3` et le mux de l'assistant ; l'étape 4 de l'assistant le signale · `tests/test_greffes_non_recalees.py` |
 | 0.9.3.30 | 2026-12-09 | **La durée attendue ne compte plus les sous-titres** (§ 14.7, IE-211) : `scanner._duree_image_et_son` prend la plus longue des pistes vidéo et audio (ffprobe ou étiquette `DURATION`), bornée par celle du conteneur ; un sous-titre finissant une à sept minutes après l'image faisait juger écourtée, puis effacer, une sortie MP4 complète · `tests/test_duree_utile.py` |
 | 0.9.3.29 | 2026-12-05 | **Vue d'ensemble A3 de l'arbre de décision** (outil de documentation, aucun code de l'application) : `outils/arbre_decision.py --a3` produit `IRIS_Encode_arbre_de_decision_A3_v<RELEVE>.pdf`, les 22 pièces condensées en onze blocs sur une page A3 paysage ; chaque bloc est dessiné dans les deux sens et la page retient l'orientation et les coupures de rangées qui donnent la plus grande échelle commune (5,4 pt au relevé 0.9.3.27, alerte sous 5 pt) |
 | 0.9.3.28 | 2026-12-05 | **Schéma de la chaîne de diffusion** (documentation seule, aucun code) : `docs/img/chaine_diffusion_fr.svg` / `_en.svg`, affiché dans les README et dans la synthèse `chaine-de-diffusion` du wiki ; le wiki suit le serveur Jellyfin, qui transcode désormais sur le GPU |

@@ -93,7 +93,7 @@ def _ecran(pistes: list[ExternalTrack], curseur: int):
             self.dits: list[str] = []
 
         def _current(self):                    return curseur
-        def _set_hint(self, texte):            self.dits.append(texte)
+        def _set_hint(self, texte, piste=None): self.dits.append(texte)
         def _show_bar(self, *a, **k):          pass
         def _refresh_row(self, i):             pass
         def _update_status(self):              pass

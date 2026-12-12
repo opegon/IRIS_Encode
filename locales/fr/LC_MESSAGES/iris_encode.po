@@ -611,32 +611,32 @@ msgid "Cannot read the AlloCiné data (no JSON-LD)"
 msgstr "Impossible de lire les données AlloCiné (JSON-LD absent)"
 
 #. a track: codec, language code, then the track's name.
-#: core/muxer.py:98
+#: core/muxer.py:102
 #, python-brace-format
 msgid "{codec} {language} “{name}”"
 msgstr "{codec} {language} « {name} »"
 
-#: core/muxer.py:291
+#: core/muxer.py:314
 #, python-brace-format
 msgid "Track {track} of “{file}” cannot be found by mkvmerge (missing, unreadable or changed file): it will not be guessed."
 msgstr "mkvmerge ne retrouve pas la piste {track} de « {file} » (fichier absent, illisible ou modifié) : elle ne sera pas devinée."
 
-#: core/muxer.py:398
+#: core/muxer.py:433
 msgid "No external track to add."
 msgstr "Aucune piste externe à greffer."
 
-#: core/muxer.py:401
+#: core/muxer.py:436
 #, python-brace-format
 msgid "Output path identical to the source ({path}). Mux refused to avoid corrupting the source file."
 msgstr "Chemin de sortie identique à la source ({path}). Mux refusé pour éviter la corruption du fichier source."
 
 #. "und" is the code players show for an unknown language; keep it as is.
-#: core/muxer.py:410
+#: core/muxer.py:445
 #, python-brace-format
 msgid "Missing language for track {track} of {file}. Without a language, the track shows as “und” in every player."
 msgstr "Langue manquante pour la piste {track} de {file}. Sans langue, la piste apparaît en « und » dans tous les lecteurs."
 
-#: core/muxer.py:501
+#: core/muxer.py:536
 #, python-brace-format
 msgid "Output path identical to the source ({path}). Remux refused to avoid corrupting the source file."
 msgstr "Chemin de sortie identique à la source ({path}). Remux refusé pour éviter la corruption du fichier source."
@@ -1089,211 +1089,211 @@ msgid "Vulkan test failed"
 msgstr "échec de l'essai Vulkan"
 
 #. confidence levels of a measurement, shown alone in a column or after the word "confidence".
-#: core/sync.py:91
+#: core/sync.py:92
 msgctxt "confidence level"
 msgid "none"
 msgstr "aucune"
 
-#: core/sync.py:92
+#: core/sync.py:93
 msgctxt "confidence level"
 msgid "low"
 msgstr "faible"
 
-#: core/sync.py:93
+#: core/sync.py:94
 msgctxt "confidence level"
 msgid "medium"
 msgstr "moyenne"
 
-#: core/sync.py:94
+#: core/sync.py:95
 msgctxt "confidence level"
 msgid "excellent"
 msgstr "excellente"
 
-#: core/sync.py:232
+#: core/sync.py:286
 #, python-brace-format
 msgid "failure — {reason}"
 msgstr "échec — {reason}"
 
-#: core/sync.py:236
+#: core/sync.py:290
 #, python-brace-format
 msgid "{offset} (confidence {level})"
 msgstr "{offset} (confiance {level})"
 
-#: core/sync.py:238
+#: core/sync.py:292
 #, python-brace-format
 msgid "{label} — to check"
 msgstr "{label} — à vérifier"
 
-#: core/sync.py:242
+#: core/sync.py:296
 #, python-brace-format
 msgid "thirds agree within {spread} ms"
 msgstr "tiers concordants à {spread} ms près"
 
-#: core/sync.py:244
+#: core/sync.py:298
 #, python-brace-format
 msgid "thirds disagree ({spread} ms apart)"
 msgstr "tiers discordants ({spread} ms d'écart)"
 
 #. measurement summary; {cross_check} is "thirds agree…", {count} the number of cues found, {speech} a percentage.
-#: core/sync.py:251
+#: core/sync.py:305
 #, python-brace-format
 msgid "confidence {level} ({value} for {required} required) · {cross_check} · {count} line · speech {speech}"
 msgid_plural "confidence {level} ({value} for {required} required) · {cross_check} · {count} lines · speech {speech}"
 msgstr[0] "confiance {level} ({value} pour {required} requis) · {cross_check} · {count} repère · parole {speech}"
 msgstr[1] "confiance {level} ({value} pour {required} requis) · {cross_check} · {count} repères · parole {speech}"
 
-#: core/sync.py:264
+#: core/sync.py:318
 msgid "check before muxing"
 msgstr "contrôlez avant de muxer"
 
-#: core/sync.py:269
+#: core/sync.py:323
 #, python-brace-format
 msgid "best candidate {offset} ms"
 msgstr "meilleur candidat {offset} ms"
 
-#: core/sync.py:271
+#: core/sync.py:325
 #, python-brace-format
 msgid "Measurement refused — {reason}"
 msgstr "Mesure refusée — {reason}"
 
-#: core/sync.py:278
+#: core/sync.py:337
 #, python-brace-format
 msgid "segments (ms): {offsets}   —   {key} for details"
 msgstr "plages (ms) : {offsets}   —   {key} pour le détail"
 
-#: core/sync.py:288
+#: core/sync.py:347
 #, python-brace-format
 msgid "different cut — {count} segment, aligned at its own offset"
 msgid_plural "different cut — {count} segments, each aligned but at its own offset"
 msgstr[0] "montage différent — {count} plage, alignée à son propre décalage"
 msgstr[1] "montage différent — {count} plages, chacune alignée mais à un décalage propre"
 
-#: core/sync.py:293
+#: core/sync.py:352
 msgid "too few subtitle lines: very short subtitle, or misread format"
 msgstr "trop peu de repères : sous-titre très court, ou format mal lu"
 
-#: core/sync.py:297
+#: core/sync.py:356
 msgid "the soundtrack saturates speech detection — continuous music or ambience; the candidate below may be right anyway"
 msgstr "la bande-son sature la détection de parole — musique ou ambiance continue ; le candidat ci-dessous est peut-être bon malgré tout"
 
-#: core/sync.py:300
+#: core/sync.py:359
 msgid "almost no speech detected — wrong audio track?"
 msgstr "presque aucune parole détectée — mauvaise piste audio ?"
 
-#: core/sync.py:301
+#: core/sync.py:360
 msgid "no common alignment: different cut, or subtitle from another version"
 msgstr "aucun alignement commun : montage différent, ou sous-titre d'une autre version"
 
-#: core/sync.py:591
-#: core/sync.py:613
+#: core/sync.py:650
+#: core/sync.py:672
 #, python-brace-format
 msgid "cannot extract the subtitle track: {detail}"
 msgstr "extraction du sous-titre impossible : {detail}"
 
-#: core/sync.py:610
+#: core/sync.py:669
 msgid "image subtitle (PGS, VobSub) — no text to correlate"
 msgstr "sous-titre image (PGS, VobSub) — aucun texte à corréler"
 
-#: core/sync.py:749
+#: core/sync.py:808
 #, python-brace-format
 msgid "{time}: negative jump ({jump} ms), ignored"
 msgstr "{time} : saut négatif ({jump} ms), ignoré"
 
-#: core/sync.py:760
+#: core/sync.py:819
 #, python-brace-format
 msgid "{time}: no silence found, insertion on the estimated boundary"
 msgstr "{time} : aucun silence trouvé, insertion sur la frontière estimée"
 
-#: core/sync.py:777
+#: core/sync.py:836
 #, python-brace-format
 msgid "{time}: insertion point before the previous one, moved by {shift} s"
 msgstr "{time} : point d'insertion en retrait sur le précédent, repoussé de {shift} s"
 
-#: core/sync.py:806
+#: core/sync.py:865
 msgid "No insertion to apply."
 msgstr "Aucune insertion à appliquer."
 
-#: core/sync.py:818
+#: core/sync.py:877
 #, python-brace-format
 msgid "Insertion points not increasing: {position} s after {previous} s."
 msgstr "Points d'insertion non croissants : {position} s après {previous} s."
 
-#: core/sync.py:1326
+#: core/sync.py:1385
 #, python-brace-format
 msgid "medium correlation ({value}) — check the result before muxing"
 msgstr "corrélation moyenne ({value}) — contrôlez le résultat avant de muxer"
 
-#: core/sync.py:1344
+#: core/sync.py:1403
 msgid "no usable audio"
 msgstr "aucun audio exploitable"
 
-#: core/sync.py:1360
+#: core/sync.py:1419
 #, python-brace-format
 msgid "durations {gap} apart — check that it is the same cut"
 msgstr "durées écartées de {gap} — vérifiez qu'il s'agit bien du même montage"
 
-#: core/sync.py:1383
+#: core/sync.py:1442
 msgid "no usable audio in the donor"
 msgstr "aucun audio exploitable dans le donneur"
 
-#: core/sync.py:1387
+#: core/sync.py:1446
 msgid "no usable insertion"
 msgstr "aucune insertion exploitable"
 
-#: core/sync.py:1409
-#: core/sync.py:1434
+#: core/sync.py:1468
+#: core/sync.py:1493
 #, python-brace-format
 msgid "ffmpeg failed: {error}"
 msgstr "ffmpeg a échoué : {error}"
 
-#: core/sync.py:1433
+#: core/sync.py:1492
 #: tui/screens/join.py:320
 #: tui/screens/mux_run.py:197
 #, python-brace-format
 msgid "code {code}"
 msgstr "code {code}"
 
-#: core/sync.py:1488
+#: core/sync.py:1547
 msgid "embedded track without a track index"
 msgstr "piste embarquée sans index de piste"
 
-#: core/sync.py:1496
+#: core/sync.py:1555
 msgid "no readable subtitle line"
 msgstr "aucune réplique lisible"
 
-#: core/sync.py:1501
+#: core/sync.py:1560
 msgid "no audio in the video"
 msgstr "aucun audio dans la vidéo"
 
-#: core/sync.py:1513
+#: core/sync.py:1572
 msgid "offset taken from the anchor point — no step detected beyond"
 msgstr "décalage repris du point d'ancrage — aucun palier détecté au-delà"
 
-#: core/sync.py:1519
+#: core/sync.py:1578
 #, python-brace-format
 msgid "the given point says {given} ms, the analysis finds {found} — check both moments"
 msgstr "le point donné annonce {given} ms, l'analyse trouve {found} — vérifiez les deux instants"
 
-#: core/sync.py:1526
+#: core/sync.py:1585
 msgid "constant offset confirmed around the anchor point"
 msgstr "décalage constant confirmé autour du point d'ancrage"
 
-#: core/sync.py:1531
+#: core/sync.py:1590
 #, python-brace-format
 msgid "{count} segment detected around the anchor point — different cut"
 msgid_plural "{count} segments detected around the anchor point — different cut"
 msgstr[0] "{count} plage détectée autour du point d'ancrage — montage différent"
 msgstr[1] "{count} plages détectées autour du point d'ancrage — montage différent"
 
-#: core/sync.py:1575
+#: core/sync.py:1634
 msgid "embedded track without a track index — cannot extract it"
 msgstr "piste embarquée sans index de piste — impossible de l'extraire"
 
-#: core/sync.py:1585
+#: core/sync.py:1644
 msgid "no readable subtitle line — unknown format or empty file"
 msgstr "aucune réplique lisible — format inconnu ou fichier vide"
 
-#: core/sync.py:1592
+#: core/sync.py:1651
 msgid "no audio in the video to serve as reference"
 msgstr "aucun audio dans la vidéo pour servir de référence"
 
@@ -1612,13 +1612,13 @@ msgstr "Débit cible"
 #: tui/screens/opensubtitles.py:69
 #: tui/screens/profile_picker.py:61
 #: tui/screens/sar.py:95
-#: tui/screens/sync.py:198
-#: tui/screens/sync.py:199
+#: tui/screens/sync.py:248
+#: tui/screens/sync.py:249
 #: tui/screens/tracks.py:148
 #: tui/screens/tracks.py:149
 #: tui/screens/value_picker.py:53
-#: tui/screens/wizard.py:162
 #: tui/screens/wizard.py:163
+#: tui/screens/wizard.py:164
 msgid "Back"
 msgstr "Retour"
 
@@ -1628,9 +1628,38 @@ msgstr "Retour"
 msgid "Volumes"
 msgstr "Volumes"
 
+#: tui/common.py:596
+msgid "measurement refused"
+msgstr "mesure refusée"
+
+#: tui/common.py:600
+#, python-brace-format
+msgid "{count} added track has not been resynced: it would go out with a zero offset."
+msgid_plural "{count} added tracks have not been resynced: they would go out with a zero offset."
+msgstr[0] "{count} piste greffée n'a pas été recalée : elle sortirait avec un décalage nul."
+msgstr[1] "{count} pistes greffées n'ont pas été recalées : elles sortiraient avec un décalage nul."
+
+#: tui/common.py:606
+msgid "A refused measurement leaves a track in this state. Go back to measure it, force its candidate or set it by hand."
+msgstr "Une mesure refusée laisse la piste dans cet état. Revenez la mesurer, forcer son candidat ou la régler à la main."
+
+#: tui/common.py:614
+msgid "Track not resynced"
+msgstr "Piste non recalée"
+
+#: tui/common.py:615
+msgid "Go ahead anyway"
+msgstr "Lancer quand même"
+
+#: tui/common.py:615
+#: tui/screens/sync.py:1499
+#: tui/screens/tracks.py:903
+msgid "Go back"
+msgstr "Revenir"
+
 #. profile column header, super-resolution upscaling; keep it short.
 #. column header — source size, then the estimated output size: "4.2 GB → 1.8 GB (-57%)".
-#: tui/common.py:628
+#: tui/common.py:678
 #: tui/screens/browser.py:445
 #: tui/screens/browser.py:615
 #: tui/screens/browser.py:776
@@ -1641,17 +1670,17 @@ msgstr "Profil"
 
 #. profile column header, super-resolution upscaling; keep it short.
 #. "Dolby V." is short for Dolby Vision; keep it short.
-#: tui/common.py:628
+#: tui/common.py:678
 #: tui/screens/browser.py:471
 msgid "Dolby V."
 msgstr "Dolby V."
 
-#: tui/common.py:629
+#: tui/common.py:679
 #: tui/widgets/profile_form.py:287
 msgid "Preset"
 msgstr "Preset"
 
-#: tui/common.py:629
+#: tui/common.py:679
 #: tui/screens/browser.py:449
 #: tui/screens/browser.py:716
 #: tui/screens/dryrun.py:72
@@ -1659,26 +1688,26 @@ msgstr "Preset"
 msgid "Upscale"
 msgstr "Agrandir"
 
-#: tui/common.py:629
+#: tui/common.py:679
 #: tui/screens/browser.py:910
 msgid "HD audio"
 msgstr "HD audio"
 
-#: tui/common.py:630
-#: tui/screens/sync.py:319
+#: tui/common.py:680
+#: tui/screens/sync.py:369
 #: tui/screens/tracks.py:158
 msgid "Source"
 msgstr "Source"
 
 #. profile column Source — "del." = the source is deleted after encoding (keep it short), "keep" = it is kept.
 #. column Actions of the profile list; keep it short.
-#: tui/common.py:663
+#: tui/common.py:713
 #: tui/screens/config.py:128
 msgctxt "source file"
 msgid "del."
 msgstr "suppr."
 
-#: tui/common.py:665
+#: tui/common.py:715
 #: tui/screens/tracks.py:510
 #: tui/screens/tracks.py:516
 #: tui/screens/tracks.py:790
@@ -2343,9 +2372,9 @@ msgstr "Ferme sans enregistrer les clés. Au lancement, « Ne plus demander » e
 #: tui/screens/join.py:62
 #: tui/screens/mux_run.py:49
 #: tui/screens/run.py:122
-#: tui/screens/sync.py:202
+#: tui/screens/sync.py:252
 #: tui/screens/tracks.py:152
-#: tui/screens/wizard.py:164
+#: tui/screens/wizard.py:165
 msgid "Home"
 msgstr "Accueil"
 
@@ -2379,7 +2408,7 @@ msgstr "Ce que deviendra chaque piste du fichier."
 #: tui/screens/aide.py:457
 #: tui/screens/sar.py:130
 #: tui/screens/tracks.py:147
-#: tui/screens/wizard.py:153
+#: tui/screens/wizard.py:154
 msgid "Aspect ratio"
 msgstr "Proportion"
 
@@ -2388,8 +2417,8 @@ msgid "The shape of a DVD-size picture that does not declare it."
 msgstr "La forme d'une image de taille DVD qui ne la déclare pas."
 
 #: tui/screens/aide.py:459
-#: tui/screens/sync.py:324
-#: tui/screens/wizard.py:157
+#: tui/screens/sync.py:374
+#: tui/screens/wizard.py:158
 msgid "Sync"
 msgstr "Recalage"
 
@@ -2420,7 +2449,7 @@ msgid "Subtitles found online for the target file."
 msgstr "Des sous-titres du fichier cible trouvés en ligne."
 
 #: tui/screens/aide.py:467
-#: tui/screens/sync.py:186
+#: tui/screens/sync.py:236
 msgid "Segments"
 msgstr "Plages"
 
@@ -2444,7 +2473,7 @@ msgstr "Un moment qu'on entend, pour guider une mesure refusée."
 #: tui/screens/browser.py:2081
 #: tui/screens/dryrun.py:310
 #: tui/screens/mux_run.py:43
-#: tui/screens/sync.py:194
+#: tui/screens/sync.py:244
 #: tui/screens/tracks.py:139
 msgid "Dry run"
 msgstr "Aperçu"
@@ -2564,8 +2593,8 @@ msgstr "Les clés des services en ligne."
 #. "Dolby V." is short for Dolby Vision; keep it short.
 #: tui/screens/aide.py:578
 #: tui/screens/browser.py:471
-#: tui/screens/wizard.py:82
-#: tui/screens/wizard.py:349
+#: tui/screens/wizard.py:83
+#: tui/screens/wizard.py:350
 msgid "Decision"
 msgstr "Décision"
 
@@ -2578,7 +2607,7 @@ msgid "delete"
 msgstr "supprimer"
 
 #: tui/screens/aide.py:581
-#: tui/screens/wizard.py:84
+#: tui/screens/wizard.py:85
 msgid "Launch"
 msgstr "Lancer"
 
@@ -2708,7 +2737,7 @@ msgid "Accepted formats: {examples}"
 msgstr "Formats acceptés : {examples}"
 
 #: tui/screens/ancrage.py:112
-#: tui/screens/sync.py:734
+#: tui/screens/sync.py:796
 msgid "No readable line in this track."
 msgstr "Aucune réplique lisible dans cette piste."
 
@@ -2811,7 +2840,7 @@ msgstr "Mode"
 #: tui/screens/browser.py:433
 #: tui/screens/browser.py:707
 #: tui/screens/sync.py:142
-#: tui/screens/sync.py:180
+#: tui/screens/sync.py:230
 msgid "Play"
 msgstr "Visualiser"
 
@@ -2867,9 +2896,9 @@ msgstr "Masquer SKIP"
 #: tui/screens/browser.py:2092
 #: tui/screens/dryrun.py:67
 #: tui/screens/mux_run.py:44
-#: tui/screens/sync.py:195
+#: tui/screens/sync.py:245
 #: tui/screens/tracks.py:140
-#: tui/screens/wizard.py:160
+#: tui/screens/wizard.py:161
 msgid "Encode"
 msgstr "Encoder"
 
@@ -2902,7 +2931,7 @@ msgstr "YouTube"
 #: tui/screens/dryrun.py:87
 #: tui/screens/join.py:39
 #: tui/screens/run.py:309
-#: tui/screens/wizard.py:81
+#: tui/screens/wizard.py:82
 msgid "File"
 msgstr "Fichier"
 
@@ -2929,7 +2958,7 @@ msgstr "Durée"
 #: tui/screens/browser.py:469
 #: tui/screens/dryrun.py:69
 #: tui/screens/tracks.py:143
-#: tui/screens/wizard.py:152
+#: tui/screens/wizard.py:153
 msgid "Bitrate"
 msgstr "Débit"
 
@@ -2940,9 +2969,9 @@ msgstr "Débit"
 #: tui/screens/tracks.py:142
 #: tui/screens/tracks.py:158
 #: tui/screens/tracks.py:763
-#: tui/screens/wizard.py:151
-#: tui/screens/wizard.py:346
-#: tui/screens/wizard.py:573
+#: tui/screens/wizard.py:152
+#: tui/screens/wizard.py:347
+#: tui/screens/wizard.py:585
 msgid "Codec"
 msgstr "Codec"
 
@@ -3121,13 +3150,13 @@ msgid "unreadable: {cause}"
 msgstr "illisible : {cause}"
 
 #: tui/screens/browser.py:1091
-#: tui/screens/browser.py:2295
+#: tui/screens/browser.py:2296
 #, python-brace-format
 msgid "Interlacing analysis… {done} / {total}"
 msgstr "Analyse de l'entrelacement… {done} / {total}"
 
 #: tui/screens/browser.py:1092
-#: tui/screens/browser.py:2273
+#: tui/screens/browser.py:2274
 #, python-brace-format
 msgid "Analyzing… {done} / {total}"
 msgstr "Analyse en cours… {done} / {total}"
@@ -3163,7 +3192,7 @@ msgid "For this session, each source file is deleted after a successful encode. 
 msgstr "Pour cette session, chaque fichier source est supprimé après un encodage réussi. Rien n'est enregistré : le prochain lancement garde de nouveau les sources."
 
 #: tui/screens/browser.py:1628
-#: tui/screens/sync.py:1020
+#: tui/screens/sync.py:1134
 msgid "mpv missing — run the preflight again to install it."
 msgstr "mpv absent — relancez le preflight pour l'installer."
 
@@ -3252,37 +3281,37 @@ msgid_plural "Interlacing analysis of {count} files first: the screen opens when
 msgstr[0] "D'abord l'analyse de l'entrelacement de {count} fichier : l'écran s'ouvre ensuite."
 msgstr[1] "D'abord l'analyse de l'entrelacement de {count} fichiers : l'écran s'ouvre ensuite."
 
-#: tui/screens/browser.py:2159
+#: tui/screens/browser.py:2160
 #, python-brace-format
 msgid "Join: check at least {count} parts ({key})."
 msgstr "Joindre : cocher au moins {count} parties ({key})."
 
-#: tui/screens/browser.py:2204
+#: tui/screens/browser.py:2205
 #, python-brace-format
 msgid "{key}: place the cursor on a folder — its whole tree is analyzed."
 msgstr "{key} : placer le curseur sur un dossier — toute son arborescence est analysée."
 
-#: tui/screens/browser.py:2209
+#: tui/screens/browser.py:2210
 msgid "A recursive scan is already running."
 msgstr "Un scan récursif est déjà en cours."
 
-#: tui/screens/browser.py:2247
+#: tui/screens/browser.py:2248
 #, python-brace-format
 msgid "Recursive scan failed: {error}"
 msgstr "Échec du scan récursif : {error}"
 
-#: tui/screens/browser.py:2251
+#: tui/screens/browser.py:2252
 msgid "No file to encode in this folder."
 msgstr "Aucun fichier à encoder dans ce répertoire."
 
-#: tui/screens/browser.py:2257
+#: tui/screens/browser.py:2258
 #, python-brace-format
 msgid "Recursive scan of {folder} done: {count} file to encode. {key} on the folder opens its dry run."
 msgid_plural "Recursive scan of {folder} done: {count} files to encode. {key} on the folder opens their dry run."
 msgstr[0] "Scan récursif de {folder} terminé : {count} fichier à encoder. {key} sur le dossier ouvre son aperçu."
 msgstr[1] "Scan récursif de {folder} terminé : {count} fichiers à encoder. {key} sur le dossier ouvre leur aperçu."
 
-#: tui/screens/browser.py:2268
+#: tui/screens/browser.py:2269
 #, python-brace-format
 msgid "Recursive scan of {folder}…"
 msgstr "Scan récursif de {folder}…"
@@ -3333,7 +3362,7 @@ msgstr "Vérifier et enregistrer"
 #: tui/screens/cles.py:120
 #: tui/screens/emplacements.py:225
 #: tui/screens/options.py:131
-#: tui/screens/sync.py:158
+#: tui/screens/sync.py:208
 #: tui/screens/tracks.py:135
 #: tui/screens/youtube.py:95
 #: tui/screens/youtube_chaine.py:125
@@ -3378,7 +3407,7 @@ msgstr "Éditer"
 
 #: tui/screens/config.py:53
 #: tui/screens/sync.py:143
-#: tui/screens/sync.py:189
+#: tui/screens/sync.py:239
 msgid "Copy"
 msgstr "Copier"
 
@@ -3507,9 +3536,9 @@ msgid "Select"
 msgstr "Sélectionner"
 
 #: tui/screens/donor_picker.py:298
-#: tui/screens/sync.py:320
+#: tui/screens/sync.py:370
 #: tui/screens/tracks.py:311
-#: tui/screens/wizard.py:345
+#: tui/screens/wizard.py:346
 msgid "Track"
 msgstr "Piste"
 
@@ -3522,13 +3551,13 @@ msgstr "Type"
 #: tui/screens/opensubtitles.py:96
 #: tui/screens/sync.py:59
 #: tui/screens/tracks.py:314
-#: tui/screens/wizard.py:347
+#: tui/screens/wizard.py:348
 msgid "Language"
 msgstr "Langue"
 
 #: tui/screens/donor_picker.py:302
 #: tui/screens/sync.py:60
-#: tui/screens/wizard.py:348
+#: tui/screens/wizard.py:349
 msgid "Name"
 msgstr "Nom"
 
@@ -3541,7 +3570,7 @@ msgid "no readable track"
 msgstr "aucune piste lisible"
 
 #: tui/screens/dryrun.py:74
-#: tui/screens/sync.py:181
+#: tui/screens/sync.py:231
 msgid "Sample"
 msgstr "Extrait"
 
@@ -3655,13 +3684,13 @@ msgid "Building a {length} comparison sample from {start} (about {wait}) — one
 msgstr "Fabrication d'un extrait de comparaison de {length} à partir de {start} (environ {wait}) — une passe à gauche, deux passes à droite."
 
 #: tui/screens/dryrun.py:552
-#: tui/screens/sync.py:1161
+#: tui/screens/sync.py:1275
 #, python-brace-format
 msgid "Cannot build the sample: {error}"
 msgstr "Extrait impossible : {error}"
 
 #: tui/screens/dryrun.py:557
-#: tui/screens/sync.py:1178
+#: tui/screens/sync.py:1292
 #, python-brace-format
 msgid "Sample ready (mpv missing): {path}"
 msgstr "Extrait prêt (mpv absent) : {path}"
@@ -3671,7 +3700,7 @@ msgid "◀ one pass  ·  two passes ▶"
 msgstr "◀ une passe  ·  deux passes ▶"
 
 #: tui/screens/dryrun.py:563
-#: tui/screens/sync.py:1170
+#: tui/screens/sync.py:1284
 #, python-brace-format
 msgid "mpv could not open it: {error}"
 msgstr "mpv n'a pas pu l'ouvrir : {error}"
@@ -3689,8 +3718,8 @@ msgstr "Rien à encoder : aucune ligne retenue n'est à réencoder — {space} r
 #: tui/screens/emplacements.py:60
 #: tui/screens/emplacements.py:83
 #: tui/screens/sync.py:144
-#: tui/screens/sync.py:197
-#: tui/screens/wizard.py:154
+#: tui/screens/sync.py:247
+#: tui/screens/wizard.py:155
 msgid "Add"
 msgstr "Ajouter"
 
@@ -4189,7 +4218,7 @@ msgstr "Langue enregistrée. Elle prendra effet au prochain lancement d'IRIS ENC
 
 #: tui/screens/options_session.py:64
 #: tui/screens/options_session.py:85
-#: tui/screens/sync.py:188
+#: tui/screens/sync.py:238
 msgid "Apply"
 msgstr "Appliquer"
 
@@ -4273,8 +4302,8 @@ msgstr "Après le lot"
 
 #: tui/screens/run.py:115
 #: tui/screens/sync.py:145
-#: tui/screens/sync.py:191
-#: tui/screens/wizard.py:158
+#: tui/screens/sync.py:241
+#: tui/screens/wizard.py:159
 msgid "Remove"
 msgstr "Retirer"
 
@@ -4853,7 +4882,7 @@ msgstr "Passer"
 
 #: tui/screens/run.py:2458
 #: tui/screens/run.py:2578
-#: tui/screens/wizard.py:149
+#: tui/screens/wizard.py:150
 msgid "Continue"
 msgstr "Continuer"
 
@@ -4999,7 +5028,7 @@ msgstr "non"
 #: tui/screens/sync.py:117
 #: tui/screens/sync.py:118
 #: tui/screens/sync.py:119
-#: tui/screens/sync.py:178
+#: tui/screens/sync.py:228
 msgid "List"
 msgstr "Liste"
 
@@ -5024,7 +5053,7 @@ msgid "Other field"
 msgstr "Autre champ"
 
 #: tui/screens/sync.py:142
-#: tui/screens/sync.py:179
+#: tui/screens/sync.py:229
 msgid "Measure"
 msgstr "Mesurer"
 
@@ -5033,7 +5062,7 @@ msgid "Check sample"
 msgstr "Extrait de contrôle"
 
 #: tui/screens/sync.py:144
-#: tui/screens/sync.py:190
+#: tui/screens/sync.py:240
 msgid "Anchor"
 msgstr "Repère"
 
@@ -5042,319 +5071,357 @@ msgstr "Repère"
 msgid "Missing language — +/- or {key} to choose it. Without it, the track would come out as “und”."
 msgstr "Langue manquante — +/- ou {key} pour la choisir. Sans elle, la piste sortirait en « und »."
 
-#: tui/screens/sync.py:157
+#: tui/screens/sync.py:165
+#, python-brace-format
+msgid "{apply_key} resyncs this track over the segments, {show_key} shows them."
+msgstr "{apply_key} recale cette piste sur les plages, {show_key} les montre."
+
+#: tui/screens/sync.py:168
+#, python-brace-format
+msgid "Too few lines to measure — {key} copies the offset of the audio from the same file."
+msgstr "Trop peu de répliques pour mesurer — {key} reprend le décalage de l'audio du même fichier."
+
+#: tui/screens/sync.py:171
+#, python-brace-format
+msgid "Wrong audio track? {key} plays it to check."
+msgstr "Mauvaise piste audio ? {key} la fait écouter pour vérifier."
+
+#: tui/screens/sync.py:174
+#, python-brace-format
+msgid "Nothing was measured — {key} copies the offset of another track, or set it by hand with +/-."
+msgstr "Rien n'a pu être mesuré — {key} reprend le décalage d'une autre piste, ou réglez-le à la main avec +/-."
+
+#: tui/screens/sync.py:177
+#, python-brace-format
+msgid "Check both moments, then give the anchor point again with {key}."
+msgstr "Vérifiez les deux instants, puis redonnez le point de repère avec {key}."
+
+#: tui/screens/sync.py:180
+#, python-brace-format
+msgid "{anchor_key} gives an anchor point heard in the movie, {force_key} applies {delay} ms anyway."
+msgstr "{anchor_key} donne un point de repère entendu dans le film, {force_key} applique quand même {delay} ms."
+
+#: tui/screens/sync.py:184
+#, python-brace-format
+msgid "{key} applies {delay} ms anyway — check it in a player."
+msgstr "{key} applique quand même {delay} ms — à vérifier dans un lecteur."
+
+#: tui/screens/sync.py:207
 #: tui/screens/tracks.py:134
 msgid "Prev. field"
 msgstr "Champ préc."
 
-#: tui/screens/sync.py:161
+#: tui/screens/sync.py:211
 #: tui/screens/tracks.py:136
 msgid "Next value"
 msgstr "Valeur suiv."
 
-#: tui/screens/sync.py:162
+#: tui/screens/sync.py:212
 #: tui/screens/tracks.py:137
 msgid "Prev. value"
 msgstr "Valeur préc."
 
-#: tui/screens/sync.py:185
+#: tui/screens/sync.py:235
 msgid "Force"
 msgstr "Forcer"
 
-#: tui/screens/sync.py:196
-#: tui/screens/wizard.py:161
+#: tui/screens/sync.py:246
+#: tui/screens/wizard.py:162
 msgid "Mux"
 msgstr "Muxer"
 
-#: tui/screens/sync.py:276
-#: tui/screens/sync.py:592
+#: tui/screens/sync.py:326
+#: tui/screens/sync.py:654
 msgid "Measurement in progress"
 msgstr "Mesure en cours"
 
-#: tui/screens/sync.py:362
-#: tui/screens/wizard.py:415
+#: tui/screens/sync.py:410
+msgid "refused"
+msgstr "refusé"
+
+#: tui/screens/sync.py:413
+#: tui/screens/wizard.py:416
 msgid "measured"
 msgstr "mesuré"
 
-#: tui/screens/sync.py:363
+#: tui/screens/sync.py:414
 msgid "manual"
 msgstr "manuel"
 
-#: tui/screens/sync.py:365
+#: tui/screens/sync.py:416
 #, python-brace-format
 msgid "copied from #{number}"
 msgstr "repris de #{number}"
 
-#: tui/screens/sync.py:394
+#: tui/screens/sync.py:445
 #, python-brace-format
 msgid "{count} track without a language"
 msgid_plural "{count} tracks without a language"
 msgstr[0] "{count} piste sans langue"
 msgstr[1] "{count} pistes sans langue"
 
-#: tui/screens/sync.py:399
+#: tui/screens/sync.py:450
 #, python-brace-format
 msgid "{count} track to add"
 msgid_plural "{count} tracks to add"
 msgstr[0] "{count} piste à greffer"
 msgstr[1] "{count} pistes à greffer"
 
-#: tui/screens/sync.py:400
+#: tui/screens/sync.py:451
 #, python-brace-format
 msgid "Field: {field}"
 msgstr "Champ : {field}"
 
-#: tui/screens/sync.py:561
+#: tui/screens/sync.py:623
 msgid "A measurement is already running — let it finish."
 msgstr "Une mesure est déjà en cours — laissez-la finir."
 
-#: tui/screens/sync.py:564
+#: tui/screens/sync.py:626
 #, python-brace-format
 msgid "Measuring “{file}”"
 msgstr "Mesure de « {file} »"
 
-#: tui/screens/sync.py:566
+#: tui/screens/sync.py:628
 msgid "Decoding the movie's audio — for a feature-length movie, allow several tens of seconds."
 msgstr "Décodage de l'audio du film — sur un long métrage, comptez plusieurs dizaines de secondes."
 
-#: tui/screens/sync.py:570
-#: tui/screens/sync.py:747
+#: tui/screens/sync.py:632
+#: tui/screens/sync.py:809
 msgid "measuring…"
 msgstr "mesure…"
 
-#: tui/screens/sync.py:619
-#: tui/screens/sync.py:814
+#: tui/screens/sync.py:681
+#: tui/screens/sync.py:876
 #, python-brace-format
 msgid "cannot measure: {error}"
 msgstr "mesure impossible : {error}"
 
-#: tui/screens/sync.py:647
-#: tui/screens/sync.py:952
+#: tui/screens/sync.py:720
+#: tui/screens/sync.py:1061
 msgid "failed"
 msgstr "échec"
 
-#: tui/screens/sync.py:659
-#, python-brace-format
-msgid "{key} applies {delay} ms anyway — check it in a player."
-msgstr "{key} applique quand même {delay} ms — à vérifier dans un lecteur."
-
-#: tui/screens/sync.py:699
+#: tui/screens/sync.py:761
 #, python-brace-format
 msgid "{count} subtitle from the same file resynced by the same amount — {key} to copy from another one."
 msgid_plural "{count} subtitles from the same file resynced by the same amount — {key} to copy from another one."
 msgstr[0] "{count} sous-titre du même fichier recalé d'autant — {key} pour en reprendre un autre."
 msgstr[1] "{count} sous-titres du même fichier recalés d'autant — {key} pour en reprendre un autre."
 
-#: tui/screens/sync.py:716
+#: tui/screens/sync.py:778
 #, python-brace-format
 msgid "The anchor point is for subtitles: an audio track is measured directly with {key}."
 msgstr "Le point de repère sert aux sous-titres : une piste audio se mesure directement avec {key}."
 
-#: tui/screens/sync.py:730
+#: tui/screens/sync.py:792
 #, python-brace-format
 msgid "Cannot read the subtitle lines: {error}"
 msgstr "Lecture des répliques impossible : {error}"
 
-#: tui/screens/sync.py:743
+#: tui/screens/sync.py:805
 #, python-brace-format
 msgid "Searching around {offset} s."
 msgstr "Recherche autour de {offset} s."
 
-#: tui/screens/sync.py:745
+#: tui/screens/sync.py:807
 msgid "Decoding the movie's audio — allow several tens of seconds."
 msgstr "Décodage de l'audio du film — comptez plusieurs dizaines de secondes."
 
-#: tui/screens/sync.py:770
+#: tui/screens/sync.py:832
 msgid "Extracting the subtitle track — the whole donor file is read."
 msgstr "Extraction du sous-titre — le fichier donneur est lu en entier."
 
-#: tui/screens/sync.py:794
+#: tui/screens/sync.py:856
 #, python-brace-format
 msgid "Cannot extract the subtitle track: {error}"
 msgstr "Extraction du sous-titre impossible : {error}"
 
-#: tui/screens/sync.py:837
+#: tui/screens/sync.py:932
 #, python-brace-format
 msgid "No candidate pending — run a measurement with {key} first."
 msgstr "Aucun candidat en attente — lancez d'abord une mesure avec {key}."
 
-#: tui/screens/sync.py:844
-msgid "The measured track has been removed — the candidate no longer applies to anything."
-msgstr "La piste mesurée a été retirée — le candidat ne s'applique plus à rien."
+#: tui/screens/sync.py:936
+msgid "This measurement has no candidate: nothing could be correlated."
+msgstr "Cette mesure n'a pas de candidat : rien n'a pu être corrélé."
 
-#: tui/screens/sync.py:856
+#: tui/screens/sync.py:947
 #, python-brace-format
 msgid "Candidate applied: {delay} ms — not confirmed by the measurement, check it in a player before muxing."
 msgstr "Candidat appliqué : {delay} ms — non confirmé par la mesure, vérifiez dans un lecteur avant de muxer."
 
-#: tui/screens/sync.py:871
+#: tui/screens/sync.py:964
 msgid "No segment to show — they only appear after a measurement that found a different cut."
 msgstr "Aucune plage à montrer — elles n'apparaissent qu'après une mesure ayant constaté un montage différent."
 
-#: tui/screens/sync.py:895
+#: tui/screens/sync.py:988
+msgid "This track has already been resynced over segments — remove it and add it again to start over."
+msgstr "Cette piste a déjà été recalée sur des plages — retirez-la puis ajoutez-la de nouveau pour recommencer."
+
+#: tui/screens/sync.py:999
+#, python-brace-format
+msgid "The known segments come from “{file}”: they only apply to tracks from that file. Measure this track's file with {key}."
+msgstr "Les plages connues viennent de « {file} » : elles ne valent que pour les pistes de ce fichier. Mesurez le fichier de cette piste avec {key}."
+
+#: tui/screens/sync.py:1005
 #, python-brace-format
 msgid "No known segment — first measure the donor's audio track with {key}."
 msgstr "Aucune plage connue — mesurez d'abord la piste audio du donneur avec {key}."
 
-#: tui/screens/sync.py:900
-#: tui/screens/sync.py:1246
+#: tui/screens/sync.py:1010
+#: tui/screens/sync.py:1359
 msgid "An operation is already running — let it finish."
 msgstr "Une opération est déjà en cours — laissez-la finir."
 
-#: tui/screens/sync.py:913
+#: tui/screens/sync.py:1022
 #, python-brace-format
 msgid "Resyncing “{file}” over {count} segment."
 msgid_plural "Resyncing “{file}” over {count} segments."
 msgstr[0] "Recalage de « {file} » sur {count} plage."
 msgstr[1] "Recalage de « {file} » sur {count} plages."
 
-#: tui/screens/sync.py:917
+#: tui/screens/sync.py:1026
 msgid "Decoding then re-encoding the track — allow a handful of minutes."
 msgstr "Décodage puis réencodage de la piste — comptez une poignée de minutes."
 
-#: tui/screens/sync.py:919
+#: tui/screens/sync.py:1028
 msgid "resyncing…"
 msgstr "recalage…"
 
-#: tui/screens/sync.py:920
+#: tui/screens/sync.py:1029
 msgid "Resync in progress"
 msgstr "Recalage en cours"
 
-#: tui/screens/sync.py:953
+#: tui/screens/sync.py:1062
 msgid "Cannot resync."
 msgstr "Recalage impossible."
 
-#: tui/screens/sync.py:966
+#: tui/screens/sync.py:1076
 msgid "Track resynced — offset now zero."
 msgstr "Piste recalée — décalage nul désormais."
 
-#: tui/screens/sync.py:968
-#: tui/screens/sync.py:1002
+#: tui/screens/sync.py:1078
+#: tui/screens/sync.py:1115
 #, python-brace-format
 msgid "{play_key} to check in mpv, {sample_key} for a muxed sample."
 msgstr "{play_key} pour contrôler dans mpv, {sample_key} pour un extrait muxé."
 
-#: tui/screens/sync.py:983
+#: tui/screens/sync.py:1094
 #, python-brace-format
 msgid "Cannot correct: {error}"
 msgstr "Correction impossible : {error}"
 
-#: tui/screens/sync.py:996
+#: tui/screens/sync.py:1109
 #, python-brace-format
 msgid "Subtitle resynced over {count} segment ({steps} ms) — offset now zero."
 msgid_plural "Subtitle resynced over {count} segments ({steps} ms) — offset now zero."
 msgstr[0] "Sous-titre recalé sur {count} plage ({steps} ms) — décalage nul désormais."
 msgstr[1] "Sous-titre recalé sur {count} plages ({steps} ms) — décalage nul désormais."
 
-#: tui/screens/sync.py:1056
+#: tui/screens/sync.py:1170
 #, python-brace-format
 msgid "Cannot start mpv: {error}"
 msgstr "Lancement de mpv impossible : {error}"
 
-#: tui/screens/sync.py:1061
+#: tui/screens/sync.py:1175
 #, python-brace-format
 msgid "mpv opened with {delay} ms."
 msgstr "mpv ouvert avec {delay} ms."
 
-#: tui/screens/sync.py:1062
+#: tui/screens/sync.py:1176
 msgid "The stretch cannot be previewed — mpv can only apply a constant offset."
 msgstr "L'étirement n'est pas prévisualisable — mpv ne sait appliquer qu'un décalage constant."
 
-#: tui/screens/sync.py:1064
+#: tui/screens/sync.py:1178
 #, python-brace-format
 msgid "{keys}, then enter the value here."
 msgstr "{keys}, puis reportez la valeur ici."
 
-#: tui/screens/sync.py:1067
+#: tui/screens/sync.py:1181
 #, python-brace-format
 msgid "mpv opened with {delay} ms applied."
 msgstr "mpv ouvert avec {delay} ms appliqués."
 
-#: tui/screens/sync.py:1069
+#: tui/screens/sync.py:1183
 msgid "Then enter the corrected value in this screen."
 msgstr "Reportez ensuite la valeur corrigée dans cet écran."
 
-#: tui/screens/sync.py:1082
+#: tui/screens/sync.py:1196
 msgid "An operation is already running."
 msgstr "Une opération est déjà en cours."
 
-#: tui/screens/sync.py:1088
+#: tui/screens/sync.py:1202
 msgid "Building the check sample…"
 msgstr "Construction de l'extrait de contrôle…"
 
-#: tui/screens/sync.py:1169
+#: tui/screens/sync.py:1283
 #, python-brace-format
 msgid "Sample ready: {path}"
 msgstr "Extrait prêt : {path}"
 
-#: tui/screens/sync.py:1174
+#: tui/screens/sync.py:1288
 #, python-brace-format
 msgid "Sample opened in mpv — windows at {times}."
 msgstr "Extrait ouvert dans mpv — fenêtres à {times}."
 
-#: tui/screens/sync.py:1175
+#: tui/screens/sync.py:1289
 #, python-brace-format
 msgid "This is the actual mux result: what you hear is what {key} will produce."
 msgstr "C'est le résultat réel du mux : ce que vous entendez est ce que produira {key}."
 
-#: tui/screens/sync.py:1179
+#: tui/screens/sync.py:1293
 #, python-brace-format
 msgid "Windows at {times}."
 msgstr "Fenêtres à {times}."
 
-#: tui/screens/sync.py:1213
+#: tui/screens/sync.py:1327
 msgid "Copy the offset from"
 msgstr "Reprendre le décalage de"
 
-#: tui/screens/sync.py:1225
+#: tui/screens/sync.py:1339
 msgid "Measurement in progress — wait for it to finish before adding a track."
 msgstr "Mesure en cours — attendez sa fin avant d'ajouter une piste."
 
-#: tui/screens/sync.py:1267
+#: tui/screens/sync.py:1380
 #, python-brace-format
 msgid "No track to add — add one with {key}."
 msgstr "Aucune piste à greffer — ajoutez-en une avec {key}."
 
-#: tui/screens/sync.py:1278
+#: tui/screens/sync.py:1391
 #, python-brace-format
 msgid "Cannot mux: “{file}” has no language. Choose it with +/- or {key}."
 msgstr "Mux impossible : « {file} » n'a pas de langue. Choisissez-la avec +/- ou {key}."
 
-#: tui/screens/sync.py:1322
+#: tui/screens/sync.py:1436
 #, python-brace-format
 msgid "“{file}” needs a stretch: mkvmerge will add the tracks just before encoding, then ffmpeg will encode the result. The intermediate file is temporary."
 msgstr "« {file} » demande un étirement : mkvmerge greffera les pistes juste avant l'encodage, puis ffmpeg encodera le résultat. Le fichier intermédiaire est temporaire."
 
-#: tui/screens/sync.py:1330
+#: tui/screens/sync.py:1444
 #, python-brace-format
 msgid "“{file}” needs a stretch, which ffmpeg cannot apply in one pass. Only mkvmerge can — run the preflight again to install it."
 msgstr "« {file} » demande un étirement, que ffmpeg ne sait pas appliquer en une passe. Seul mkvmerge en est capable — relancez le preflight pour l'installer."
 
-#: tui/screens/sync.py:1363
+#: tui/screens/sync.py:1477
 msgid "Measurement in progress — wait for it to finish before going back. The gauge shows how far it has got."
 msgstr "Mesure en cours — attendez sa fin avant de revenir. La jauge indique où elle en est."
 
-#: tui/screens/sync.py:1383
+#: tui/screens/sync.py:1497
 #: tui/screens/tracks.py:901
 msgid "Go back to Home?"
 msgstr "Revenir à l'accueil ?"
 
-#: tui/screens/sync.py:1384
+#: tui/screens/sync.py:1498
 msgid "The added tracks and their resync will be lost."
 msgstr "Les pistes greffées et leur recalage seront perdus."
 
-#: tui/screens/sync.py:1385
-#: tui/screens/tracks.py:903
-msgid "Go back"
-msgstr "Revenir"
-
-#: tui/screens/sync.py:1385
+#: tui/screens/sync.py:1499
 #: tui/screens/tracks.py:903
 msgid "Stay"
 msgstr "Rester"
 
 #: tui/screens/tracks.py:81
-#: tui/screens/wizard.py:305
+#: tui/screens/wizard.py:306
 msgid "Video"
 msgstr "Vidéo"
 
@@ -5447,7 +5514,7 @@ msgstr "télétexte — non transportable"
 
 #. {kind} is "audio" or "subtitle".
 #: tui/screens/tracks.py:428
-#: tui/screens/wizard.py:371
+#: tui/screens/wizard.py:372
 #, python-brace-format
 msgid "added {kind}"
 msgstr "greffe {kind}"
@@ -5475,7 +5542,7 @@ msgid "Subtitles: {selected}/{total}"
 msgstr "Sous-titres : {selected}/{total}"
 
 #: tui/screens/tracks.py:613
-#: tui/screens/wizard.py:537
+#: tui/screens/wizard.py:549
 msgid "The original audio track is always kept."
 msgstr "La piste audio d'origine est toujours gardée."
 
@@ -5501,7 +5568,7 @@ msgid "Original file"
 msgstr "Fichier original"
 
 #: tui/screens/tracks.py:854
-#: tui/screens/wizard.py:319
+#: tui/screens/wizard.py:320
 msgid "square pixels"
 msgstr "pixels carrés"
 
@@ -5509,228 +5576,235 @@ msgstr "pixels carrés"
 msgid "The selected tracks and the chosen codec will be lost."
 msgstr "Les pistes sélectionnées et le codec choisi seront perdus."
 
-#: tui/screens/wizard.py:83
+#: tui/screens/wizard.py:84
 msgid "External tracks"
 msgstr "Pistes externes"
 
-#: tui/screens/wizard.py:85
+#: tui/screens/wizard.py:86
 msgid "Done"
 msgstr "Terminé"
 
-#: tui/screens/wizard.py:100
+#: tui/screens/wizard.py:101
 msgid "Keep / discard"
 msgstr "Garder / écarter"
 
-#: tui/screens/wizard.py:101
+#: tui/screens/wizard.py:102
 msgid "Present a file"
 msgstr "Présenter un fichier"
 
-#: tui/screens/wizard.py:101
+#: tui/screens/wizard.py:102
 msgid "Remove the last one"
 msgstr "Retirer la dernière"
 
-#: tui/screens/wizard.py:102
+#: tui/screens/wizard.py:103
 msgid "Run the recommended one"
 msgstr "Lancer le recommandé"
 
-#: tui/screens/wizard.py:103
+#: tui/screens/wizard.py:104
 msgid "Return to the list"
 msgstr "Retour à la liste"
 
-#: tui/screens/wizard.py:150
+#: tui/screens/wizard.py:151
 msgid "Keep"
 msgstr "Garder"
 
-#: tui/screens/wizard.py:190
-#: tui/screens/wizard.py:210
+#: tui/screens/wizard.py:191
+#: tui/screens/wizard.py:211
 msgid "Measuring the offset"
 msgstr "Mesure du décalage"
 
-#: tui/screens/wizard.py:252
+#: tui/screens/wizard.py:253
 msgid "Guided mode"
 msgstr "Assistant"
 
-#: tui/screens/wizard.py:286
+#: tui/screens/wizard.py:287
 msgid "File to process"
 msgstr "Fichier à traiter"
 
-#: tui/screens/wizard.py:291
+#: tui/screens/wizard.py:292
 #, python-brace-format
 msgid "{count} audio track"
 msgid_plural "{count} audio tracks"
 msgstr[0] "{count} piste audio"
 msgstr[1] "{count} pistes audio"
 
-#: tui/screens/wizard.py:293
+#: tui/screens/wizard.py:294
 #, python-brace-format
 msgid "{count} subtitle"
 msgid_plural "{count} subtitles"
 msgstr[0] "{count} sous-titre"
 msgstr[1] "{count} sous-titres"
 
-#: tui/screens/wizard.py:295
+#: tui/screens/wizard.py:296
 msgid "Active profile"
 msgstr "Profil actif"
 
-#: tui/screens/wizard.py:303
+#: tui/screens/wizard.py:304
 msgid "What will be produced"
 msgstr "Ce qui sera produit"
 
-#: tui/screens/wizard.py:305
-#: tui/screens/wizard.py:449
+#: tui/screens/wizard.py:306
+#: tui/screens/wizard.py:450
 msgid "Output"
 msgstr "Sortie"
 
-#: tui/screens/wizard.py:311
+#: tui/screens/wizard.py:312
 #, python-brace-format
 msgid "{bitrate}k targeted"
 msgstr "{bitrate}k visés"
 
-#: tui/screens/wizard.py:321
+#: tui/screens/wizard.py:322
 #, python-brace-format
 msgid "Aspect ratio: {name}, chosen"
 msgstr "Proportion : {name}, choisie"
 
-#: tui/screens/wizard.py:324
+#: tui/screens/wizard.py:325
 #, python-brace-format
 msgid "Aspect ratio not declared: {estimate} — {key} to choose"
 msgstr "Proportion non déclarée : {estimate} — {key} pour choisir"
 
-#: tui/screens/wizard.py:329
+#: tui/screens/wizard.py:330
 msgid "frame rate brought back to 23.976 fps"
 msgstr "cadence ramenée à 23,976 i/s"
 
-#: tui/screens/wizard.py:330
+#: tui/screens/wizard.py:331
 msgid "frame rate kept"
 msgstr "cadence conservée"
 
-#: tui/screens/wizard.py:332
+#: tui/screens/wizard.py:333
 #, python-brace-format
 msgid "Telecined film: fields matched back into whole frames (inverse telecine), {rate}."
 msgstr "Film télécinéma : demi-images réappariées en images entières (télécinéma inverse), {rate}."
 
-#: tui/screens/wizard.py:337
+#: tui/screens/wizard.py:338
 msgid "Interlaced source: deinterlaced (bwdif), frame rate kept."
 msgstr "Source entrelacée : désentrelacée (bwdif), cadence conservée."
 
-#: tui/screens/wizard.py:393
+#: tui/screens/wizard.py:394
 msgid "Tracks from another file"
 msgstr "Pistes venues d'un autre fichier"
 
-#: tui/screens/wizard.py:395
+#: tui/screens/wizard.py:396
 msgid "Measuring the offset…"
 msgstr "Mesure du décalage en cours…"
 
-#: tui/screens/wizard.py:397
+#: tui/screens/wizard.py:398
 msgid "None so far."
 msgstr "Aucune pour l'instant."
 
-#: tui/screens/wizard.py:398
+#: tui/screens/wizard.py:399
 msgid "A dubbed track, subtitles: present the file that carries them. Guided mode never looks for one on its own — a wrong match is only heard afterwards."
 msgstr "Une VF, des sous-titres : présentez le fichier qui les porte. L'assistant n'en cherche aucun tout seul — un mauvais appariement ne s'entend qu'après coup."
 
-#: tui/screens/wizard.py:414
+#: tui/screens/wizard.py:415
 msgid "not measured"
 msgstr "non mesuré"
 
-#: tui/screens/wizard.py:416
+#: tui/screens/wizard.py:417
 msgid "set by hand"
 msgstr "réglé à la main"
 
-#: tui/screens/wizard.py:417
+#: tui/screens/wizard.py:418
 msgid "taken from the audio track"
 msgstr "repris de la piste audio"
 
-#: tui/screens/wizard.py:448
+#: tui/screens/wizard.py:449
 msgid "Ready"
 msgstr "Prêt"
 
-#: tui/screens/wizard.py:451
+#: tui/screens/wizard.py:455
+#, python-brace-format
+msgid "{count} added track not resynced: it would go out with a zero offset — {key} to go back to it."
+msgid_plural "{count} added tracks not resynced: they would go out with a zero offset — {key} to go back to them."
+msgstr[0] "{count} piste greffée non recalée : elle sortirait avec un décalage nul — {key} pour y revenir."
+msgstr[1] "{count} pistes greffées non recalées : elles sortiraient avec un décalage nul — {key} pour y revenir."
+
+#: tui/screens/wizard.py:463
 msgid "Recommended: mux. Nothing needs re-encoding, the tracks are added by mkvmerge and the picture copied as it is — a few minutes instead of a few hours."
 msgstr "Recommandé : muxer. Rien n'est à réencoder, les pistes sont greffées par mkvmerge et l'image recopiée telle quelle — quelques minutes au lieu de quelques heures."
 
-#: tui/screens/wizard.py:456
+#: tui/screens/wizard.py:468
 msgid "Recommended: remux. The picture is copied as it is; only the tracks the playback chain cannot read are converted."
 msgstr "Recommandé : remux. L'image est recopiée telle quelle ; seules les pistes que la chaîne de lecture ne lit pas sont converties."
 
-#: tui/screens/wizard.py:461
+#: tui/screens/wizard.py:473
 #, python-brace-format
 msgid "Nothing needs re-encoding by default. {key} forces the encode: {video}, at {bitrate} kbps."
 msgstr "Rien n'est à réencoder d'office. {key} force l'encodage : {video}, à {bitrate} kbps."
 
-#: tui/screens/wizard.py:466
+#: tui/screens/wizard.py:478
 #, python-brace-format
 msgid "Nothing needs re-encoding by default. {key} forces the encode: {video}, at the source bitrate."
 msgstr "Rien n'est à réencoder d'office. {key} force l'encodage : {video}, au débit de la source."
 
-#: tui/screens/wizard.py:470
+#: tui/screens/wizard.py:482
 #, python-brace-format
 msgid "Recommended: encode. {video}."
 msgstr "Recommandé : encoder. {video}."
 
-#: tui/screens/wizard.py:473
+#: tui/screens/wizard.py:485
 msgid "With no track to add, the mux would have nothing to do."
 msgstr "Sans piste à greffer, le mux n'aurait rien à faire."
 
-#: tui/screens/wizard.py:476
+#: tui/screens/wizard.py:488
 #, python-brace-format
 msgid "Both remain available: {mux_key} mux, {encode_key} encode."
 msgstr "Les deux restent offerts : {mux_key} muxer, {encode_key} encoder."
 
-#: tui/screens/wizard.py:487
+#: tui/screens/wizard.py:499
 msgid "Operation complete."
 msgstr "Opération terminée."
 
-#: tui/screens/wizard.py:564
+#: tui/screens/wizard.py:576
 msgid "Chosen in guided mode"
 msgstr "Choisi dans l'assistant"
 
-#: tui/screens/wizard.py:590
+#: tui/screens/wizard.py:602
 msgid "Bitrate chosen in guided mode"
 msgstr "Débit choisi dans l'assistant"
 
-#: tui/screens/wizard.py:634
+#: tui/screens/wizard.py:646
 #, python-brace-format
 msgid "No track added yet — {key} to present a file."
 msgstr "Aucune piste ajoutée — {key} pour présenter un fichier."
 
-#: tui/screens/wizard.py:692
+#: tui/screens/wizard.py:704
 #, python-brace-format
 msgid "Measurement {current}/{total} — {language}"
 msgstr "Mesure {current}/{total} — {language}"
 
-#: tui/screens/wizard.py:707
+#: tui/screens/wizard.py:719
 #, python-brace-format
 msgid "{file}: cannot measure ({error})"
 msgstr "{file} : mesure impossible ({error})"
 
-#: tui/screens/wizard.py:713
+#: tui/screens/wizard.py:725
 #, python-brace-format
 msgid "{key} to check"
 msgstr "{key} pour vérifier"
 
-#: tui/screens/wizard.py:721
+#: tui/screens/wizard.py:733
 #, python-brace-format
 msgid "copied to {count} subtitle"
 msgid_plural "copied to {count} subtitles"
 msgstr[0] "reporté sur {count} sous-titre"
 msgstr[1] "reporté sur {count} sous-titres"
 
-#: tui/screens/wizard.py:731
+#: tui/screens/wizard.py:743
 #, python-brace-format
 msgid "{language}: {reason} — offset left at 0, check it before starting"
 msgstr "{language} : {reason} — décalage laissé à 0, à vérifier avant de lancer"
 
-#: tui/screens/wizard.py:761
+#: tui/screens/wizard.py:775
 #, python-brace-format
 msgid "Nothing to mux: no external track to add. {key} to encode."
 msgstr "Rien à muxer : aucune piste externe à greffer. {key} pour encoder."
 
-#: tui/screens/wizard.py:777
+#: tui/screens/wizard.py:791
 msgid "Done — the tracks have been added."
 msgstr "Terminé — les pistes ont été greffées."
 
-#: tui/screens/wizard.py:779
+#: tui/screens/wizard.py:793
 msgid "The operation produced no file. Go back to the previous step."
 msgstr "L'opération n'a produit aucun fichier. Revenez à l'étape précédente."
 
@@ -6145,6 +6219,9 @@ msgstr "Outils manquants. Arrêt."
 #: main.py:157
 msgid "Preflight OK."
 msgstr "Preflight OK."
+
+#~ msgid "The measured track has been removed — the candidate no longer applies to anything."
+#~ msgstr "La piste mesurée a été retirée — le candidat ne s'applique plus à rien."
 
 #~ msgid "{dv} → {target}: needs the Dolby Vision tool (ffmpeg with libplacebo, in ./bin/dv/)"
 #~ msgstr "{dv} → {target} : demande l'outil Dolby Vision (ffmpeg avec libplacebo, dans ./bin/dv/)"

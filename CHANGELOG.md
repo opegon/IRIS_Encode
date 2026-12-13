@@ -1,5 +1,24 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.35] — 2026-12-13
+
+### Temps restant affiché quand le Dolby Vision est gardé (IE-206)
+
+- **Constat** : sur un réencodage qui garde le Dolby Vision, la passe vidéo,
+  de loin l'étape la plus longue, n'affichait que son pourcentage : ni temps
+  restant, ni vitesse.
+- **Changement** (`RunScreen._encode_dv`) : la colonne État affiche « 25%
+  (0:15:00 / 0:22:30 · 2.00x) », et la ligne d'avancement les images, la
+  vitesse et le débit derrière le « ▶ 2/4 » de l'étape, comme un encodage
+  ordinaire (`_ligne_avancement`, commune aux deux chemins). Le temps restant
+  s'efface à l'étape suivante : la réinjection et le remux n'ont que leur
+  pourcentage.
+- **Inchangé** : la vitesse de cette passe n'entre pas dans les moyennes de la
+  colonne ETA de l'accueil (voulu, spec § 12.3).
+- Test : `tests/test_avancement_dv.py` (échoue sur la 0.9.3.34, et si le temps
+  restant n'est pas effacé entre deux étapes).
+- Arbre de décision : rien à reprendre, le changement porte sur l'affichage.
+
 ## [v0.9.3.34] — 2026-12-12
 
 ### Suites de la revue des presets : un libellé et la règle H.264 (IE-213, points 1 à 3)

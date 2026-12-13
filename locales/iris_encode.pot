@@ -4085,7 +4085,7 @@ msgid "Mux failed — nothing to encode."
 msgstr ""
 
 #: tui/screens/opensubtitles.py:37
-#: tui/screens/run.py:629
+#: tui/screens/run.py:638
 #, python-brace-format
 msgid "Unexpected error: {error}"
 msgstr ""
@@ -4399,513 +4399,513 @@ msgstr ""
 msgid "Paused — {key} to resume"
 msgstr ""
 
-#: tui/screens/run.py:586
+#: tui/screens/run.py:595
 #, python-brace-format
 msgid "Finishing the MP4 (index moved to the front): {done} / {total} rewritten · {speed}/s"
 msgstr ""
 
-#: tui/screens/run.py:590
+#: tui/screens/run.py:599
 #, python-brace-format
 msgid "about {time} left"
 msgstr ""
 
-#: tui/screens/run.py:687
+#: tui/screens/run.py:696
 msgid "Dolby Vision: single-clip titles only"
 msgstr ""
 
-#: tui/screens/run.py:688
+#: tui/screens/run.py:697
 msgid "This Blu-ray title plays only part of its clip: its Dolby Vision cannot be kept. Choose a re-encode without Dolby Vision in guided mode."
 msgstr ""
 
-#: tui/screens/run.py:692
+#: tui/screens/run.py:701
 #, python-brace-format
 msgid "This Blu-ray title spans {count} clips: its Dolby Vision cannot be kept. Choose a re-encode without Dolby Vision in guided mode."
 msgstr ""
 
-#: tui/screens/run.py:780
+#: tui/screens/run.py:789
 msgid "Encoding started, initializing…"
 msgstr ""
 
-#: tui/screens/run.py:831
-#: tui/screens/run.py:1845
+#: tui/screens/run.py:835
+#: tui/screens/run.py:1855
 msgid "Video parameters change mid-file: restarting with processor filters…"
 msgstr ""
 
-#: tui/screens/run.py:886
+#: tui/screens/run.py:890
 #, python-brace-format
 msgid "ffmpeg: {detail}"
 msgstr ""
 
-#: tui/screens/run.py:909
+#: tui/screens/run.py:913
 #, python-brace-format
 msgid "Empty audio track in the output: {tracks}. The encode nevertheless finished without error. The file is unusable as it is, and this case is outside the known scope — please report it."
 msgstr ""
 
-#: tui/screens/run.py:982
+#: tui/screens/run.py:986
 msgid "Audio tracks prepared separately — see the release notes…"
 msgstr ""
 
-#: tui/screens/run.py:999
+#: tui/screens/run.py:1003
 #, python-brace-format
 msgid "audio preparation: code {code}"
 msgstr ""
 
-#: tui/screens/run.py:1000
+#: tui/screens/run.py:1004
 #, python-brace-format
 msgid "Preparing the audio tracks failed (code {code})."
 msgstr ""
 
-#: tui/screens/run.py:1021
+#: tui/screens/run.py:1025
 #, python-brace-format
 msgid "{encoder} unavailable here"
 msgstr ""
 
-#: tui/screens/run.py:1025
+#: tui/screens/run.py:1029
 #, python-brace-format
 msgid "This machine cannot encode with “{encoder}” — probed at startup. AV1 through Quick Sync needs an Intel Arc card or a Meteor Lake processor or newer; HEVC and H264 remain available."
 msgstr ""
 
-#: tui/screens/run.py:1031
+#: tui/screens/run.py:1035
 #, python-brace-format
 msgid "This machine cannot encode with “{encoder}” — probed at startup. AV1 through AMD AMF needs a Radeon RX 7000 or newer; HEVC and H264 remain available."
 msgstr ""
 
-#: tui/screens/run.py:1037
+#: tui/screens/run.py:1041
 #, python-brace-format
 msgid "This machine cannot encode with “{encoder}” — probed at startup. AV1 through NVENC needs an RTX 40 or newer; HEVC and H264 remain available."
 msgstr ""
 
-#: tui/screens/run.py:1043
+#: tui/screens/run.py:1047
 #, python-brace-format
 msgid "{encoder}: no 10-bit here"
 msgstr ""
 
-#: tui/screens/run.py:1044
+#: tui/screens/run.py:1048
 #, python-brace-format
 msgid "This graphics card opens “{encoder}” in 8 bits only — probed at startup. An HDR output needs 10 bits: choose SDR for this file, or encode it on a machine with a more recent card."
 msgstr ""
 
-#: tui/screens/run.py:1074
-#: tui/screens/run.py:1105
-#: tui/screens/run.py:1197
+#: tui/screens/run.py:1078
+#: tui/screens/run.py:1109
+#: tui/screens/run.py:1201
 msgid "subtitles: preparation failed"
 msgstr ""
 
-#: tui/screens/run.py:1113
+#: tui/screens/run.py:1117
 msgid "Reading the subtitles — a long silence skews their timings in MP4…"
 msgstr ""
 
-#: tui/screens/run.py:1130
+#: tui/screens/run.py:1134
 #, python-brace-format
 msgid "Extracting the subtitles failed (code {code})."
 msgstr ""
 
-#: tui/screens/run.py:1138
-#: tui/screens/run.py:1186
+#: tui/screens/run.py:1142
+#: tui/screens/run.py:1190
 msgid "Rebuilding the WebVTT subtitles, which ffmpeg cannot read…"
 msgstr ""
 
-#: tui/screens/run.py:1144
-#: tui/screens/run.py:1198
+#: tui/screens/run.py:1148
+#: tui/screens/run.py:1202
 #, python-brace-format
 msgid "Rebuilding the WebVTT subtitles failed: {detail}"
 msgstr ""
 
-#: tui/screens/run.py:1163
+#: tui/screens/run.py:1167
 #, python-brace-format
 msgid "Grouping the subtitles failed: {detail}"
 msgstr ""
 
-#: tui/screens/run.py:1238
+#: tui/screens/run.py:1242
 msgid "Converting the ASS subtitles into SRT…"
 msgstr ""
 
-#: tui/screens/run.py:1247
+#: tui/screens/run.py:1251
 #, python-brace-format
 msgid "ASS: the subtitles could not be extracted (code {code}) — kept as they are."
 msgstr ""
 
-#: tui/screens/run.py:1254
+#: tui/screens/run.py:1258
 #, python-brace-format
 msgid "ASS conversion failed on subtitle track {track} ({lang}) — the ASS subtitle is kept."
 msgstr ""
 
-#: tui/screens/run.py:1284
+#: tui/screens/run.py:1288
 msgid "Converting the image subtitles into text…"
 msgstr ""
 
-#: tui/screens/run.py:1296
+#: tui/screens/run.py:1300
 #, python-brace-format
 msgid "OCR: the image subtitles could not be read (code {code}) — kept as they are."
 msgstr ""
 
-#: tui/screens/run.py:1313
+#: tui/screens/run.py:1317
 #, python-brace-format
 msgid "OCR failed on subtitle track {track} ({lang}) — the image subtitle is kept."
 msgstr ""
 
-#: tui/screens/run.py:1393
+#: tui/screens/run.py:1397
 #, python-brace-format
 msgid "Transcoding the added audio track “{name}”…"
 msgstr ""
 
-#: tui/screens/run.py:1411
-#: tui/screens/run.py:1563
-#: tui/screens/run.py:1886
+#: tui/screens/run.py:1415
+#: tui/screens/run.py:1567
+#: tui/screens/run.py:1896
 #, python-brace-format
 msgid "audio transcoding: code {code}"
 msgstr ""
 
-#: tui/screens/run.py:1412
+#: tui/screens/run.py:1416
 #, python-brace-format
 msgid "Transcoding the added audio track “{name}” failed (code {code})."
 msgstr ""
 
-#: tui/screens/run.py:1445
-#: tui/screens/run.py:1741
+#: tui/screens/run.py:1449
+#: tui/screens/run.py:1745
 msgid "dovi_tool + mkvmerge required"
 msgstr ""
 
-#: tui/screens/run.py:1446
+#: tui/screens/run.py:1450
 msgid "Removing Dolby Vision needs dovi_tool and mkvmerge. Run the preflight again to install them."
 msgstr ""
 
-#: tui/screens/run.py:1475
+#: tui/screens/run.py:1479
 msgid "ffmpeg 7.1+ required (dovi_rpu filter)"
 msgstr ""
 
-#: tui/screens/run.py:1476
+#: tui/screens/run.py:1480
 msgid "Removing Dolby Vision to MP4 needs the dovi_rpu filter, which came with ffmpeg 7.1. Update ffmpeg from the preflight."
 msgstr ""
 
-#: tui/screens/run.py:1496
+#: tui/screens/run.py:1500
 msgid "Extracting the HEVC stream — copy, no re-encoding…"
 msgstr ""
 
-#: tui/screens/run.py:1515
+#: tui/screens/run.py:1519
 #, python-brace-format
 msgid "HEVC extraction: code {code}"
 msgstr ""
 
-#: tui/screens/run.py:1516
+#: tui/screens/run.py:1520
 #, python-brace-format
 msgid "Extracting the HEVC stream failed (code {code})."
 msgstr ""
 
-#: tui/screens/run.py:1525
+#: tui/screens/run.py:1529
 msgid "Removing the Dolby Vision RPU with dovi_tool…"
 msgstr ""
 
-#: tui/screens/run.py:1533
+#: tui/screens/run.py:1537
 msgid "dovi_tool remove failed"
 msgstr ""
 
-#: tui/screens/run.py:1534
+#: tui/screens/run.py:1538
 msgid "dovi_tool could not remove the RPU from the stream."
 msgstr ""
 
-#: tui/screens/run.py:1545
-#: tui/screens/run.py:1872
+#: tui/screens/run.py:1549
+#: tui/screens/run.py:1882
 msgid "Transcoding the audio tracks…"
 msgstr ""
 
-#: tui/screens/run.py:1564
-#: tui/screens/run.py:1887
+#: tui/screens/run.py:1568
+#: tui/screens/run.py:1897
 #, python-brace-format
 msgid "Transcoding the audio tracks failed (code {code})."
 msgstr ""
 
-#: tui/screens/run.py:1585
+#: tui/screens/run.py:1589
 msgid "Removing the RPU and remuxing with ffmpeg — copy, no re-encoding…"
 msgstr ""
 
-#: tui/screens/run.py:1617
-#: tui/screens/run.py:1907
+#: tui/screens/run.py:1621
+#: tui/screens/run.py:1917
 msgid "Remuxing the tracks with mkvmerge…"
 msgstr ""
 
-#: tui/screens/run.py:1635
-#: tui/screens/run.py:1920
+#: tui/screens/run.py:1639
+#: tui/screens/run.py:1930
 #, python-brace-format
 msgid "remux: {detail}"
 msgstr ""
 
-#: tui/screens/run.py:1636
-#: tui/screens/run.py:1921
+#: tui/screens/run.py:1640
+#: tui/screens/run.py:1931
 #, python-brace-format
 msgid "Remux failed — {detail}"
 msgstr ""
 
-#: tui/screens/run.py:1652
-#: tui/screens/run.py:1932
+#: tui/screens/run.py:1656
+#: tui/screens/run.py:1942
 msgid "Remuxing to MP4 with ffmpeg…"
 msgstr ""
 
-#: tui/screens/run.py:1666
-#: tui/screens/run.py:1946
+#: tui/screens/run.py:1670
+#: tui/screens/run.py:1956
 #, python-brace-format
 msgid "MP4 remux: code {code}"
 msgstr ""
 
-#: tui/screens/run.py:1667
-#: tui/screens/run.py:1947
+#: tui/screens/run.py:1671
+#: tui/screens/run.py:1957
 #, python-brace-format
 msgid "The MP4 remux failed (code {code})."
 msgstr ""
 
-#: tui/screens/run.py:1742
+#: tui/screens/run.py:1746
 msgid "Preserving Dolby Vision through a re-encode needs dovi_tool and mkvmerge. Run the preflight again to install them."
 msgstr ""
 
-#: tui/screens/run.py:1793
+#: tui/screens/run.py:1799
 msgid "Extracting the Dolby Vision metadata…"
 msgstr ""
 
-#: tui/screens/run.py:1800
+#: tui/screens/run.py:1806
 msgid "RPU extraction failed"
 msgstr ""
 
-#: tui/screens/run.py:1801
+#: tui/screens/run.py:1807
 msgid "dovi_tool could not extract the Dolby Vision metadata from the source. The re-encode would have destroyed it: stopping rather than producing a file without Dolby Vision."
 msgstr ""
 
-#: tui/screens/run.py:1809
+#: tui/screens/run.py:1815
 msgid "Converting the RPU to profile 8.1…"
 msgstr ""
 
-#: tui/screens/run.py:1812
+#: tui/screens/run.py:1818
 msgid "RPU 7 → 8.1 conversion failed"
 msgstr ""
 
-#: tui/screens/run.py:1813
+#: tui/screens/run.py:1819
 msgid "dovi_tool could not convert the RPU from profile 7 to profile 8.1."
 msgstr ""
 
-#: tui/screens/run.py:1820
+#: tui/screens/run.py:1826
 msgid "Encoding the video…"
 msgstr ""
 
-#: tui/screens/run.py:1852
+#: tui/screens/run.py:1862
 #, python-brace-format
 msgid "video encoding: code {code}"
 msgstr ""
 
-#: tui/screens/run.py:1853
+#: tui/screens/run.py:1863
 #, python-brace-format
 msgid "Encoding the video failed (code {code})."
 msgstr ""
 
-#: tui/screens/run.py:1858
+#: tui/screens/run.py:1868
 msgid "Re-injecting Dolby Vision…"
 msgstr ""
 
-#: tui/screens/run.py:1863
+#: tui/screens/run.py:1873
 msgid "RPU re-injection failed"
 msgstr ""
 
-#: tui/screens/run.py:1864
+#: tui/screens/run.py:1874
 msgid "dovi_tool could not re-inject the RPU. The most common cause is a different frame count between the source and the encode."
 msgstr ""
 
-#: tui/screens/run.py:1994
+#: tui/screens/run.py:2004
 msgid "mkvmerge required"
 msgstr ""
 
-#: tui/screens/run.py:1995
+#: tui/screens/run.py:2005
 msgid "Adding tracks without re-encoding needs mkvmerge. Run the preflight again to install it."
 msgstr ""
 
-#: tui/screens/run.py:2007
+#: tui/screens/run.py:2017
 msgid "Adding the tracks with mkvmerge, no re-encoding…"
 msgstr ""
 
-#: tui/screens/run.py:2028
-#: tui/screens/run.py:2096
-#: tui/screens/run.py:2229
+#: tui/screens/run.py:2038
+#: tui/screens/run.py:2106
+#: tui/screens/run.py:2239
 #, python-brace-format
 msgid "mux: {detail}"
 msgstr ""
 
-#: tui/screens/run.py:2029
+#: tui/screens/run.py:2039
 #, python-brace-format
 msgid "Mux failed — {detail}"
 msgstr ""
 
-#: tui/screens/run.py:2065
+#: tui/screens/run.py:2075
 msgid "mkvmerge required (Blu-ray title)"
 msgstr ""
 
-#: tui/screens/run.py:2066
+#: tui/screens/run.py:2076
 msgid "This Blu-ray title spans several clips: only mkvmerge can join them. Run the preflight again to install it."
 msgstr ""
 
-#: tui/screens/run.py:2076
+#: tui/screens/run.py:2086
 msgid "Joining the clips of the Blu-ray title with mkvmerge…"
 msgstr ""
 
-#: tui/screens/run.py:2097
+#: tui/screens/run.py:2107
 #, python-brace-format
 msgid "Joining the Blu-ray title failed — {detail}"
 msgstr ""
 
-#: tui/screens/run.py:2113
+#: tui/screens/run.py:2123
 msgid "title: tracks differ"
 msgstr ""
 
-#: tui/screens/run.py:2114
+#: tui/screens/run.py:2124
 #, python-brace-format
 msgid "The joined Blu-ray title does not have the tracks the analysis saw ({detail}): encoding it would label one track as another."
 msgstr ""
 
-#: tui/screens/run.py:2133
+#: tui/screens/run.py:2143
 msgid "DVD tool required"
 msgstr ""
 
-#: tui/screens/run.py:2134
+#: tui/screens/run.py:2144
 msgid "Reading a DVD title needs the DVD tool (an ffmpeg with libdvdnav). Restart IRIS ENCODE and accept its installation."
 msgstr ""
 
-#: tui/screens/run.py:2146
+#: tui/screens/run.py:2156
 msgid "Extracting the DVD title (lossless copy)…"
 msgstr ""
 
-#: tui/screens/run.py:2166
+#: tui/screens/run.py:2176
 #, python-brace-format
 msgid "DVD: {detail}"
 msgstr ""
 
-#: tui/screens/run.py:2167
+#: tui/screens/run.py:2177
 #, python-brace-format
 msgid "Extracting the DVD title failed — {detail}"
 msgstr ""
 
-#: tui/screens/run.py:2187
+#: tui/screens/run.py:2197
 msgid "mkvmerge required (stretch)"
 msgstr ""
 
-#: tui/screens/run.py:2188
+#: tui/screens/run.py:2198
 msgid "A track needs a stretch factor: only mkvmerge can apply it. Run the preflight again to install it."
 msgstr ""
 
-#: tui/screens/run.py:2209
+#: tui/screens/run.py:2219
 msgid "Adding the tracks with mkvmerge (stretch) before encoding…"
 msgstr ""
 
-#: tui/screens/run.py:2230
+#: tui/screens/run.py:2240
 #, python-brace-format
 msgid "Pre-mux failed — {detail}"
 msgstr ""
 
-#: tui/screens/run.py:2266
+#: tui/screens/run.py:2276
 #, python-brace-format
 msgid "Done — succeeded: {success} · failed: {failed} · skipped: {skipped}"
 msgstr ""
 
-#: tui/screens/run.py:2275
 #: tui/screens/run.py:2285
+#: tui/screens/run.py:2295
 #, python-brace-format
 msgid "… and {count} other"
 msgid_plural "… and {count} others"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/screens/run.py:2288
+#: tui/screens/run.py:2298
 #, python-brace-format
 msgid "Failure causes are also written to {log}."
 msgstr ""
 
-#: tui/screens/run.py:2307
+#: tui/screens/run.py:2317
 #, python-brace-format
 msgid "Encoding batch done — {key} for the summary."
 msgstr ""
 
-#: tui/screens/run.py:2327
+#: tui/screens/run.py:2337
 msgid "Only a pending file can be moved or removed — the running one and the finished ones stay."
 msgstr ""
 
-#: tui/screens/run.py:2365
+#: tui/screens/run.py:2375
 #, python-brace-format
 msgid "{file} removed from the queue."
 msgstr ""
 
-#: tui/screens/run.py:2379
+#: tui/screens/run.py:2389
 msgid "Sleep and shutdown are only managed under Windows."
 msgstr ""
 
-#: tui/screens/run.py:2384
+#: tui/screens/run.py:2394
 #, python-brace-format
 msgid "After the batch: nothing is planned. Choose an action in the options ({key}, then {option_key})."
 msgstr ""
 
-#: tui/screens/run.py:2391
+#: tui/screens/run.py:2401
 #, python-brace-format
 msgid "After the batch: {action}, after a {seconds} s countdown."
 msgstr ""
 
-#: tui/screens/run.py:2395
+#: tui/screens/run.py:2405
 msgid "After the batch: nothing."
 msgstr ""
 
-#: tui/screens/run.py:2412
+#: tui/screens/run.py:2422
 msgid "This step (mkvmerge) cannot be paused."
 msgstr ""
 
-#: tui/screens/run.py:2419
+#: tui/screens/run.py:2429
 msgid "The system refused to pause the encode."
 msgstr ""
 
-#: tui/screens/run.py:2420
+#: tui/screens/run.py:2430
 msgid "The system refused to resume the encode."
 msgstr ""
 
-#: tui/screens/run.py:2444
-#: tui/screens/run.py:2471
+#: tui/screens/run.py:2454
+#: tui/screens/run.py:2481
 msgid "No step to skip at this instant — try again in a moment."
 msgstr ""
 
-#: tui/screens/run.py:2454
-#: tui/screens/run.py:2571
+#: tui/screens/run.py:2464
+#: tui/screens/run.py:2581
 msgid "The current file is abandoned, its partial output deleted."
 msgstr ""
 
-#: tui/screens/run.py:2455
+#: tui/screens/run.py:2465
 msgid "The queue moves on to the next file."
 msgstr ""
 
-#: tui/screens/run.py:2457
+#: tui/screens/run.py:2467
 msgid "Skip this file?"
 msgstr ""
 
-#: tui/screens/run.py:2458
+#: tui/screens/run.py:2468
 msgid "Skip"
 msgstr ""
 
-#: tui/screens/run.py:2458
-#: tui/screens/run.py:2578
+#: tui/screens/run.py:2468
+#: tui/screens/run.py:2588
 #: tui/screens/wizard.py:150
 msgid "Continue"
 msgstr ""
 
-#: tui/screens/run.py:2477
+#: tui/screens/run.py:2487
 msgid "Skipped manually"
 msgstr ""
 
-#: tui/screens/run.py:2563
+#: tui/screens/run.py:2573
 msgid "Stopped"
 msgstr ""
 
-#: tui/screens/run.py:2573
+#: tui/screens/run.py:2583
 #, python-brace-format
 msgid "The pending file will not be encoded."
 msgid_plural "The {count} pending files will not be encoded."
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/screens/run.py:2577
+#: tui/screens/run.py:2587
 msgid "Stop all encodes?"
 msgstr ""
 
-#: tui/screens/run.py:2578
+#: tui/screens/run.py:2588
 msgid "Stop"
 msgstr ""
 

@@ -573,6 +573,15 @@ class RunScreen(TableNavMixin, Screen):
         except Exception:
             pass
 
+    @staticmethod
+    def _ligne_avancement(progress) -> str:
+        """La ligne de statut enrichie d'un encodage, pour ffmpeg-line."""
+        return (
+            f"frame={progress.frame} fps={progress.fps:.1f} "
+            f"elapsed={progress.format_elapsed()} remaining≈{progress.format_remaining()} "
+            f"speed={progress.speed:.2f}x bitrate={progress.bitrate:.0f}kbits/s"
+        )
+
     def _suivre_finalisation(self) -> None:
         """La finalisation d'un MP4 se tait : la ligne d'avancement dit ce
         qui est réécrit, à quel débit, et ce qu'il reste (`finalisation`)."""
@@ -801,12 +810,7 @@ class RunScreen(TableNavMixin, Screen):
                 if progress:
                     s.percent = progress.percent
                     s._last_progress = progress  # Stocke pour affichage ETA
-                    # Formate une ligne de statut enrichie pour ffmpeg-line
-                    display_line = (
-                        f"frame={progress.frame} fps={progress.fps:.1f} "
-                        f"elapsed={progress.format_elapsed()} remaining≈{progress.format_remaining()} "
-                        f"speed={progress.speed:.2f}x bitrate={progress.bitrate:.0f}kbits/s"
-                    )
+                    display_line = self._ligne_avancement(progress)
                 else:
                     display_line = line
                 self.app.call_from_thread(
@@ -1778,6 +1782,8 @@ class RunScreen(TableNavMixin, Screen):
             self.app.call_from_thread(
                 self._update_ffmpeg_line, f"▶ {etape}/{n_etapes} {texte}")
             s.percent = -1
+            # Le temps restant de la passe vidéo ne vaut que pour elle (IE-206).
+            s._last_progress = None
             self.app.call_from_thread(self._update_row, index)
 
         try:
@@ -1825,6 +1831,10 @@ class RunScreen(TableNavMixin, Screen):
                     s.last_line = ligne
                     if progress:
                         s.percent = progress.percent
+                        s._last_progress = progress
+                        self.app.call_from_thread(
+                            self._update_ffmpeg_line,
+                            f"▶ {etape}/{n_etapes} " + self._ligne_avancement(progress))
                         self.app.call_from_thread(self._update_row, index)
                         self.app.call_from_thread(self._update_header)
                 code = proc.wait()

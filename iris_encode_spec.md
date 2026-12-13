@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.34 — document de référence courant
-**Date** : 2026-12-12
+**Version** : 0.9.3.35 — document de référence courant
+**Date** : 2026-12-13
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -4155,6 +4155,10 @@ partout ailleurs elle ouvre ou valide, ici elle lançait l'encodage sans confirm
 - **Colonne État à 38** (`LARGEUR_ETAT`, v0.9.3.10 ; 50 avant) : « échec : »
   et trente caractères de cause, ou « en pause · 45% (01:23:45 / 00:45:10) »
   — en pause, la vitesse (celle d'avant la pause) ne s'affiche pas.
+- **Réencodage qui garde le Dolby Vision** (v0.9.3.35, IE-206) : la passe vidéo
+  affiche temps restant et vitesse comme un encodage ordinaire, la ligne
+  d'avancement derrière le « ▶ n/N » de l'étape (`_ligne_avancement`) ; les autres
+  étapes du chemin n'ont que leur pourcentage, quand l'outil en donne un.
 - Barre individuelle sous le fichier actif, barre globale en pied de liste
 - Zone basse : commande ffmpeg complète + dernière ligne de retour (live)
 - `⏸ Pause` suspend le processus (multiplateforme)
@@ -4943,6 +4947,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.35 | 2026-12-13 | **Temps restant d'un réencodage DV** (§ 14.7, IE-206) : la passe vidéo de `_encode_dv` pose `_last_progress` et la ligne d'avancement ; effacé à l'étape suivante · `tests/test_avancement_dv.py` |
 | 0.9.3.34 | 2026-12-12 | **Écran Pistes : la source suit la session** (§ 14.2, IE-213) : « (session) » au lieu de « (profil) » ; règle H.264 sous 3 000k précisée dans `docs/determination-debit` (réencodé au palier au-delà de + 10 %) · `tests/test_ecran_pistes_suivi.py` |
 | 0.9.3.33 | 2026-12-12 | **Cadence déclarée fausse** (§ 15, IE-209) : au-delà de 60 i/s déclarées, `scanner._cadence_mesuree` vérifie sur les horodatages ; la cadence réelle va dans `frame_rate` (`cadence_corrigee`) et `encoder.cadence_imposee` pose `-r` ; le débit sortait à 1/8 de la cible, et la passe vidéo Dolby Vision avec huit fois trop d'images · `tests/test_cadence_declaree.py` |
 | 0.9.3.32 | 2026-12-12 | **Le refus d'une mesure reste sur sa piste** (§ 14.4) : `ExternalTrack.mesure`, `donneur`, `refus_en_attente` ; `SyncResult.cause`, `candidat_utile`, `anchor_mismatch` ; `F`/`G`/`P` par piste, plages du même donneur seulement (F6) ; recours du bandeau selon la cause ; message rattaché à sa piste · `tests/test_refus_par_piste.py` |

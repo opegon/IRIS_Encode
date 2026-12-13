@@ -883,3 +883,12 @@ sort avec huit fois trop d'images. Relevé :
 [[2026-12-12-cadence-fausse-correctif]] ; source :
 [[source-2026-12-12-cadence-fausse]] ; pages mises à jour : [[codecs-video]],
 [[ffmpeg]], [[pieges-et-lecons]].
+
+## [2026-12-14] ingest | Anime fondu dans Series et Series 4K
+
+Décision de l'utilisateur (2026-12-13) : Anime n'avait que les débits de
+Series ; le japonais et l'ASS gardé après son SRT passent dans Series et
+Series 4K, Anime est retiré, et tout `profiles.toml` existant est migré une
+fois (v0.9.3.36, IE-214). Les paliers mesurés sur l'animation restent valables
+pour Series. Source : [[source-changelog]] ; pages mises à jour :
+[[sous-titres]], [[codecs-video]].

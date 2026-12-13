@@ -1,5 +1,36 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.36] — 2026-12-14
+
+### Anime fondu dans Series et Series 4K (IE-214)
+
+- **Constat** : le preset Anime avait exactement les débits et les réglages
+  de Series ; il n'en différait que par l'audio japonais et l'ASS gardé après
+  son SRT. Décision de l'utilisateur (2026-12-13) : un preset de moins.
+- **Fichier livré** (`data/profiles.default.toml`) : `anime` retiré ; `serie`
+  **et** `serie_4k` passent en audio `fre`, `jpn`, `eng` avec
+  `ass_keep_original = true`. Series 4K aussi, sur décision de l'utilisateur :
+  un animé 4K garde sa VO et ses ASS comme un animé 1080p.
+- **Migration des installations existantes** (décision de l'utilisateur) :
+  `profiles.fusionner_anime`, appelée au lancement, retire `[anime]` du
+  `profiles.toml`, ajoute `jpn` (après `fre`) et `ass_keep_original` à
+  `serie` et `serie_4k`, après copie du fichier en
+  `profiles.toml.avant-fusion-anime` (jamais écrasée). Faite une fois,
+  notée dans `config.toml` (`[app] migrations_profils`) : un japonais retiré
+  ensuite ne revient pas. Copie ou écriture refusée, fichier illisible : rien
+  n'est fait ni noté, le lancement suivant réessaie. Annoncée par une
+  notification.
+- `PRESETS_AJOUTES` vide (Anime était son seul preset) ; le mécanisme
+  d'ajout d'un preset livré reste, éprouvé dans les tests avec un preset
+  quelconque. « Anime » retiré de `NOMS_LIVRES` ; message de la migration
+  IE-208 sans Anime.
+- Tests : `tests/test_fusion_anime.py` remplace `tests/test_preset_anime.py`
+  (contre-éprouvés : 17 échecs sur la 0.9.3.35) ; listes de presets mises à
+  jour dans `test_migration_presets.py` et `test_profil_effectif.py`.
+- Docs : spec § 6, § 6.1, § 8.6 ; guides ; wiki (`concepts/sous-titres.md`,
+  `concepts/codecs-video.md`). Arbre de décision : libellé seulement, la
+  logique ne change pas.
+
 ## [v0.9.3.35] — 2026-12-13
 
 ### Temps restant affiché quand le Dolby Vision est gardé (IE-206)

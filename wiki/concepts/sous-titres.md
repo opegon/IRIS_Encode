@@ -1,6 +1,6 @@
 ---
 type: concept
-maj: 2026-12-09
+maj: 2026-12-14
 sources:
   - "[[source-2026-12-09-sous-titre-long]]"
   - "[[source-2026-12-05-transcodage-gpu]]"
@@ -178,8 +178,9 @@ IRIS convertit lui-même (`core/ass.py`). En Matroska, une police jointe se
 retire par son type MIME : `-map 0:t? -map -0:t:m:mimetype:<type>` ; ffmpeg
 accepte un retrait qui ne vise rien *(mesuré)*.
 
-**Le SRT, puis l'ASS d'origine** (`ass_keep_original`, preset Anime,
-v0.9.3.27, IE-210). L'utilisateur garde l'ASS sur les animés : le SRT converti
+**Le SRT, puis l'ASS d'origine** (`ass_keep_original`, v0.9.3.27, IE-210 ;
+presets Series et Series 4K depuis la v0.9.3.36, IE-214, Anime avant, qui y est
+fondu). L'utilisateur garde l'ASS sur les animés : le SRT converti
 sort en premier avec les drapeaux de la piste, l'ASS le suit sans « défaut »,
 polices comprises. Un lecteur qui suit le drapeau prend le SRT, donc Jellyfin
 ne transcode pas. Celui qui veut les styles choisit l'ASS. Un `-map` de plus

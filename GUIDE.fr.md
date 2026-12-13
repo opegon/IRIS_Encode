@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'utilisation
 
-**Version** : 0.9.3.35
+**Version** : 0.9.3.36
 **Date** : 2026-12-12
 
 *[English version: GUIDE.md](GUIDE.md)*
@@ -575,8 +575,8 @@ l'application ne rajoute ni ne réordonne rien. Tous les profils s'effacent,
 sauf le dernier de la liste. Renommer un profil se fait dans le fichier : le
 champ **Identifiant** du formulaire ne se saisit qu'à la création.
 
-**Presets et niveaux.** IRIS livre cinq presets — **Série**, **Série 4K**,
-**Anime**, **Film 1080p**, **Film 4K** — et **Video Basic**, qui réencode la vidéo
+**Presets et niveaux.** IRIS livre quatre presets — **Série**, **Série 4K**,
+**Film 1080p**, **Film 4K** — et **Video Basic**, qui réencode la vidéo
 mais recopie toutes les pistes audio et de sous-titres telles quelles, toutes
 langues comprises (case « recopier toutes les pistes telles quelles » du
 formulaire). Chaque preset a trois
@@ -589,11 +589,15 @@ confirmation le demande ; la barre du profil l'affiche alors en orange). Le
 premier lancement de la v0.9.3.17 remplace les anciens profils par ces presets
 et le dit : votre ancien fichier reste sous `profiles.toml.avant-presets`.
 
-**Anime** a les débits de Série, mesurés à nouveau sur l'animation. Il garde
-aussi l'audio japonais (français, japonais, anglais), et chaque sous-titre ASS de
+**Série** et **Série 4K** servent aussi à l'animation. Ils gardent l'audio
+japonais (français, japonais, anglais), et chaque sous-titre ASS de
 dialogue sort deux fois : d'abord en SRT, piste par défaut, puis en ASS
 d'origine avec ses polices (case « garder l'ASS après son SRT » du formulaire).
-L'écran Pistes affiche `→ SRT + ASS`. Une version qui livre un nouveau preset
+L'écran Pistes affiche `→ SRT + ASS`. Le preset **Anime** des versions
+v0.9.3.27 à v0.9.3.35, qui avait les mêmes débits, est retiré : le premier
+lancement de la v0.9.3.36 l'efface de vos profils, ajoute ces deux réglages à
+Série et Série 4K, et le dit ; votre ancien fichier reste sous
+`profiles.toml.avant-fusion-anime`. Une version qui livre un nouveau preset
 l'ajoute à vos profils **une fois**, et le dit. Si vous le supprimez, il ne
 revient pas.
 

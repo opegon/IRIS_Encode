@@ -133,7 +133,8 @@ black-and-white BDrip), SD (DVDRip 720×400, 544×448).
 
 ![Anime profile, 1080p](img/paliers_anime_en.svg)
 
-These tiers are those of the Anime preset, shipped in v0.9.3.27.
+These tiers are those of the Anime preset, shipped in v0.9.3.27 and merged
+into Series and Series 4K in v0.9.3.36: its bitrates were those of Series.
 
 Measured in December 2026, with the 1080p tier method, on fifteen clips from
 eleven animated sources: series and films from WEB, WEB-DL and BluRay, three

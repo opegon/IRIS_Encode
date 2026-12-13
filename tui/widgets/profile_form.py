@@ -383,7 +383,7 @@ class ProfileForm(Widget):
                                id="field-ass-srt")
 
         # IE-210 : le SRT converti passe en premier, par défaut, et l'ASS
-        # d'origine le suit, polices comprises (preset Anime).
+        # d'origine le suit, polices comprises (Series et Series 4K, IE-214).
         with Widget(classes="form-row"):
             with Widget(classes="form-cell"):
                 pass

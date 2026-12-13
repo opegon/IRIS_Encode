@@ -43,6 +43,9 @@ _DEFAULTS: dict[str, Any] = {
         # Presets livrés déjà proposés à profiles.toml (IE-210) : un preset
         # ajouté par une version, puis supprimé, ne revient pas.
         "presets_proposes": [],
+        # Migrations de profiles.toml faites une fois (IE-214, fusion
+        # d'Anime dans Series) : une migration notée ne se refait pas.
+        "migrations_profils": [],
     },
     "ffmpeg": {
         "fetch_url":    "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",

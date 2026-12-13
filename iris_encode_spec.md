@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.35 — document de référence courant
-**Date** : 2026-12-13
+**Version** : 0.9.3.36 — document de référence courant
+**Date** : 2026-12-14
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -689,22 +689,23 @@ assistant, confirmation du parcours récursif, en-têtes de l'écran Profils. Au
 |---|---|---|---|---|---|
 | `serie` « Series » | non | 1500 / 2000 / —, `medium` | 2000 / 2500 / —, `medium` | 2500 / 3500 / —, `slow` | AC3 448 / 640k |
 | `serie_4k` « Series 4K » | oui | 1500 / 2000 / 4000, `medium` | 2000 / 2500 / 6000, `medium` | 2500 / 3500 / 8000, `slow` | AC3 448 / 640k |
-| `anime` « Anime » | non | 1500 / 2000 / —, `medium` | 2000 / 2500 / —, `medium` | 2500 / 3500 / —, `slow` | AC3 448 / 640k |
 | `film_1080p` « Movie 1080p » | non | 2000 / 2000 / —, `medium` | 3000 / 3500 / —, `medium` | 4000 / 5000 / —, `slow` | E-AC3 640 / 768k |
 | `film_4k_hdr10` « Movie 4K » | oui | 2000 / 2000 / 4000, `medium` | 3000 / 3500 / 8000, `medium` | 4000 / 5000 / 12000, `slow` | E-AC3 640 / 768k |
 | `video_basic` « Video Basic » | non | 1500 / 2000 / —, `fast` (sans niveaux) | | | toutes les pistes recopiées (`copier_pistes`, § 6.1) |
 
 Tous retirent le Dolby Vision et gardent le HDR10 (`dolby_vision = "hdr10"`,
 `hdr10_quality = "compat"`) et convertissent le H.264 (`convert_h264`). Les
-cinq presets à niveaux filtrent les langues (`fre`, `eng`), convertissent l'ASS en SRT
+quatre presets à niveaux filtrent les langues (`fre`, `eng` ; `jpn` en plus
+pour les deux Series), convertissent l'ASS en SRT
 et doublent d'un AAC stéréo (`audio_aac_fallback`). Les paliers 720p sont
-mesurés (`wiki/raw/2026-11-29-palier-720p.md`). **Anime** (v0.9.3.27, IE-210)
-reprend Série à trois clés près : débits mesurés sur l'animation
-(`docs/determination-debit.fr.md` § 5, ce sont ceux de Série), audio
-`fre`, `jpn`, `eng` (la VO japonaise d'un MULTi suit souvent la VF, qui
-l'écartait), et `ass_keep_original` : chaque ASS de dialogue sort en SRT, par
-défaut, suivi de l'ASS d'origine (§ 8.6). Sans `bitrate_4k_kbps`, une 4K
-est ramenée en 1080p au débit de `cible_reduction_4k` (§ 8.1, CAS 2).
+mesurés (`wiki/raw/2026-11-29-palier-720p.md`). **Series et Series 4K
+portent ce qu'avait Anime** (v0.9.3.36, IE-214 ; décision de l'utilisateur,
+2026-12-13) : audio `fre`, `jpn`, `eng` (la VO japonaise d'un MULTi suit
+souvent la VF, qui l'écartait) et `ass_keep_original` : chaque ASS de
+dialogue sort en SRT, par défaut, suivi de l'ASS d'origine (§ 8.6). Le preset
+`anime` (v0.9.3.27 à v0.9.3.35, IE-210) ne différait de Series que par ces
+deux clés : ses débits, mesurés sur l'animation
+(`docs/determination-debit.fr.md` § 5), sont ceux de Series. Il est retiré.
 
 **Profil effectif.** Le moteur ne lit jamais un preset tel quel :
 `profil_effectif(preset, reglages)` (`core/profiles.py`) aplatit preset ←
@@ -728,7 +729,8 @@ retirés ; l'interface les annonce au montage. Un fichier illisible n'est pas
 migré. `tests/test_migration_presets.py`.
 
 **Preset livré ajouté une fois** (v0.9.3.27, IE-210). Un preset livré après
-le passage aux presets (`profiles.PRESETS_AJOUTES` : `anime`) arrive dans un
+le passage aux presets (`profiles.PRESETS_AJOUTES`, vide depuis la v0.9.3.36 :
+son seul preset, `anime`, est retiré) arrive dans un
 `profiles.toml` existant **une seule fois** : au premier lancement de la
 version qui le livre, `ajouter_presets_nouveaux` l'insère à sa place du
 fichier livré (après le preset qui l'y précède) et réécrit le fichier ; la
@@ -738,7 +740,22 @@ déjà présent dans le fichier (installation neuve, migration), il est
 seulement noté. Fichier illisible ou non créé, écriture refusée : rien n'est
 fait ni noté, le lancement suivant réessaie. L'ajout est annoncé au montage
 (« Nouveau preset livré ajouté à vos profils… »). Décision de l'utilisateur,
-2026-12-04. `tests/test_preset_anime.py`.
+2026-12-04. `tests/test_fusion_anime.py`.
+
+**Fusion d'Anime dans Series** (v0.9.3.36, IE-214). Au premier lancement
+qui la connaît, `fusionner_anime` retire `anime` du `profiles.toml` existant
+et, dans `serie` et `serie_4k` s'ils y sont, ajoute `jpn` aux langues audio
+(après `fre` ; clé absente : `fre`, `jpn`, `eng`) et pose
+`ass_keep_original = true`. Le fichier d'avant est copié en
+`profiles.toml.avant-fusion-anime` (`.1`, `.2`… si le nom est pris) ; une
+copie ou une écriture qui échoue annule tout. La fusion est notée dans
+`config.toml` (`[app] migrations_profils`, `anime_dans_series`) : faite une
+fois, un japonais retiré ensuite ne revient pas. Rien à changer (installation
+neuve) : seulement notée. Fichier illisible ou non créé : ni faite ni notée.
+Annoncée au montage (« Preset Anime fondu dans Série et Série 4K… »).
+Profil actif `anime` : le premier du fichier reprend la main
+(`get_active_profile`). Décision de l'utilisateur, 2026-12-13 : migrer tout
+fichier existant. `tests/test_fusion_anime.py`.
 
 Avant la v0.9.3.17, une mise à jour ne touchait jamais le `profiles.toml`
 existant, hors renommage ci-dessous.
@@ -801,8 +818,8 @@ premier lancement, ou profil disparu depuis (migration) — elle prend
 | `convert_h264` | bool | convertir en HEVC un H.264 sous la cible, en 1080p et au-dessus (§ 8.1, CAS 1 ter) ; défaut `false` |
 | `h264_min_kbps` | int | débit source sous lequel un H.264 n'est pas converti ; défaut `3000` (v0.9.3.16 ; `h264_to_hevc_ratio` n'est plus lu ni contrôlé) |
 | `bitrate_upscale_sd_kbps` | int | débit d'une SD agrandie en 1080p ; défaut `2500` (v0.9.3.16) |
-| `ass_to_srt` | bool | convertir en SRT les sous-titres ASS/SSA de dialogue, styles et polices abandonnés (§ 8.6) ; défaut `false`, `true` dans les cinq presets à niveaux |
-| `ass_keep_original` | bool | avec `ass_to_srt`, garder l'ASS d'origine **derrière** son SRT, polices comprises ; le SRT prend les drapeaux de la piste, l'ASS perd « défaut » (§ 8.6) ; défaut `false`, `true` dans `anime` ; case « garder l'ASS après son SRT » du formulaire (v0.9.3.27, IE-210) |
+| `ass_to_srt` | bool | convertir en SRT les sous-titres ASS/SSA de dialogue, styles et polices abandonnés (§ 8.6) ; défaut `false`, `true` dans les quatre presets à niveaux |
+| `ass_keep_original` | bool | avec `ass_to_srt`, garder l'ASS d'origine **derrière** son SRT, polices comprises ; le SRT prend les drapeaux de la piste, l'ASS perd « défaut » (§ 8.6) ; défaut `false`, `true` dans `serie` et `serie_4k` (v0.9.3.36, IE-214 ; `anime` avant) ; case « garder l'ASS après son SRT » du formulaire (v0.9.3.27, IE-210) |
 | `nom` | str | nom affiché du profil (barre, `F4`, `F5`) ; à défaut, l'identifiant (v0.9.3.17) |
 | `niveaux` | table | sous-tables `basic` / `standard` / `high` d'un preset (§ 6) ; chacune porte les clés qui changent avec le niveau (v0.9.3.17) |
 | `copier_pistes` | bool | toutes les pistes recopiées telles quelles (Video Basic, v0.9.3.18) : toutes les langues audio et sous-titres gardées (`audio_languages`, `subtitle_languages` ignorés, paires TrueHD / cœur AC-3 gardées toutes deux), chaque piste audio en `COPY` (sans perte comprise, greffes comprises), aucun AAC de secours, ni ASS → SRT ni OCR, PGS doublés gardés ; le télétexte et les codecs illisibles restent écartés, le conteneur suit `needs_mkv`. La sélection de l'écran Pistes l'emporte. `true` seulement dans `video_basic` ; case « recopier toutes les pistes telles quelles » du formulaire |
@@ -1788,7 +1805,8 @@ ce qui permet le repli. Arbitrages de l'utilisateur, 2026-11-21.
 - Affichage : « → SRT » dans l'écran Pistes et l'assistant (`libelle_srt`),
   « ASS→SRT N » dans la colonne conteneur de l'aperçu.
 - **ASS gardé derrière son SRT** (`ass_keep_original`, v0.9.3.27, IE-210,
-  preset Anime ; décision de l'utilisateur, 2026-12-04). La sortie porte, à
+  presets Series et Series 4K depuis la v0.9.3.36, Anime avant ; décision
+  de l'utilisateur, 2026-12-04). La sortie porte, à
   la place de chaque ASS converti, son SRT **puis** l'ASS d'origine
   (`build_command`, `ass_doubles`) : le SRT prend langue, nom et drapeaux de
   la piste, l'ASS recopié garde « forced » mais perd « défaut ». Un ASS
@@ -4947,6 +4965,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.2 | 2026-11-14 | **`F10 Quitter` dans l'en-tête**, à côté de `F11 Plein écran`, plus au pied de page de chaque écran · **`A` bascule tout / aucun** sur l'accueil, `N` retirée (IE-200) · `tests/test_entete_quitter.py`, `tests/test_bascule_selection.py` |
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
+| 0.9.3.36 | 2026-12-14 | **Anime fondu dans Series** (§ 6, § 6.1, § 8.6, IE-214) : preset `anime` retiré du fichier livré ; `serie` et `serie_4k` gardent `jpn` et `ass_keep_original` ; `profiles.fusionner_anime` migre une fois tout `profiles.toml` existant (copie `.avant-fusion-anime`, `[app] migrations_profils`), annoncé au montage ; `PRESETS_AJOUTES` vide · `tests/test_fusion_anime.py` (remplace `test_preset_anime.py`) |
 | 0.9.3.35 | 2026-12-13 | **Temps restant d'un réencodage DV** (§ 14.7, IE-206) : la passe vidéo de `_encode_dv` pose `_last_progress` et la ligne d'avancement ; effacé à l'étape suivante · `tests/test_avancement_dv.py` |
 | 0.9.3.34 | 2026-12-12 | **Écran Pistes : la source suit la session** (§ 14.2, IE-213) : « (session) » au lieu de « (profil) » ; règle H.264 sous 3 000k précisée dans `docs/determination-debit` (réencodé au palier au-delà de + 10 %) · `tests/test_ecran_pistes_suivi.py` |
 | 0.9.3.33 | 2026-12-12 | **Cadence déclarée fausse** (§ 15, IE-209) : au-delà de 60 i/s déclarées, `scanner._cadence_mesuree` vérifie sur les horodatages ; la cadence réelle va dans `frame_rate` (`cadence_corrigee`) et `encoder.cadence_imposee` pose `-r` ; le débit sortait à 1/8 de la cible, et la passe vidéo Dolby Vision avec huit fois trop d'images · `tests/test_cadence_declaree.py` |

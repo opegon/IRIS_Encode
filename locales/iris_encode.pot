@@ -1040,10 +1040,6 @@ msgid "Series 4K"
 msgstr ""
 
 #: core/profiles.py:166
-msgid "Anime"
-msgstr ""
-
-#: core/profiles.py:166
 msgid "Movie 1080p"
 msgstr ""
 
@@ -1373,137 +1369,142 @@ msgstr ""
 msgid "Encodes"
 msgstr ""
 
-#: tui/app.py:305
-#: tui/app.py:309
-#: tui/app.py:315
+#: tui/app.py:316
+#: tui/app.py:320
+#: tui/app.py:326
 msgid "Graphics card"
 msgstr ""
 
-#: tui/app.py:312
+#: tui/app.py:323
 msgid "AMD graphics card (AMF): experimental support, not yet verified on AMD hardware. Check the first encodes, HDR ones especially."
 msgstr ""
 
-#: tui/app.py:331
+#: tui/app.py:342
 #, python-brace-format
 msgid "{file} unreadable ({error}): this session runs on the defaults and will not rewrite it. Fix it by hand, then restart."
 msgstr ""
 
-#: tui/app.py:339
+#: tui/app.py:350
 #, python-brace-format
 msgid "{file}: invalid value ignored, the default applies — {keys}. Fix it by hand: the next save will write the default."
 msgid_plural "{file}: invalid values ignored, the defaults apply — {keys}. Fix them by hand: the next save will write the defaults."
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/app.py:351
+#: tui/app.py:362
 #, python-brace-format
-msgid "Profiles replaced by the built-in presets (Series, Series 4K, Anime, Movie 1080p, Movie 4K, Video Basic). Removed: {removed}. Your previous file is kept as {copy}."
+msgid "Profiles replaced by the built-in presets (Series, Series 4K, Movie 1080p, Movie 4K, Video Basic). Removed: {removed}. Your previous file is kept as {copy}."
 msgstr ""
 
-#: tui/app.py:359
+#: tui/app.py:370
 #, python-brace-format
 msgid "New built-in preset added to your profiles: {names}. Delete it if you do not want it: it will not come back."
 msgstr ""
 
-#: tui/app.py:366
+#: tui/app.py:377
+#, python-brace-format
+msgid "Anime preset merged into Series and Series 4K: they now keep Japanese audio, and the ASS after its SRT. Your previous file is kept as {copy}."
+msgstr ""
+
+#: tui/app.py:385
 #, python-brace-format
 msgid "profiles.toml could not be created ({error}): this session runs on the built-in profiles, and changes to them will not be kept."
 msgstr ""
 
-#: tui/app.py:372
+#: tui/app.py:391
 #, python-brace-format
 msgid "Log file unavailable ({error}): nothing will be logged this session."
 msgstr ""
 
-#: tui/app.py:422
+#: tui/app.py:441
 #, python-brace-format
 msgid "The folder of {count} source is read-only (mounted disc image?): its output cannot be written next to it."
 msgid_plural "The folders of {count} sources are read-only (mounted disc image?): their outputs cannot be written next to them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/app.py:449
+#: tui/app.py:468
 #, python-brace-format
 msgid "Already in the queue: {files}"
 msgstr ""
 
-#: tui/app.py:455
+#: tui/app.py:474
 #, python-brace-format
 msgid "{count} file added to the queue — {key} to follow it."
 msgid_plural "{count} files added to the queue — {key} to follow it."
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/app.py:498
+#: tui/app.py:517
 #: tui/screens/run.py:118
 #: tui/screens/run.py:119
 #: tui/screens/run.py:250
 msgid "Files"
 msgstr ""
 
-#: tui/app.py:500
+#: tui/app.py:519
 msgid "Batch done"
 msgstr ""
 
-#: tui/app.py:503
+#: tui/app.py:522
 #, python-brace-format
 msgid "Encoding paused · {done}/{total} · {percent}%"
 msgstr ""
 
-#: tui/app.py:505
+#: tui/app.py:524
 #, python-brace-format
 msgid "Encoding in progress · {done}/{total} · {percent}%"
 msgstr ""
 
-#: tui/app.py:553
+#: tui/app.py:572
 msgid "sleep blocked"
 msgstr ""
 
-#: tui/app.py:555
+#: tui/app.py:574
 #, python-brace-format
 msgid "then {action}"
 msgstr ""
 
-#: tui/app.py:588
+#: tui/app.py:607
 msgid "After-batch action canceled."
 msgstr ""
 
-#: tui/app.py:592
+#: tui/app.py:611
 msgid "A task has resumed: after-batch action canceled."
 msgstr ""
 
-#: tui/app.py:598
+#: tui/app.py:617
 #, python-brace-format
 msgid "Cannot {action}: {error}"
 msgstr ""
 
-#: tui/app.py:611
+#: tui/app.py:630
 msgid "No encoding in progress."
 msgstr ""
 
-#: tui/app.py:639
+#: tui/app.py:658
 msgid "The running encode will be stopped, its partial output deleted."
 msgstr ""
 
-#: tui/app.py:640
+#: tui/app.py:659
 msgid "The running mux will be stopped, its partial output deleted."
 msgstr ""
 
-#: tui/app.py:641
+#: tui/app.py:660
 msgid "The running join will be stopped, its partial output deleted."
 msgstr ""
 
-#: tui/app.py:642
-#: tui/app.py:643
-#: tui/app.py:644
+#: tui/app.py:661
+#: tui/app.py:662
+#: tui/app.py:663
 msgid "The running measurement will be lost."
 msgstr ""
 
-#: tui/app.py:645
+#: tui/app.py:664
 msgid "The running resync will be lost."
 msgstr ""
 
-#: tui/app.py:664
+#: tui/app.py:683
 #, python-brace-format
 msgid "{count} waiting file will not be encoded."
 msgid_plural "{count} waiting files will not be encoded."

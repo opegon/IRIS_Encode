@@ -1,6 +1,6 @@
 # IRIS ENCODE — User guide
 
-**Version**: 0.9.3.35
+**Version**: 0.9.3.36
 **Date**: 2026-12-12
 
 *[Version française : GUIDE.fr.md](GUIDE.fr.md)*
@@ -566,8 +566,8 @@ it by hand, the application adds or reorders nothing. Every profile can be
 deleted except the last one in the list. Renaming a profile is done in the
 file: the form's **Identifier** field can only be typed at creation.
 
-**Presets and levels.** IRIS ships five presets — **Series**,
-**Series 4K**, **Anime**, **Movie 1080p**, **Movie 4K** — and **Video Basic**,
+**Presets and levels.** IRIS ships four presets — **Series**,
+**Series 4K**, **Movie 1080p**, **Movie 4K** — and **Video Basic**,
 which re-encodes the video but copies every audio and subtitle track as it is,
 whatever its language (the form's "copy all tracks as they are" box).
 Each preset has three levels, basic, standard and high, which change the
@@ -579,11 +579,14 @@ confirmation; the profile bar then shows it in orange). The first launch of
 v0.9.3.17 replaces the old profiles with these presets and says so: your
 previous file stays as `profiles.toml.avant-presets`.
 
-**Anime** has the Series bitrates, measured again on animation. It also keeps
+**Series** and **Series 4K** also serve for animation. They keep
 Japanese audio (French, Japanese, English), and each ASS dialogue subtitle comes
 out twice: first as an SRT, the default track, then as the original ASS with its
 fonts (the form's "keep the ASS after its SRT" box). The Tracks screen shows
-`→ SRT + ASS`. A version that ships a new preset adds it to your profiles
+`→ SRT + ASS`. The **Anime** preset of v0.9.3.27 to v0.9.3.35, which had the
+same bitrates, is withdrawn: the first launch of v0.9.3.36 removes it from your
+profiles, adds these two settings to Series and Series 4K, and says so; your
+previous file stays as `profiles.toml.avant-fusion-anime`. A version that ships a new preset adds it to your profiles
 **once**, and says so. If you delete it, it does not come back.
 
 Editing a preset (`E`) shows its values **at the session's level** and saves

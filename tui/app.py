@@ -127,8 +127,19 @@ class IrisEncodeApp(App):
         self._presets_ajoutes, nouveaux = prof_mod.ajouter_presets_nouveaux(
             self.profiles, proposes)
         self._erreur_presets = None
+        a_noter = False
         if nouveaux:
             self.cfg["app"]["presets_proposes"] = proposes + nouveaux
+            a_noter = True
+        # Anime fondu dans Series et Series 4K (IE-214) : une fois par
+        # installation, notée dans config.toml.
+        faites = self.cfg["app"]["migrations_profils"]
+        self._fusion_anime, fusion_notee = prof_mod.fusionner_anime(
+            self.profiles, faites)
+        if fusion_notee:
+            self.cfg["app"]["migrations_profils"] = faites + [prof_mod.FUSION_ANIME]
+            a_noter = True
+        if a_noter:
             self._erreur_presets = cfg_mod.enregistrer(self.cfg)
         # Le profil retenu au dernier lancement, ou le premier du fichier.
         # On écrit l'attribut privé : passer par la propriété réécrirait
@@ -349,7 +360,7 @@ class IrisEncodeApp(App):
             # de l'utilisateur) — dit une fois, avec où les retrouver.
             copie, retires = prof_mod.migration()
             self.notify(_("Profiles replaced by the built-in presets (Series, "
-                          "Series 4K, Anime, Movie 1080p, Movie 4K, Video Basic). "
+                          "Series 4K, Movie 1080p, Movie 4K, Video Basic). "
                           "Removed: {removed}. Your previous file is kept as "
                           "{copy}.").format(removed=", ".join(retires) or "—",
                                             copy=copie),
@@ -360,6 +371,14 @@ class IrisEncodeApp(App):
                           "Delete it if you do not want it: it will not come "
                           "back.").format(names=noms),
                         severity="information", timeout=30)
+        if self._fusion_anime:
+            # IE-214 : Anime retiré, Series et Series 4K enrichis — dit une
+            # fois, avec où retrouver le fichier d'avant.
+            self.notify(_("Anime preset merged into Series and Series 4K: they "
+                          "now keep Japanese audio, and the ASS after its SRT. "
+                          "Your previous file is kept as {copy}.").format(
+                              copy=self._fusion_anime),
+                        severity="information", timeout=60)
         from tui.common import signaler_config
         signaler_config(self, self._erreur_presets)
         if prof_mod.non_cree():

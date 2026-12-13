@@ -136,7 +136,8 @@ vraies 720p (HDTV, BDrip noir et blanc), SD (DVDRip 720×400, 544×448).
 
 ![Profil Anime, 1080p](img/paliers_anime_fr.svg)
 
-Ces paliers sont ceux du preset Anime, livré en v0.9.3.27.
+Ces paliers sont ceux du preset Anime, livré en v0.9.3.27 et fondu dans
+Série et Série 4K en v0.9.3.36 : ses débits étaient ceux de Série.
 
 Mesuré en décembre 2026, avec la méthode des paliers 1080p, sur quinze
 extraits de onze sources d'animation : séries et films en WEB, WEB-DL et

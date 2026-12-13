@@ -1487,7 +1487,7 @@ def build_command(
     for j in range(len(premux_audio)):
         cmd += ["-map", f"0:a:{len(info.audio_tracks) + j}"]
 
-    # Les ASS que le profil garde après leur SRT (IE-210, preset Anime) : le
+    # Les ASS que le profil garde après leur SRT (IE-210 ; Series et Series 4K, IE-214) : le
     # SRT prend la place de la piste, l'ASS d'origine le suit.
     from .ass import est_ass
     ass_doubles = ({st.index for st in info.subtitle_tracks

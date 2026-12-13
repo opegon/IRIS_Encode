@@ -437,7 +437,7 @@ flowchart TD
       ["Nature : un SRT forcé ne double qu'un PGS forcé, un SRT complet qu'un PGS complet. Sans langue déclarée, un PGS n'est jamais dit doublé.",
        "« Hors DV » : ni STRIP_DV ni ENCODE_DV, chemins qui écrivent la sortie sans build_command.",
        "copier_pistes garde tous les sous-titres transportables, PGS doublés compris, sans aucune conversion.",
-       "ass_keep_original (preset Anime) : le SRT prend la langue, le nom et les drapeaux de la piste ; l'ASS qui le suit perd « défaut » et garde ses polices."],
+       "ass_keep_original (Series et Series 4K) : le SRT prend la langue, le nom et les drapeaux de la piste ; l'ASS qui le suit perd « défaut » et garde ses polices."],
       "core/decision.py:2057 decide_subtitles · :2117 _pgs_doubles · :2090 ocr_prevu · :2103 ass_converti · core/ocr.py · core/ass.py")
 
 piece("Sous-titres, remux et conteneur", "6.2", "port",

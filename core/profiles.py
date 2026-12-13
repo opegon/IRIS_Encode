@@ -163,7 +163,7 @@ class Profile:
 
 # Les noms des presets livrés (`data/profiles.default.toml`), traduits à
 # l'affichage — décision de l'utilisateur, 2026-11-29.
-NOMS_LIVRES = (N_("Series"), N_("Series 4K"), N_("Anime"), N_("Movie 1080p"),
+NOMS_LIVRES = (N_("Series"), N_("Series 4K"), N_("Movie 1080p"),
                N_("Movie 4K"), N_("Video Basic"))
 # Les noms qu'écrivait le fichier livré avant, qu'un fichier déjà migré
 # garde : français de v0.9.3.17 à .20, « Movie 4K HDR10 » en v0.9.3.21
@@ -459,9 +459,9 @@ def migration() -> tuple[Path, list[str]] | None:
     return _migration
 
 
-def _copie_avant_presets() -> Path:
+def _copie_avant_presets(suffixe: str = ".avant-presets") -> Path:
     """Un nom libre pour la copie : une copie déjà là n'est jamais écrasée."""
-    base = PROFILES_PATH.with_name(PROFILES_PATH.name + ".avant-presets")
+    base = PROFILES_PATH.with_name(PROFILES_PATH.name + suffixe)
     chemin, n = base, 0
     while chemin.exists():
         n += 1
@@ -506,7 +506,8 @@ def _migrer_presets(raw: dict[str, Any]) -> dict[str, Any] | None:
 # l'utilisateur fait foi : il ne les reçoit qu'une fois, au premier lancement
 # qui les connaît. Supprimé ensuite, un preset ne revient pas — la liste des
 # presets déjà proposés vit dans config.toml (`app.presets_proposes`).
-PRESETS_AJOUTES: tuple[str, ...] = ("anime",)
+# Vide depuis le retrait d'Anime (IE-214), son seul preset.
+PRESETS_AJOUTES: tuple[str, ...] = ()
 
 
 def ajouter_presets_nouveaux(profiles: dict[str, "Profile"],
@@ -544,6 +545,58 @@ def ajouter_presets_nouveaux(profiles: dict[str, "Profile"],
         profiles.clear()
         profiles.update(nouveau)
     return ajoutes, a_proposer
+
+
+# Anime fondu dans Series et Series 4K (IE-214, décision de l'utilisateur du
+# 2026-12-13) : Anime ne différait de Series que par la VO japonaise et l'ASS
+# gardé après son SRT. Faite une fois par installation, notée dans config.toml
+# (`app.migrations_profils`) : un japonais retiré ensuite ne revient pas.
+FUSION_ANIME = "anime_dans_series"
+_SERIES_ENRICHIES = ("serie", "serie_4k")
+
+
+def fusionner_anime(profiles: dict[str, "Profile"],
+                    faites: list[str]) -> tuple[Path | None, bool]:
+    """Retire `anime` de `profiles` et de profiles.toml ; `serie` et
+    `serie_4k`, s'ils y sont, gardent le japonais (`jpn` ajouté à leurs
+    langues audio) et l'ASS après son SRT (`ass_keep_original`).
+
+    Rend (copie, à noter). `copie` : le fichier d'avant, copié sous
+    `profiles.toml.avant-fusion-anime` (jamais écrasé) ; None si rien n'a
+    changé. `à noter` faux quand rien n'a pu se faire — déjà faite, fichier
+    illisible ou non créé, copie ou écriture refusée : le lancement suivant
+    réessaie. On ne retire pas ce qu'on n'a pas mis à l'abri.
+    """
+    if FUSION_ANIME in faites or not MIGRER_PRESETS or _illisible or _non_cree:
+        return None, False
+    nouveau: dict[str, Profile] = {}
+    for pid, profil in profiles.items():
+        if pid == "anime":
+            continue
+        if pid in _SERIES_ENRICHIES:
+            data = dict(profil.data)
+            # Clé absente : français et anglais, le défaut de `decide_audio`.
+            # Le japonais suit le français, comme dans le fichier livré.
+            langues = list(data.get("audio_languages", ["fre", "eng"]))
+            if "jpn" not in langues:
+                rang = langues.index("fre") + 1 if "fre" in langues else len(langues)
+                langues.insert(rang, "jpn")
+            data["audio_languages"] = langues
+            data["ass_keep_original"] = True
+            profil = Profile(id=pid, data=data)
+        nouveau[pid] = profil
+    if {pid: p.data for pid, p in nouveau.items()} == \
+            {pid: p.data for pid, p in profiles.items()}:
+        return None, True
+    copie = _copie_avant_presets(".avant-fusion-anime")
+    try:
+        shutil.copy2(PROFILES_PATH, copie)
+        save_all(nouveau)
+    except OSError:
+        return None, False
+    profiles.clear()
+    profiles.update(nouveau)
+    return copie, True
 
 
 def _migrer_noms(raw: dict[str, Any]) -> dict[str, Any] | None:

@@ -1,5 +1,60 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.38] — 2026-12-15
+
+### Correction : débit vidéo de la source sous-estimé quand un sous-titre dépasse l'image (IE-216)
+
+- **Constat** (reste d'IE-215) : sans `bit_rate` ni `BPS` sur la vidéo, son
+  débit est celui du conteneur moins les autres pistes. Celui du conteneur est
+  sa taille sur sa durée, qu'un sous-titre finissant après l'image allonge.
+  Genius S01E10 : 8 733k annoncés.
+- **Correction** (`scanner.scan`) : la durée de l'image et du son se calcule
+  d'abord ; plus courte que celle du conteneur, elle sert de diviseur à la
+  taille avant la soustraction. Genius S01E10 : 9 448k, pour 9 446k à la
+  somme des paquets vidéo. Pas pour un titre de DVD, dont le débit est déjà
+  calculé sur le titre.
+- **Effet sur la décision** : un débit sous-estimé pouvait faire passer une
+  source dans la tolérance de la cible (SKIP au lieu d'un réencodage) ou
+  abaisser la cible d'une conversion H.264 (0,85 × source). Sur l'épisode,
+  rien ne change : 2 500k visés dans les deux cas.
+- Test : `tests/test_duree_utile.py::test_le_débit_vidéo_se_calcule_sur_la_durée_de_l_image`
+  (échoue sur la 0.9.3.37 : 1 360k pour 1 411k).
+- Spec § 15.1 ; wiki `ffprobe`, relevé du 2026-12-15. Arbre de décision
+  relevé en 0.9.3.38 : première note de la pièce 3.2 resserrée pour dire
+  IE-216 sans passer sous 7,5 pt ; PDF A4 et A3 régénérés, ceux de la
+  0.9.3.37 supprimés.
+
+## [v0.9.3.37] — 2026-12-15
+
+### Correction : une sortie MP4 complète était encore effacée, source sans étiquette `DURATION` (IE-215)
+
+- **Symptôme** : `Genius.S01E10.FiNAL.MULTi.1080p.WEB.H264-CiELOS.mkv`, profil
+  Series, ne « se réencodait pas » : l'encodage allait au bout, puis la sortie
+  MP4 disparaissait, sans rien au journal.
+- **Cause** : la suite d'IE-211. Image et son finissent à 3 004 s, le
+  sous-titre français à 3 216 s, le conteneur annonce 3 219 s. Cette release
+  ne porte aucune étiquette `DURATION` et ffprobe ne donne pas de durée par
+  piste en Matroska : `_duree_image_et_son` gardait celle du conteneur, et
+  `defaut_sortie` jugeait le MP4 de 3 004 s incomplet.
+- **Correction** : sans durée de piste lisible, et si d'autres pistes peuvent
+  allonger le conteneur, `scanner._fin_image_et_son` mesure la fin des
+  derniers paquets vidéo et audio, par fenêtres d'une minute lues à rebours
+  depuis la fin (vingt minutes au plus). Rien trouvé : la durée du conteneur
+  reste, comme avant. Sur l'épisode : 3 004,288 s, scan en 0,6 s ; la sortie
+  réelle passe le contrôle. Le nombre d'images estimé, la progression et le
+  temps restant en profitent aussi.
+- Test : `tests/test_duree_utile.py::test_sans_étiquette_durée_la_fin_de_l_image_se_mesure`
+  (MKV fabriqué par mkvmerge sans statistiques ; échoue sur la 0.9.3.36 avec
+  102 s pour 6).
+- Wiki : `sous-titres`, `pieges-et-lecons`, `mkvmerge`, relevé du 2026-12-15.
+- **Arbre de décision relevé en 0.9.3.37** : la note d'IE-211 de la pièce 10
+  (contrôle de sortie) dit aussi la mesure d'IE-215, source citée ; références
+  de ligne de `_cadence_mesuree` et `parametres_hors_entete` (pièce 3)
+  corrigées. PDF A4 et A3 régénérés, ceux de la 0.9.3.33 supprimés.
+- **Reste** : le débit vidéo de la source se calcule encore sur la durée du
+  conteneur (8 733k annoncés pour environ 9 450k sur l'épisode) ; traité à
+  part (IE-216, v0.9.3.38).
+
 ## [v0.9.3.36] — 2026-12-14
 
 ### Anime fondu dans Series et Series 4K (IE-214)

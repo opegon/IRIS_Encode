@@ -892,3 +892,22 @@ Series 4K, Anime est retiré, et tout `profiles.toml` existant est migré une
 fois (v0.9.3.36, IE-214). Les paliers mesurés sur l'animation restent valables
 pour Series. Source : [[source-changelog]] ; pages mises à jour :
 [[sous-titres]], [[codecs-video]].
+
+## [2026-12-15] ingest | Sortie MP4 encore effacée : release sans étiquette DURATION
+
+Genius S01E10 « ne se réencodait pas » en Series : encodage complet, puis
+sortie effacée par le contrôle de sortie. Sans étiquette `DURATION`, la durée
+attendue restait celle du conteneur, allongée de 215 s par un sous-titre.
+IE-215 livré en v0.9.3.37 : la fin des derniers paquets d'image et de son se
+mesure. Relevé : [[2026-12-15-sous-titre-long-sans-duration]] ; source :
+[[source-2026-12-15-sous-titre-long-sans-duration]] ; pages mises à jour :
+[[sous-titres]], [[pieges-et-lecons]], [[mkvmerge]].
+
+## [2026-12-15] ingest | Débit vidéo repris sur la durée de l'image
+
+Même épisode : le débit vidéo déduit du conteneur (taille sur sa durée, moins
+l'audio) valait 8 733k pour 9 446k à la somme des paquets. IE-216 livré en
+v0.9.3.38 : la taille se divise par la durée de l'image et du son, 9 448k.
+Relevé : [[2026-12-15-debit-video-duree-image]] ; source :
+[[source-2026-12-15-sous-titre-long-sans-duration]] ; page mise à jour :
+[[ffprobe]].

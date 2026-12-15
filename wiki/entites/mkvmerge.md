@@ -1,8 +1,9 @@
 ---
 type: entite
 categorie: outil
-maj: 2026-11-13
+maj: 2026-12-15
 sources:
+  - "[[source-2026-12-15-sous-titre-long-sans-duration]]"
   - "[[source-2026-11-13-sous-titres-81]]"
   - "[[source-spec]]"
   - "[[source-2026-10-08-disques]]"
@@ -45,6 +46,10 @@ Version en place : v103.0 (`bin/`, relevé le 2026-11-13 ; v102.0 au
   refuser** ([[conteneurs#Coller des parties]]).
 - Pose les tags de statistiques `BPS`, `NUMBER_OF_BYTES`, `DURATION` :
   seule source du débit d'une piste sans perte ([[audio]]).
+  `--disable-track-statistics-tags` les supprime, mais **reprend** ceux d'un
+  MKV en entrée (ffmpeg en écrit toujours) : pour fabriquer un Matroska sans
+  `DURATION`, partir d'un MP4. Certaines releases n'en ont aucun *(mesuré,
+  [[source-2026-12-15-sous-titre-long-sans-duration]])*.
 - Sur un `.m2ts` de Blu-ray, lit les langues dans le `.clpi` voisin, là où
   ffprobe n'en donne aucune (*mesuré*, [[disques-optiques]]).
 - **`--chapters <playlist>.mpls`** lit les marques de chapitre d'une playlist de

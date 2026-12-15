@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.36 — document de référence courant
-**Date** : 2026-12-14
+**Version** : 0.9.3.38 — document de référence courant
+**Date** : 2026-12-15
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -4192,8 +4192,11 @@ partout ailleurs elle ouvre ou valide, ici elle lançait l'encodage sans confirm
   2 s ou 1 %). La durée de la source est celle de l'**image et du son**
   (`scanner._duree_image_et_son`, v0.9.3.30, IE-211) : la plus longue des
   pistes vidéo et audio, lue dans ffprobe ou dans l'étiquette Matroska
-  `DURATION`, jamais au-delà de celle du conteneur, qui reste quand aucune
-  n'est lisible. Celle du conteneur comptait un sous-titre finissant après
+  `DURATION`, jamais au-delà de celle du conteneur. Aucune n'est lisible et
+  la source a d'autres pistes : la fin des derniers paquets d'image et de son
+  se mesure (`scanner._fin_image_et_son`, v0.9.3.37, IE-215), par fenêtres
+  d'une minute lues à rebours depuis la fin, sur vingt minutes au plus ;
+  rien trouvé, c'est celle du conteneur qui reste. Celle du conteneur comptait un sous-titre finissant après
   l'image : une sortie MP4, dont la durée l'ignore, passait pour écourtée
   et était effacée. Sinon le fichier est en **ERREUR** et la source reste ; une
   durée absente ne fait pas échouer, mais un fichier que ffprobe refuse
@@ -4564,6 +4567,13 @@ correction s'écrit au journal.
 3. le débit du conteneur **moins** celui de chaque piste non vidéo, ces
    dernières étant résolues de la même façon (`bit_rate`, `BPS`, puis
    `NUMBER_OF_BYTES ÷ DURATION`).
+
+Le débit du conteneur que reçoit l'étape 3 est sa taille sur la durée de
+l'**image et du son** (`duration`, § 14.7), quand celle-ci est plus courte
+que celle du conteneur (v0.9.3.38, IE-216) : un sous-titre qui finit après
+l'image allongeait le diviseur. Genius S01E10 : 8 733k annoncés, 9 448k
+après, 9 446k à la somme des paquets vidéo. Pas pour un titre de DVD, dont le
+débit est déjà celui des VOB sur la durée du titre.
 
 Une piste dont le débit reste introuvable ne retire rien : le résultat penche
 alors du côté prudent, celui du réencodage. Une soustraction qui donnerait un
@@ -4966,6 +4976,8 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.3 | 2026-11-14 | **La sortie ne reprend plus le titre de la source** (§ 8.8, IE-198) : titre global vidé par les quatre commandes qui écrivent une sortie finale (`build_command`, `build_strip_mp4`, `build_dv_mp4_remux`, `build_strip_command`) ; titres de piste gardés · `tests/test_titre_sortie.py` |
 | 0.9.3.4 | 2026-11-14 | **`pytest.ini`** (§ 18, IE-196) : avertissements en erreurs, marqueurs stricts ; les tubes des sous-processus sont fermés à la fin de chacun (`EncoderProcess`, `MuxProcess`, `TuyauRpu`, `sync`, `youtube`) · **`shots_tui.py` sur un clone** : jeu synthétique quand `resources_files/tests/` manque, 28 prises sur 28 au lieu de 7 |
 | 0.9.3.36 | 2026-12-14 | **Anime fondu dans Series** (§ 6, § 6.1, § 8.6, IE-214) : preset `anime` retiré du fichier livré ; `serie` et `serie_4k` gardent `jpn` et `ass_keep_original` ; `profiles.fusionner_anime` migre une fois tout `profiles.toml` existant (copie `.avant-fusion-anime`, `[app] migrations_profils`), annoncé au montage ; `PRESETS_AJOUTES` vide · `tests/test_fusion_anime.py` (remplace `test_preset_anime.py`) |
+| 0.9.3.37 | 2026-12-15 | **Durée de l'image et du son mesurée sans étiquette `DURATION`** (§ 14.7, IE-215) : `scanner._fin_image_et_son` lit la fin des derniers paquets vidéo et audio quand aucune durée de piste n'est lisible ; un Matroska sans ces étiquettes gardait la durée du conteneur, allongée par un sous-titre, et sa sortie MP4 complète était effacée (Genius S01E10) · `tests/test_duree_utile.py` |
+| 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
 | 0.9.3.35 | 2026-12-13 | **Temps restant d'un réencodage DV** (§ 14.7, IE-206) : la passe vidéo de `_encode_dv` pose `_last_progress` et la ligne d'avancement ; effacé à l'étape suivante · `tests/test_avancement_dv.py` |
 | 0.9.3.34 | 2026-12-12 | **Écran Pistes : la source suit la session** (§ 14.2, IE-213) : « (session) » au lieu de « (profil) » ; règle H.264 sous 3 000k précisée dans `docs/determination-debit` (réencodé au palier au-delà de + 10 %) · `tests/test_ecran_pistes_suivi.py` |
 | 0.9.3.33 | 2026-12-12 | **Cadence déclarée fausse** (§ 15, IE-209) : au-delà de 60 i/s déclarées, `scanner._cadence_mesuree` vérifie sur les horodatages ; la cadence réelle va dans `frame_rate` (`cadence_corrigee`) et `encoder.cadence_imposee` pose `-r` ; le débit sortait à 1/8 de la cible, et la passe vidéo Dolby Vision avec huit fois trop d'images · `tests/test_cadence_declaree.py` |

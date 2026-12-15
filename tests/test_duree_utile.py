@@ -9,9 +9,17 @@ le son, le contrôle de sortie jugeait le fichier écourté et l'effaçait.
 """
 from __future__ import annotations
 
+import subprocess
+
 import pytest
 
 from core import scanner
+from tests.outils_reels import outil
+
+_FFMPEG, _FFPROBE, _MKVMERGE = outil("ffmpeg"), outil("ffprobe"), outil("mkvmerge")
+outils = pytest.mark.skipif(
+    not (_FFMPEG.exists() and _FFPROBE.exists() and _MKVMERGE.exists()),
+    reason="outils du projet absents")
 
 
 def _ffprobe(flux_av: list[dict], format_s: str = "2513.162") -> dict:
@@ -71,3 +79,41 @@ def test_une_piste_plus_longue_que_le_conteneur_ne_l_allonge_pas(
     info = _scan(tmp_path, monkeypatch, _ffprobe(
         [_video(duration="2600.0"), _audio(1, duration="2600.0")]))
     assert info.duration == pytest.approx(2513.162)
+
+
+def test_le_débit_vidéo_se_calcule_sur_la_durée_de_l_image(tmp_path, monkeypatch):
+    """IE-216 : le débit du conteneur, taille ÷ durée du conteneur, était
+    abaissé par le sous-titre qui l'allonge. Genius S01E10 : 8 733k annoncés
+    pour environ 9 450k."""
+    donnees = _ffprobe([_video(tags={"DURATION": "00:40:50.176000000"}),
+                        _audio(1, bit_rate="640000")])
+    taille = 2_000_000 * 2513.162 / 8
+    donnees["format"]["size"] = str(int(taille))
+    info = _scan(tmp_path, monkeypatch, donnees)
+    assert info.bitrate == pytest.approx(taille * 8 / 2450.176 - 640_000, abs=2)
+
+
+@outils
+def test_sans_étiquette_durée_la_fin_de_l_image_se_mesure(tmp_path, monkeypatch):
+    """Genius S01E10 (release CiELOS, 2026-12-15) : aucune étiquette DURATION,
+    image et son finis à 3 004 s, sous-titre à 3 216 s. La durée attendue
+    était celle du conteneur, et la sortie MP4 complète était effacée."""
+    monkeypatch.setattr(scanner, "_ffprobe_path", str(_FFPROBE))
+    # MP4 intermédiaire : un MKV de ffmpeg porterait des DURATION, que
+    # mkvmerge reprendrait.
+    av = tmp_path / "av.mp4"
+    subprocess.run([str(_FFMPEG), "-v", "error", "-f", "lavfi", "-i",
+                    "testsrc2=size=320x240:rate=24000/1001:duration=6",
+                    "-f", "lavfi", "-i", "sine=duration=6",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac",
+                    str(av)], check=True, stdin=subprocess.DEVNULL)
+    srt = tmp_path / "fr.srt"
+    srt.write_text("1\n00:00:01,000 --> 00:00:02,000\nDébut\n\n"
+                   "2\n00:01:40,000 --> 00:01:42,000\nFin\n\n", encoding="utf-8")
+    source = tmp_path / "Episode.mkv"
+    subprocess.run([str(_MKVMERGE), "-q", "--disable-track-statistics-tags",
+                    "-o", str(source), str(av), str(srt)],
+                   check=True, stdin=subprocess.DEVNULL)
+
+    info = scanner.scan(source)
+    assert info.duration == pytest.approx(6.0, abs=0.2), info.duration

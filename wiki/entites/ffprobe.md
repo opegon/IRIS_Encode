@@ -1,8 +1,9 @@
 ---
 type: entite
 categorie: outil
-maj: 2026-11-14
+maj: 2026-12-15
 sources:
+  - "[[source-2026-12-15-sous-titre-long-sans-duration]]"
   - "[[source-spec]]"
   - "[[source-changelog]]"
   - "[[source-2026-09-24-diagnostic]]"
@@ -28,6 +29,14 @@ fiable :
    qui a écrit en dernier : un remux mkvmerge garde le `Lavf…` d'origine ;
 3. débit du conteneur **moins** chaque piste non vidéo, résolues de la même
    façon (`bit_rate`, `BPS`, `NUMBER_OF_BYTES ÷ DURATION`).
+
+Le `bit_rate` du format vaut taille ÷ `format.duration`, durée de la piste la
+plus longue, sous-titres compris. Un sous-titre qui dépasse l'image l'abaisse :
+Genius S01E10, 10 013k de conteneur sur 3 219 s, soit 8 733k de vidéo après
+soustraction, pour 9 446k à la somme des paquets vidéo sur les 3 004 s de
+l'image *(mesuré, [[source-2026-12-15-sous-titre-long-sans-duration]])*. IRIS
+reprend la taille sur la durée de l'image et du son : 9 448k (v0.9.3.38,
+IE-216).
 
 Une pochette embarquée (second flux vidéo) ne se soustrait pas. Un TrueHD ou
 DTS-HD MA n'annonce jamais de `bit_rate`. Pourquoi c'est important :

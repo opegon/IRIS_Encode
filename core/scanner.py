@@ -837,15 +837,18 @@ def _duration_tag(raw: str) -> float:
         return 0.0
 
 
-def _duree_image_et_son(streams: list[dict], conteneur: float) -> float:
+def _duree_image_et_son(streams: list[dict], conteneur: float,
+                        path: Optional[Path] = None) -> float:
     """La durée de l'image et du son, sans les sous-titres (IE-211).
 
     Celle du conteneur est celle de sa piste la plus longue : un sous-titre
     qui finit après l'image l'allonge. Une sortie MP4, dont la durée ne compte
     que l'image et le son, était alors jugée écourtée et effacée. La durée
     d'une piste se lit dans ffprobe (MP4) ou dans l'étiquette `DURATION`
-    (Matroska) ; aucune lisible, ou plus longue que le conteneur, et c'est
-    celle du conteneur qui reste.
+    (Matroska) ; aucune lisible, et c'est la fin des paquets d'image et de son
+    qui se mesure (`_fin_image_et_son`, IE-215), s'il y a d'autres pistes pour
+    allonger le conteneur. Rien de lisible, ou plus long que le conteneur, et
+    c'est celle du conteneur qui reste.
     """
     durees = []
     for s in streams:
@@ -856,9 +859,49 @@ def _duree_image_et_son(streams: list[dict], conteneur: float) -> float:
              or _duration_tag(str(tags.get("duration", ""))))
         if d > 0:
             durees.append(d)
+    if (not durees and path is not None and conteneur > 0
+            and any(s.get("codec_type") not in ("video", "audio") for s in streams)):
+        mesure = _fin_image_et_son(path, streams, conteneur)
+        if mesure > 0:
+            durees.append(mesure)
     if durees and max(durees) < conteneur:
         return max(durees)
     return conteneur
+
+
+# Fenêtre lue à rebours depuis la fin, et recul maximal : les sous-titres
+# relevés finissaient d'une à sept minutes après l'image (IE-211, IE-215).
+_FENETRE_FIN_S = 60
+_RECUL_MAX_S = 1200
+
+
+def _fin_image_et_son(path: Path, streams: list[dict], conteneur: float) -> float:
+    """La fin du dernier paquet d'image ou de son, 0.0 si introuvable (IE-215).
+
+    Genius S01E10 (release CiELOS) ne porte aucune étiquette `DURATION` :
+    image et son finissent à 3 004 s, un sous-titre à 3 216 s. Des fenêtres
+    d'une minute, lues à rebours depuis la fin du conteneur, s'arrêtent à la
+    première qui contient un paquet d'image ou de son : aucune plus tardive
+    n'en a.
+    """
+    av = {_safe_int(s.get("index"), -1) for s in streams
+          if s.get("codec_type") in ("video", "audio")}
+    debut = conteneur
+    try:
+        while debut > 0 and conteneur - debut < _RECUL_MAX_S:
+            debut = max(0.0, debut - _FENETRE_FIN_S)
+            data = _ffprobe_json([
+                "-show_entries", "packet=stream_index,pts_time,duration_time",
+                "-read_intervals", f"{debut:.3f}%+{_FENETRE_FIN_S}", str(path)])
+            fins = [_safe_float(p.get("pts_time")) + _safe_float(p.get("duration_time"))
+                    for p in data.get("packets", [])
+                    if _safe_int(p.get("stream_index"), -1) in av
+                    and "pts_time" in p]
+            if fins:
+                return max(fins)
+    except Exception as err:
+        _log.debug("end of picture and sound not measured for %s (%s)", path, err)
+    return 0.0
 
 
 # Au-delà, une cadence déclarée se vérifie (IE-209) : sur 135 sources réelles,
@@ -1152,9 +1195,17 @@ def scan(path: Path) -> VideoInfo:
     # 0 = inconnu, porté tel quel : la décision le réencode à la cible
     # (CR-19). Un 9 999 999 « supposé élevé » restait sous une cible 4K et
     # devenait la cible d'un codec à convertir.
+    conteneur = _safe_float(fmt.get("duration"))
+    duration  = _duree_image_et_son(streams, conteneur,
+                                    None if titre_dvd else path)
+    # Le débit du conteneur est sa taille sur sa durée, qu'un sous-titre
+    # finissant après l'image allonge : il se reprend sur celle de l'image et
+    # du son (IE-216 ; Genius S01E10, 8 733k annoncés pour environ 9 450k).
+    taille = _safe_int(fmt.get("size"))
+    if not titre_dvd and taille > 0 and 0 < duration < conteneur:
+        fmt = {**fmt, "bit_rate": str(int(taille * 8 / duration))}
     bitrate = _video_bitrate(vid, streams, fmt)
 
-    duration    = _duree_image_et_son(streams, _safe_float(fmt.get("duration")))
     frame_count = _safe_int(vid.get("nb_frames"))
 
     declaree = vid.get("r_frame_rate", "")

@@ -1,7 +1,8 @@
 ---
 type: concept
-maj: 2026-12-14
+maj: 2026-12-15
 sources:
+  - "[[source-2026-12-15-sous-titre-long-sans-duration]]"
   - "[[source-2026-12-09-sous-titre-long]]"
   - "[[source-2026-12-05-transcodage-gpu]]"
   - "[[source-2026-11-13-sous-titres-81]]"
@@ -208,6 +209,13 @@ de l'image et du son ; la piste `mov_text` garde la sienne. *(mesuré,
 [[source-2026-12-09-sous-titre-long]])* Une durée attendue prise au conteneur
 faisait juger écourtée, puis effacer, une sortie MP4 complète : IRIS prend
 celle de l'image et du son (v0.9.3.30, IE-211).
+
+**Une release peut n'avoir aucune étiquette `DURATION`**, et ffprobe ne donne
+pas de durée par piste en Matroska : rien ne dit alors où finit l'image.
+Genius S01E10 (CiELOS) : image et son à 3 004 s, sous-titre français à
+3 216 s, conteneur à 3 219 s *(mesuré,
+[[source-2026-12-15-sous-titre-long-sans-duration]])*. IRIS lit alors la fin
+des derniers paquets d'image et de son (v0.9.3.37, IE-215).
 
 ## Langues
 

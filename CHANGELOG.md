@@ -1,5 +1,27 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.39] — 2026-12-16
+
+### Correction : un ffmpeg mort sans message ne disait pas son code (IE-217)
+
+- **Constat** : sur le portable (Intel UHD, `h264_qsv`, décodage au
+  processeur), Berlin Station S01E04 et S03E01 (AVI XviD) échouent ; la cause
+  affichée et écrite au journal n'est que la dernière progression
+  (`frame=73957 … time=00:49:18.80`). ffmpeg est sorti en erreur sans écrire une
+  ligne, ce que fait un plantage sous Windows ; le code retour, seul indice, était
+  jeté. Sur le poste fixe (RTX A4500, `h264_nvenc`, ffmpeg 8.1.3, pilote 616.92),
+  les deux épisodes s'encodent en entier, code 0 : la cause reste à établir sur
+  le portable.
+- **Correction** (`encoder.arret_muet`, passe principale de `RunScreen`) : sans
+  signature connue, un code NTSTATUS de plantage (≥ `0xC0000000`) donne
+  « ffmpeg a planté (code 0xC0000005) » ; un autre code non nul, quand ffmpeg
+  s'est tu sur une ligne de progression, « ffmpeg s'est arrêté sans message
+  d'erreur (code N) ». La dernière ligne suit, à l'écran et au journal.
+- Tests : `tests/test_capacites.py` (`test_plantage_nomme_*`,
+  `test_arret_sur_une_progression_donne_le_code`, `test_arret_muet_se_tait_sinon`) ;
+  les quatre positifs échouent sur la fonction neutralisée.
+- Spec § 14. Pas de décision changée : arbre de décision non concerné.
+
 ## [v0.9.3.38] — 2026-12-15
 
 ### Correction : débit vidéo de la source sous-estimé quand un sous-titre dépasse l'image (IE-216)

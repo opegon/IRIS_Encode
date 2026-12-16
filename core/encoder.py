@@ -506,6 +506,26 @@ def diagnostiquer(lignes: list[str]) -> Optional[str]:
     return None
 
 
+def arret_muet(code: int, derniere_ligne: str) -> Optional[str]:
+    """Résumé d'un ffmpeg sorti en erreur sans dire pourquoi, ou None.
+
+    Un plantage sous Windows ne laisse aucune ligne : seul le code retour
+    (NTSTATUS, `0xC0000005` pour une violation d'accès) le dit. L'écran ne
+    gardait que la dernière progression, et le code était perdu. Hors
+    plantage, un code ordinaire n'est rendu que si ffmpeg s'est tu sur une
+    ligne de progression : sinon sa dernière ligne dit déjà l'erreur.
+    """
+    if code == 0:
+        return None
+    statut = code & 0xFFFFFFFF
+    if statut >= 0xC0000000:
+        return _("ffmpeg crashed (code {code})").format(code=f"0x{statut:08X}")
+    if parse_progress(derniere_ligne, 0.0) is None:
+        return None
+    return _("ffmpeg stopped without an error message (code {code})").format(
+        code=code)
+
+
 _ENCODEURS_MATERIELS = ("nvenc", "qsv", "amf", "videotoolbox", "vaapi")
 
 

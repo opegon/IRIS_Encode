@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.38 — document de référence courant
-**Date** : 2026-12-15
+**Version** : 0.9.3.39 — document de référence courant
+**Date** : 2026-12-16
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -3153,7 +3153,14 @@ Conventions transverses :
   l'échec ; l'écran ne gardait que la dernière ligne, la seule qui n'apprend
   rien. `encoder.diagnostiquer()` cherche des signatures connues dans les
   quarante dernières lignes — chacune reproduite avant d'être ajoutée — et
-  retombe sur la ligne brute plutôt que d'inventer un message. **Chaque étape
+  retombe sur la ligne brute plutôt que d'inventer un message. **Un ffmpeg muet
+  dit son code** (v0.9.3.39, IE-217) : sans signature connue, la passe
+  principale demande à `encoder.arret_muet(code, dernière ligne)` un résumé. Un
+  code NTSTATUS de plantage (≥ `0xC0000000`, lu signé ou non) donne « ffmpeg a
+  planté (code 0xC0000005) » quelle que soit la dernière ligne ; un autre code non
+  nul, seulement si la dernière ligne est une progression (« s'est arrêté sans
+  message d'erreur (code N) »). Un plantage sous Windows n'écrit rien : l'écran et
+  le journal ne gardaient que la dernière progression, et le code était perdu. **Chaque étape
   ffmpeg en dit autant** (v0.8.9.118, CR-62) : `EncoderProcess.journal` garde les
   quarante dernières lignes de tout processus, et `RunScreen._cause` met la cause en
   tête du constat — passe audio préalable, sous-titres, greffes, étapes Dolby
@@ -4978,6 +4985,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.36 | 2026-12-14 | **Anime fondu dans Series** (§ 6, § 6.1, § 8.6, IE-214) : preset `anime` retiré du fichier livré ; `serie` et `serie_4k` gardent `jpn` et `ass_keep_original` ; `profiles.fusionner_anime` migre une fois tout `profiles.toml` existant (copie `.avant-fusion-anime`, `[app] migrations_profils`), annoncé au montage ; `PRESETS_AJOUTES` vide · `tests/test_fusion_anime.py` (remplace `test_preset_anime.py`) |
 | 0.9.3.37 | 2026-12-15 | **Durée de l'image et du son mesurée sans étiquette `DURATION`** (§ 14.7, IE-215) : `scanner._fin_image_et_son` lit la fin des derniers paquets vidéo et audio quand aucune durée de piste n'est lisible ; un Matroska sans ces étiquettes gardait la durée du conteneur, allongée par un sous-titre, et sa sortie MP4 complète était effacée (Genius S01E10) · `tests/test_duree_utile.py` |
 | 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
+| 0.9.3.39 | 2026-12-16 | **Un ffmpeg mort sans message dit son code** (§ 14, IE-217) : `encoder.arret_muet` nomme un plantage Windows (NTSTATUS en hexadécimal) ou un arrêt sur une ligne de progression, à l'écran et au journal ; la cause n'était que la dernière progression (Berlin Station sur le portable) · `tests/test_capacites.py` |
 | 0.9.3.35 | 2026-12-13 | **Temps restant d'un réencodage DV** (§ 14.7, IE-206) : la passe vidéo de `_encode_dv` pose `_last_progress` et la ligne d'avancement ; effacé à l'étape suivante · `tests/test_avancement_dv.py` |
 | 0.9.3.34 | 2026-12-12 | **Écran Pistes : la source suit la session** (§ 14.2, IE-213) : « (session) » au lieu de « (profil) » ; règle H.264 sous 3 000k précisée dans `docs/determination-debit` (réencodé au palier au-delà de + 10 %) · `tests/test_ecran_pistes_suivi.py` |
 | 0.9.3.33 | 2026-12-12 | **Cadence déclarée fausse** (§ 15, IE-209) : au-delà de 60 i/s déclarées, `scanner._cadence_mesuree` vérifie sur les horodatages ; la cadence réelle va dans `frame_rate` (`cadence_corrigee`) et `encoder.cadence_imposee` pose `-r` ; le débit sortait à 1/8 de la cible, et la passe vidéo Dolby Vision avec huit fois trop d'images · `tests/test_cadence_declaree.py` |

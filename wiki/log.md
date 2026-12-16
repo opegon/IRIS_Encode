@@ -911,3 +911,11 @@ v0.9.3.38 : la taille se divise par la durée de l'image et du son, 9 448k.
 Relevé : [[2026-12-15-debit-video-duree-image]] ; source :
 [[source-2026-12-15-sous-titre-long-sans-duration]] ; page mise à jour :
 [[ffprobe]].
+
+## [2026-12-16] query | ffmpeg mort sans message sur le portable (Berlin Station)
+
+Deux AVI XviD échouent sur le portable, cause affichée : la dernière
+progression. Rejoués sur le poste fixe avec la commande d'IRIS : complets, code
+0 ; sources saines. IE-217 livré en v0.9.3.39 : le code retour d'un ffmpeg
+muet est donné. Cause à établir sur le portable : page mise à jour
+[[questions-ouvertes]].

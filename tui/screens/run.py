@@ -29,7 +29,8 @@ from core.decision import (AudioAction, FileDecision, VideoAction,
                            resoudre_sorties)
 from core.encoder import (
     EncoderProcess, audio_pass_needed, audio_prepass_needed,
-    build_audio_command, build_command, diagnostiquer, encodeur_a_controler,
+    arret_muet, build_audio_command, build_command, diagnostiquer,
+    encodeur_a_controler,
     sortie_10_bits,
     pistes_audio_vides, relancer_hors_puce, chaine_de, chaine_prevue,
     defaut_sortie,
@@ -882,7 +883,7 @@ class RunScreen(TableNavMixin, Screen):
         if s.state != FileState.SKIPPED:
             s.state = FileState.SUCCESS if success else FileState.ERROR
             if not success:
-                cause = diagnostiquer(journal)
+                cause = diagnostiquer(journal) or arret_muet(rc, s.last_line)
                 s.error_msg = (cause or s.last_line)[:60]
                 if cause:
                     # Le détail complet reste sous les yeux, sous la cause.

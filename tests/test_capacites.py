@@ -23,7 +23,8 @@ from dataclasses import replace
 import pytest
 
 from core.decision import VideoAction
-from core.encoder import diagnostiquer, encodeur_a_controler, encodeur_de
+from core.encoder import (arret_muet, diagnostiquer, encodeur_a_controler,
+                          encodeur_de)
 from core.platform import GPU, OS, PlatformProfile
 
 _PLAT = PlatformProfile(os=OS.WINDOWS, gpu=GPU.NVIDIA, hwaccel="cuda",
@@ -147,6 +148,39 @@ def test_diagnostic_muet_sur_l_inconnu():
     """Sans cause reconnue, l'appelant retombe sur la dernière ligne : mieux
     vaut une ligne brute qu'un message inventé."""
     assert diagnostiquer(["Conversion failed!"]) is None
+
+
+# Un ffmpeg qui plante sous Windows n'écrit rien : la dernière ligne était une
+# progression, et le code retour, seul indice, était jeté (Berlin Station,
+# 2026-12-16, sur le portable).
+_PROGRESSION = ("frame=73957 fps=531 q=16.0 size=  422912KiB time=00:49:18.80 "
+                "bitrate=1170.9kbits/s speed=21.2x elapsed=0:02:19.35")
+
+
+@pytest.mark.parametrize("code", [3221225477, -1073741819])
+def test_plantage_nomme_avec_son_code(code):
+    """0xC0000005 rendu non signé (Popen) ou signé : même NTSTATUS."""
+    message = arret_muet(code, _PROGRESSION)
+    assert message and "0xC0000005" in message
+
+
+def test_plantage_nomme_meme_apres_un_avertissement():
+    message = arret_muet(3221225477, "[mpeg4 @ 0x1] Discarding excessive "
+                                     "bitstream in packed xvid")
+    assert message and "0xC0000005" in message
+
+
+def test_arret_sur_une_progression_donne_le_code():
+    message = arret_muet(1, _PROGRESSION)
+    assert message and "(code 1)" in message
+
+
+@pytest.mark.parametrize("code, ligne", [
+    (0, _PROGRESSION),              # succès : rien à dire
+    (1, "Conversion failed!"),      # ffmpeg a parlé : sa ligne suffit
+])
+def test_arret_muet_se_tait_sinon(code, ligne):
+    assert arret_muet(code, ligne) is None
 
 
 # ─── Le sondage doit couvrir tout ce que build_command peut choisir ──────────

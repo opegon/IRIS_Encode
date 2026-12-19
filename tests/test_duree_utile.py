@@ -117,3 +117,27 @@ def test_sans_étiquette_durée_la_fin_de_l_image_se_mesure(tmp_path, monkeypatc
 
     info = scanner.scan(source)
     assert info.duration == pytest.approx(6.0, abs=0.2), info.duration
+
+
+@outils
+def test_la_fin_se_mesure_malgré_des_images_clés_espacées(tmp_path, monkeypatch):
+    """IE-219 : Ed, Edd n Eddy S01E25 (image clé toutes les 8,3 s) dure 677 s,
+    mesurés 669. ffprobe recule à l'image clé, et une longueur relative (`%+60`)
+    se comptait de là : la fin du fichier n'était pas lue."""
+    monkeypatch.setattr(scanner, "_ffprobe_path", str(_FFPROBE))
+    av = tmp_path / "av.mp4"
+    subprocess.run([str(_FFMPEG), "-v", "error", "-f", "lavfi", "-i",
+                    "testsrc2=size=160x120:rate=30:duration=100",
+                    "-f", "lavfi", "-i", "sine=duration=100",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-g", "250",
+                    "-sc_threshold", "0", "-c:a", "aac", str(av)],
+                   check=True, stdin=subprocess.DEVNULL)
+    srt = tmp_path / "fr.srt"
+    srt.write_text("1\n00:00:01,000 --> 00:00:02,000\nDébut\n", encoding="utf-8")
+    source = tmp_path / "Episode.mkv"
+    subprocess.run([str(_MKVMERGE), "-q", "--disable-track-statistics-tags",
+                    "-o", str(source), str(av), str(srt)],
+                   check=True, stdin=subprocess.DEVNULL)
+
+    info = scanner.scan(source)
+    assert info.duration == pytest.approx(100.0, abs=0.2), info.duration

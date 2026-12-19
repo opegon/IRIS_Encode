@@ -7,6 +7,7 @@ interactions avec le système de fichiers (liste, changement de répertoire).
 """
 from __future__ import annotations
 
+import ctypes
 import os
 import sys
 import string
@@ -17,6 +18,18 @@ from core.scanner import SUPPORTED_EXTENSIONS, TRICKPLAY, module_disque
 
 
 # ─── Détection des volumes ─────────────────────────────────────────────────────
+
+_DRIVE_REMOTE = 4
+
+
+def est_reseau(chemin: Path) -> bool:
+    """Le chemin est-il sur un serveur ? Windows le sait sans l'interroger."""
+    if sys.platform != "win32":
+        return False
+    lecteur = os.path.splitdrive(chemin)[0]
+    return (lecteur.startswith("\\\\")
+            or ctypes.windll.kernel32.GetDriveTypeW(lecteur + "\\") == _DRIVE_REMOTE)
+
 
 def list_volumes() -> list[Path]:
     """
@@ -29,11 +42,10 @@ def list_volumes() -> list[Path]:
         # celles que pathlib ne connaît pas — volume non reconnu, BitLocker
         # verrouillé, lecteur réseau à l'authentification expirée — et un
         # seul lecteur dans cet état empêchait IRIS de démarrer (CR-67).
-        return [
-            Path(f"{c}:\\")
-            for c in string.ascii_uppercase
-            if os.path.isdir(f"{c}:\\")
-        ]
+        # Un lecteur réseau est listé sans être interrogé : VPN coupé, chaque
+        # lettre attendait son délai l'une après l'autre (IE-221).
+        racines = [Path(f"{c}:\\") for c in string.ascii_uppercase]
+        return [r for r in racines if est_reseau(r) or os.path.isdir(r)]
     return [Path("/")]
 
 

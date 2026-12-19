@@ -52,7 +52,7 @@ from ..common import (barre_etat, colonne_fixe, SEP_ETAT,
     get_measured_speed,
 )
 from ..mixins import ColumnResizeMixin, TableNavMixin
-from ..widgets.file_tree import FileNavigator
+from ..widgets.file_tree import FileNavigator, est_reseau
 from ..widgets.entete import Entete
 from ..widgets.footer import KeyFooter
 
@@ -70,6 +70,10 @@ _FILE_ICON = "🎬"
 
 
 # ─── Estimation de taille ─────────────────────────────────────────────────────
+
+# Les cellules d'un lecteur réseau qui n'a pas encore répondu.
+_MESURE_ATTENDUE = (Text("…", style="dim", no_wrap=True),) * 3
+
 
 def _cellules_volume(volume: Path) -> tuple[Text, Text, Text]:
     """Espace libre, total et taux d'occupation d'un volume.
@@ -1285,17 +1289,48 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
     def _mesurer_volumes(self, subdirs: list[Path]) -> dict[Path, tuple]:
         """L'espace de chaque ligne de l'accueil. Un partage auquel la session
         n'est pas encore connectée garde ses tirets : le mesurer tenterait une
-        connexion, et attendrait un serveur éteint."""
+        connexion, et attendrait un serveur éteint. Un lecteur réseau attend sa
+        mesure (`_mesurer_reseau`) : muet, il retiendrait toute la liste."""
         reseau = {e.chemin for e in self._nav.emplacements if e.reseau}
         connectes = emp_mod.connectes() if reseau else set()
         # Le partage derrière chaque lettre, lu ici plutôt que sur le fil de
         # l'interface : c'est une table locale, mais c'est un appel système.
         self._cibles_lecteurs = emp_mod.lecteurs_reseau()
         tiret = Text("—", style="dim", no_wrap=True)
-        return {d: (_cellules_volume(d)
-                    if d not in reseau or emp_mod.cle(d) in connectes
-                    else (tiret, tiret, tiret))
+        return {d: ((tiret, tiret, tiret)
+                    if d in reseau and emp_mod.cle(d) not in connectes
+                    else _MESURE_ATTENDUE if est_reseau(d)
+                    else _cellules_volume(d))
                 for d in subdirs}
+
+    def _mesurer_reseau(self, volumes: dict[Path, tuple], epoch: int) -> None:
+        """Remplit chaque lecteur réseau dès qu'il répond.
+
+        Un fil par lecteur, que rien n'attend : ni les autres lecteurs, ni la
+        navigation, ni la sortie d'IRIS (`daemon`)."""
+        app = self.app
+
+        def mesurer(volume: Path) -> None:
+            cellules = _cellules_volume(volume)
+            if self._scan_epoch != epoch or not app.is_running:
+                return
+            try:
+                app.call_from_thread(self._afficher_mesure, volume, cellules, epoch)
+            except RuntimeError:
+                pass                        # IRIS s'est fermé entre-temps
+
+        for volume, cellules in volumes.items():
+            if cellules is _MESURE_ATTENDUE:
+                threading.Thread(target=mesurer, args=(volume,), daemon=True,
+                                 name="volume").start()
+
+    def _afficher_mesure(self, volume: Path, cellules: tuple, epoch: int) -> None:
+        if self._scan_epoch != epoch:
+            return
+        self._cellules_volumes[volume] = cellules
+        table = self.query_one(DataTable)
+        for (cle, _libelle, _largeur), cellule_ in zip(self._COLS_VOLUMES[1:], cellules):
+            table.update_cell(str(volume), cle, cellule_)
 
     # ─── Worker de scan ───────────────────────────────────────────────────────
 
@@ -1389,6 +1424,8 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
             return                          # navigation entre-temps : ne pas peupler
         self.app.call_from_thread(self._populate_table, subdirs, decisions, epoch,
                                   illisibles, volumes, [])
+        if volumes is not None:
+            self._mesurer_reseau(volumes, epoch)
 
         # Seconde passe : l'entrelacement des sources SD (IE-174), plusieurs
         # passages de ffmpeg par fichier. Les lignes sont déjà utilisables ;

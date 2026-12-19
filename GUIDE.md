@@ -1,6 +1,6 @@
 # IRIS ENCODE — User guide
 
-**Version**: 0.9.3.39
+**Version**: 0.9.3.42
 **Date**: 2026-12-12
 
 *[Version française : GUIDE.fr.md](GUIDE.fr.md)*
@@ -851,6 +851,15 @@ Needs the YouTube tools, offered at startup (see README, chapter 4).
 YouTube serves 1440p and 2160p only in VP9 or AV1, which the TV may not
 read: the encode turns it into the profile's codec. A private video, or one
 that needs an account (age check), cannot be downloaded.
+
+**Only a section.** Play the video to the start you want and copy the address
+with its time ("Share", then "Start at"): that is the address for step 2. Do
+the same for the end, in the **End** field, or type the time there (`1:43`).
+IRIS shows the section, `1:33 → 1:43`, and downloads only that. With no time in
+the first address, the section starts at the beginning; with no end, the whole
+video is taken. The picture is not re-encoded: it may start a few seconds
+early, without sound, and the subtitles are shifted to match. The section is in
+the file name: `[1m33s-1m43s]`.
 
 **Several videos from a channel.** At step 2, paste a channel's address
 (`https://www.youtube.com/@name`): IRIS lists its 100 most recent videos

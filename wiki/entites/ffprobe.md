@@ -1,8 +1,9 @@
 ---
 type: entite
 categorie: outil
-maj: 2026-12-15
+maj: 2026-12-19
 sources:
+  - "[[source-2026-12-19-read-intervals]]"
   - "[[source-2026-12-15-sous-titre-long-sans-duration]]"
   - "[[source-spec]]"
   - "[[source-changelog]]"
@@ -67,3 +68,10 @@ couche d'amélioration = 63, SEI préfixe = 39. Méthode employée dans
 
 Sa sortie est en UTF-8 : la lire en cp1252 fait disparaître un fichier de la
 liste sans message ([[sous-processus]]).
+
+## Intervalles de lecture
+
+- `-read_intervals` recule à l'image clé qui précède l'instant demandé. Une
+  longueur relative (`617%+60`) se compte **depuis cette image clé** : la fin
+  manque. Une fin absolue (`617%677`) lit jusqu'au bout. *(mesuré le
+  2026-12-19, IE-219)*

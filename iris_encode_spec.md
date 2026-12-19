@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.39 — document de référence courant
-**Date** : 2026-12-16
+**Version** : 0.9.3.42 — document de référence courant
+**Date** : 2026-12-19
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -2308,10 +2308,29 @@ l'encode avec le profil actif, comme n'importe quel fichier.
 Progression : `--progress-template` et `--print after_move:filepath`
 écrivent des lignes marquées (`IRIS-PROGRES`, `IRIS-FICHIER`), lues sur un seul
 tube. Un code de retour nul sans fichier produit est un échec. `Échap` tue
-yt-dlp ; un arrêt ou un échec retire les fichiers de cette vidéo (`[<id>]` dans
+yt-dlp **et ses enfants** (`Telechargement._tuer`, `taskkill /T` sous Windows :
+`yt-dlp.exe` relance un second processus, qui lance ffmpeg) ; un arrêt ou un échec retire les fichiers de cette vidéo (`[<id>]` dans
 le nom) écrits pendant ce téléchargement — un téléchargement plus ancien de la
 même vidéo reste. Les erreurs de yt-dlp s'affichent telles quelles (sa ligne
 `ERROR:`).
+
+#### 9.9.0 Un passage de la vidéo (v0.9.3.40, IE-218)
+
+Le champ Fin, facultatif, restreint le téléchargement à un passage
+(`lire_passage`) : du temps que porte l'adresse de la vidéo (0 sans lui) à celui
+de Fin, une adresse de la même vidéo ou un temps saisi. Fin vide : la vidéo
+entière, même si l'adresse porte un temps. Le temps corrigé dans l'un ou l'autre
+champ après la lecture de la page compte.
+
+| Décision | Raison |
+|---|---|
+| **Sans réencodage** (`--download-sections`) | Image et son d'origine. Le fichier commence à l'image clé qui précède le début ; le son, au début demandé. La coupe exacte de yt-dlp réencode en H.264 et Vorbis |
+| **Refusés** | Temps illisible, adresse de fin sans temps ou d'une autre vidéo, fin avant le début ou au-delà de la durée |
+| **Nom** `<titre> [<id>] [1m33s-1m43s].mkv` | Ne se confond pas avec la vidéo entière |
+| **Préparé à part** (dossier temporaire `.iris_…` dans celui des téléchargements) | Redemandé, un passage ne remplace l'ancien qu'une fois terminé ; un arrêt ou un échec ne laisse rien |
+| **Sous-titres recalés** (`core/passage.py`, `sous_titres.couper_srt`) | yt-dlp ne les coupe pas. Posés en SRT à côté du MKV, rognés au passage, décalés de l'avance de l'image (premier paquet du son moins premier de l'image), ajoutés en copie. Une piste muette sur le passage est omise ; en cas d'échec, la vidéo est rendue sans eux, avec un avertissement |
+| **Relance d'un serveur muet** (`lancer_passage`, 25 s, quatre essais) | La page désigne un serveur parmi plusieurs ; certains ne répondent pas, et ffmpeg attend sans fin. Aucun fichier `.part` au bout du délai, ou ffmpeg sorti en erreur (HTTP 403) : relancer relit la page. Toute autre erreur s'affiche aussitôt |
+| **Barre indéterminée** | yt-dlp n'annonce rien entre 0 et 100 % d'un passage |
 
 #### 9.9.1 Vidéos d'une chaîne publique (v0.9.2.5, IE-181)
 
@@ -3026,7 +3045,9 @@ clés `hevc`, `h264`, `av1` ne sont plus lues.
   (`FinDeLotModal`) n'agit qu'au sommet de la pile (`is_active`) et une seule
   fois : recouvert, il faisait retirer l'écran du dessus (CR-104).
   `list_volumes` interroge les lettres par `os.path.isdir`, qui ne lève jamais :
-  un lecteur non reconnu ou verrouillé empêchait IRIS de démarrer (CR-67).
+  un lecteur non reconnu ou verrouillé empêchait IRIS de démarrer (CR-67). Un
+  lecteur réseau est listé sans être interrogé (`est_reseau`, type donné par
+  Windows) : injoignable, il reste visible (v0.9.3.42, IE-221).
   OpenSubtitles : une réponse 200 qui n'est pas du JSON (portail captif) devient
   une `ErreurOpenSubtitles`, et les deux workers attrapent aussi `OSError`
   (CR-95).
@@ -3551,7 +3572,10 @@ restait seul (v0.9.2.16, CR-141).
   compte. Il disparaissait sans un mot, et un dossier dont tout échouait se
   disait vide (CR-75).
 - **L'espace des volumes se mesure dans le worker** (`_load_directory`) :
-  `disk_usage` d'un NAS en veille figeait l'écran de démarrage (CR-78).
+  `disk_usage` d'un NAS en veille figeait l'écran de démarrage (CR-78). Les
+  lecteurs réseau portent « … » et se remplissent chacun dès sa réponse
+  (`_mesurer_reseau`, un fil `daemon` par lecteur) : un serveur muet ne retient
+  ni la liste, ni les autres, ni la sortie d'IRIS (v0.9.3.42, IE-221).
 - **`R` sur une ligne de fichier** le dit, au lieu de ne rien faire (UX-17,
   CR-102).
 
@@ -4202,7 +4226,9 @@ partout ailleurs elle ouvre ou valide, ici elle lançait l'encodage sans confirm
   `DURATION`, jamais au-delà de celle du conteneur. Aucune n'est lisible et
   la source a d'autres pistes : la fin des derniers paquets d'image et de son
   se mesure (`scanner._fin_image_et_son`, v0.9.3.37, IE-215), par fenêtres
-  d'une minute lues à rebours depuis la fin, sur vingt minutes au plus ;
+  d'une minute lues à rebours depuis la fin, sur vingt minutes au plus,
+  à fin absolue (v0.9.3.41, IE-219 : ffprobe recule à l'image clé et
+  compterait de là une longueur relative) ;
   rien trouvé, c'est celle du conteneur qui reste. Celle du conteneur comptait un sous-titre finissant après
   l'image : une sortie MP4, dont la durée l'ignore, passait pour écourtée
   et était effacée. Sinon le fichier est en **ERREUR** et la source reste ; une
@@ -4986,6 +5012,9 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.37 | 2026-12-15 | **Durée de l'image et du son mesurée sans étiquette `DURATION`** (§ 14.7, IE-215) : `scanner._fin_image_et_son` lit la fin des derniers paquets vidéo et audio quand aucune durée de piste n'est lisible ; un Matroska sans ces étiquettes gardait la durée du conteneur, allongée par un sous-titre, et sa sortie MP4 complète était effacée (Genius S01E10) · `tests/test_duree_utile.py` |
 | 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
 | 0.9.3.39 | 2026-12-16 | **Un ffmpeg mort sans message dit son code** (§ 14, IE-217) : `encoder.arret_muet` nomme un plantage Windows (NTSTATUS en hexadécimal) ou un arrêt sur une ligne de progression, à l'écran et au journal ; la cause n'était que la dernière progression (Berlin Station sur le portable) · `tests/test_capacites.py` |
+| 0.9.3.40 | 2026-12-19 | **Un passage d'une vidéo YouTube** (§ 9.9.0, IE-218) : champ Fin de `YouTubeScreen`, `youtube.lire_passage`, `--download-sections` sans réencodage, sous-titres recalés par `core/passage.py` · `Échap` arrête aussi les enfants de yt-dlp · `tests/test_youtube_passage.py`, `tests/test_passage_sous_titres.py`, `tests/test_youtube_passage_ecran.py` |
+| 0.9.3.42 | 2026-12-19 | **Un lecteur réseau muet ne retient plus la liste des volumes** (§ 14, IE-221) : `file_tree.est_reseau`, `BrowserScreen._mesurer_reseau` · `tests/test_lecteurs_muets.py` |
+| 0.9.3.41 | 2026-12-19 | **Fin de l'image et du son mesurée jusqu'au bout** (§ 14.7, IE-219) : `scanner._fin_image_et_son` lit des fenêtres à fin absolue ; une longueur relative se comptait depuis l'image clé précédente, et une sortie complète était jugée « incomplète » · `tests/test_duree_utile.py` |
 | 0.9.3.35 | 2026-12-13 | **Temps restant d'un réencodage DV** (§ 14.7, IE-206) : la passe vidéo de `_encode_dv` pose `_last_progress` et la ligne d'avancement ; effacé à l'étape suivante · `tests/test_avancement_dv.py` |
 | 0.9.3.34 | 2026-12-12 | **Écran Pistes : la source suit la session** (§ 14.2, IE-213) : « (session) » au lieu de « (profil) » ; règle H.264 sous 3 000k précisée dans `docs/determination-debit` (réencodé au palier au-delà de + 10 %) · `tests/test_ecran_pistes_suivi.py` |
 | 0.9.3.33 | 2026-12-12 | **Cadence déclarée fausse** (§ 15, IE-209) : au-delà de 60 i/s déclarées, `scanner._cadence_mesuree` vérifie sur les horodatages ; la cadence réelle va dans `frame_rate` (`cadence_corrigee`) et `encoder.cadence_imposee` pose `-r` ; le débit sortait à 1/8 de la cible, et la passe vidéo Dolby Vision avec huit fois trop d'images · `tests/test_cadence_declaree.py` |

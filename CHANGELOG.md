@@ -1,5 +1,66 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.42] — 2026-12-19
+
+### Correction : un lecteur réseau muet retenait la liste des volumes (IE-221)
+
+- **Constat** : VPN coupé, l'accueil restait vide plus d'une minute, et quitter
+  IRIS attendait aussi. Chaque lettre était interrogée l'une après l'autre, pour
+  savoir si elle existe puis pour son espace libre.
+- **Correction** : la liste s'affiche tout de suite (Windows donne la lettre et
+  son type sans interroger le serveur) ; l'espace d'un lecteur réseau porte « … »
+  et se remplit dès sa réponse, sans attendre les autres.
+- **Ce qui change** : un lecteur réseau injoignable reste dans la liste, avec des
+  tirets ; il en disparaissait.
+- Tests : `tests/test_lecteurs_muets.py`. Spec § 14.
+
+## [v0.9.3.41] — 2026-12-19
+
+### Correction : une sortie complète jugée incomplète (IE-219)
+
+- **Constat** : deux épisodes d'Ed, Edd n Eddy (S01E18 et S01E25, HEVC 2160p,
+  sous-titres DVD, aucune étiquette `DURATION`) échouent en fin d'encodage :
+  « la sortie dure 676 s, 669 s attendues ». La sortie était complète.
+- **Cause** : la mesure d'IE-215 lit la dernière minute du fichier par
+  `-read_intervals 617%+60`. ffprobe recule à l'image clé précédente (608,9 s) et
+  compte ses 60 s de là : il s'arrêtait à 668,9 s. Plus les images clés sont
+  espacées (8,3 s ici), plus il manque de secondes ; au-delà de 1 % de la durée,
+  le contrôle de sortie échouait.
+- **Correction** (`scanner._fin_image_et_son`) : la fenêtre a une fin absolue.
+  Les deux épisodes se mesurent à 676,2 et 677,0 s.
+- Test : `tests/test_duree_utile.py`
+  (`test_la_fin_se_mesure_malgré_des_images_clés_espacées`).
+- Spec § 14.7. Aucun seuil ni ordre de décision changé.
+
+## [v0.9.3.40] — 2026-12-19
+
+### Ne récupérer qu'un passage d'une vidéo YouTube (IE-218)
+
+- **Champ Fin** sur l'écran YouTube (`U`) : le début est le temps que porte
+  l'adresse de la vidéo, la fin une seconde adresse ou un temps saisi (`1:43`).
+  Seul ce passage est téléchargé, sans réencodage ; il peut commencer quelques
+  secondes plus tôt, sans son (image clé précédente). Sans fin, la vidéo entière.
+- **Sous-titres** coupés et recalés sur le passage (`core/passage.py`) : yt-dlp
+  intègre ceux de la vidéo entière.
+- **Passage refait** : préparé dans un dossier temporaire, il ne remplace
+  l'ancien qu'une fois terminé.
+- **Serveur muet** (`Telechargement.lancer_passage`) : la page désigne parfois un
+  serveur qui ne répond pas, et ffmpeg l'attend sans fin. Rien reçu en 25 s, ou
+  ffmpeg refusé (HTTP 403) : yt-dlp est relancé, quatre essais au plus, puis un
+  message.
+- Conception : `conception_passage_youtube_2026-12-19.md`.
+
+### Correction : `Échap` n'arrêtait pas un téléchargement YouTube
+
+- **Constat** (essai réel) : `yt-dlp.exe` relance un second processus, qui lance
+  ffmpeg ; IRIS ne tuait que le premier. Les autres continuaient à télécharger
+  et les morceaux restaient. Vidéo entière, passage et chaîne concernés.
+- **Correction** (`Telechargement._tuer`) : tout l'arbre est arrêté ; un fichier
+  encore verrouillé est retenté pendant 2 s.
+- Tests : `tests/test_youtube_passage.py`, `tests/test_passage_sous_titres.py`,
+  `tests/test_youtube_passage_ecran.py`.
+- Spec § 9.9, § 9.9.0. Arbre de décision non concerné.
+
 ## [v0.9.3.39] — 2026-12-16
 
 ### Correction : un ffmpeg mort sans message ne disait pas son code (IE-217)

@@ -892,7 +892,11 @@ def _fin_image_et_son(path: Path, streams: list[dict], conteneur: float) -> floa
             debut = max(0.0, debut - _FENETRE_FIN_S)
             data = _ffprobe_json([
                 "-show_entries", "packet=stream_index,pts_time,duration_time",
-                "-read_intervals", f"{debut:.3f}%+{_FENETRE_FIN_S}", str(path)])
+                # Fin absolue : ffprobe recule à l'image clé qui précède `debut`,
+                # et compterait de là une longueur relative (`%+60`). La fin du
+                # fichier n'était alors pas lue (IE-219).
+                "-read_intervals", f"{debut:.3f}%{debut + _FENETRE_FIN_S:.3f}",
+                str(path)])
             fins = [_safe_float(p.get("pts_time")) + _safe_float(p.get("duration_time"))
                     for p in data.get("packets", [])
                     if _safe_int(p.get("stream_index"), -1) in av

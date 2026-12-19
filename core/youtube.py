@@ -21,16 +21,24 @@ Une chaîne publique (IE-181) se liste sans compte : son onglet « Vidéos », l
 à plat (`--flat-playlist`), par pages de `PAGE_CHAINE` vidéos, les plus
 récentes d'abord. La liste à plat ne donne ni la définition ni la date exacte
 (seulement « il y a 3 semaines ») : chaque vidéo se lit ensuite par `analyser`.
+
+Un passage (IE-218) se télécharge sans réencodage (`--download-sections`) : le
+fichier commence à l'image clé qui précède le début demandé, le son au début
+lui-même. yt-dlp ne coupe pas les sous-titres : `core/passage.py` s'en charge.
 """
 from __future__ import annotations
 
 import json
+import math
 import re
 import subprocess
+import sys
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Optional
+from urllib.parse import parse_qs, urlsplit
 
 from .i18n import N_, ErreurAffichable
 
@@ -325,11 +333,111 @@ def sous_titres_retenus(video: Video, choisis: list[SousTitre]) -> list[SousTitr
     return [s for s in video.sous_titres if (s.cle, s.auto) in cles]
 
 
+# ─── Passage (IE-218) ─────────────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class Passage:
+    """La partie gardée d'une vidéo, en secondes."""
+    debut: float
+    fin:   float
+
+
+# « 93 », « 93s », « 1m33s », « 1h2m3s » : ce que YouTube écrit après `t=`.
+_TEMPS_URL = re.compile(r"(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$", re.IGNORECASE)
+_HOTE = re.compile(r"(?:(?:www|m|music)\.)?(?:youtube\.com|youtu\.be)$", re.IGNORECASE)
+
+
+def lire_adresse(texte: str) -> Optional[tuple[str, Optional[float]]]:
+    """(identifiant, temps en secondes) d'une adresse de vidéo YouTube ; le
+    temps vaut None si elle n'en porte pas. None : ce n'en est pas une."""
+    texte = texte.strip()
+    try:
+        url = urlsplit(texte if "://" in texte else f"https://{texte}")
+        hote = url.hostname or ""
+    except ValueError:
+        return None
+    if not _HOTE.match(hote):
+        return None
+    params = parse_qs(url.query)
+    morceaux = [part for part in url.path.split("/") if part]
+    if hote.lower() == "youtu.be":
+        ident = morceaux[0] if morceaux else ""
+    elif len(morceaux) == 2 and morceaux[0] in ("shorts", "embed", "live", "v"):
+        ident = morceaux[1]
+    else:
+        ident = params.get("v", [""])[0]
+    if not ident:
+        return None
+    ancre = parse_qs(url.fragment)
+    brut = next((groupe[cle][0] for groupe in (params, ancre)
+                 for cle in ("t", "start") if cle in groupe), "")
+    trouve = _TEMPS_URL.match(brut)
+    if not brut or not trouve:
+        return ident, None
+    heures, minutes, secondes = (int(val or 0) for val in trouve.groups())
+    return ident, float(heures * 3600 + minutes * 60 + secondes)
+
+
+def horloge(instant: float) -> str:
+    """Un instant de la vidéo : « 0:00 », « 1:33 », « 1:02:03.5 »."""
+    heures, reste = divmod(instant, 3600)
+    minutes, secondes = divmod(reste, 60)
+    sec = (f"{secondes:06.3f}".rstrip("0").rstrip(".") if secondes % 1
+           else f"{int(secondes):02d}")
+    return (f"{int(heures)}:{int(minutes):02d}:{sec}" if heures
+            else f"{int(minutes)}:{sec}")
+
+
+def lire_passage(url: str, fin: str, video: Video) -> Optional[Passage]:
+    """Le passage demandé : du temps que porte `url` (0 sans lui) à `fin`, une
+    adresse de la même vidéo ou un temps saisi. None si `fin` est vide : la
+    vidéo entière. Lève `ErreurAffichable` sur une fin inutilisable."""
+    from .sync import lire_timecode
+    fin = fin.strip()
+    if not fin:
+        return None
+    adresse = lire_adresse(fin)
+    if adresse is not None:
+        ident, t_fin = adresse
+        if ident != video.ident:
+            raise ErreurAffichable(N_("The end address is for another video."))
+        if t_fin is None:
+            raise ErreurAffichable(N_("The end address has no time in it."))
+    else:
+        t_fin = lire_timecode(fin)
+        # `float` lit aussi « nan » et « inf ».
+        if t_fin is None or not math.isfinite(t_fin):
+            raise ErreurAffichable(N_("End time not understood: {text}"), text=fin)
+    depart = lire_adresse(url)
+    debut = (depart[1] if depart else None) or 0.0
+    if t_fin <= debut:
+        raise ErreurAffichable(N_("The end must come after the start ({start})."),
+                               start=horloge(debut))
+    if video.duree and t_fin > video.duree:
+        raise ErreurAffichable(
+            N_("The end is past the end of the video ({duration})."),
+            duration=horloge(int(video.duree)))
+    return Passage(debut, t_fin)
+
+
+def nom_passage(passage: Passage) -> str:
+    """Le passage dans le nom du fichier, sans « : » : « 1m33s-1m43s »."""
+    def _nom(instant: float) -> str:
+        *heures, minutes, secondes = horloge(instant).split(":")
+        return f"{heures[0] + 'h' if heures else ''}{minutes}m{secondes}s"
+    return f"{_nom(passage.debut)}-{_nom(passage.fin)}"
+
+
 # ─── Téléchargement ───────────────────────────────────────────────────────────
 
 def commande(ytdlp: Path, deno: Path, ffmpeg: str, video: Video, hauteur: int,
-             sous_titres: list[SousTitre], dossier: Path) -> list[str]:
-    """La ligne de commande du téléchargement."""
+             sous_titres: list[SousTitre], dossier: Path,
+             passage: Optional[Passage] = None) -> list[str]:
+    """La ligne de commande du téléchargement, de la vidéo entière ou d'un
+    passage."""
+    nom = "%(title)s [%(id)s]"
+    if passage is not None:
+        nom += f" [{nom_passage(passage)}]"
     cmd = _base(ytdlp, deno) + [
         "--ffmpeg-location", ffmpeg,
         "-f", f"{video.formats[hauteur]}+{video.audio}",
@@ -338,11 +446,15 @@ def commande(ytdlp: Path, deno: Path, ffmpeg: str, video: Video, hauteur: int,
         "--newline", "--progress",
         "--progress-template", "download:" + _PROGRES + "%(progress._percent_str)s",
         "--print", "after_move:" + _FICHIER + "%(filepath)s",
-        "-P", str(dossier), "-o", "%(title)s [%(id)s].%(ext)s",
+        "-P", str(dossier), "-o", nom + ".%(ext)s",
     ]
+    if passage is not None:
+        cmd += ["--download-sections", f"*{passage.debut}-{passage.fin}"]
     if sous_titres:
         cmd += ["--sub-langs", ",".join(re.escape(s.cle) for s in sous_titres),
-                "--convert-subs", "srt", "--embed-subs"]
+                "--convert-subs", "srt"]
+        if passage is None:
+            cmd.append("--embed-subs")
         if any(not s.auto for s in sous_titres):
             cmd.append("--write-subs")
         if any(s.auto for s in sous_titres):
@@ -363,6 +475,14 @@ def lire_fichier(ligne: str) -> Optional[Path]:
     return Path(ligne[len(_FICHIER):].strip()) if ligne.startswith(_FICHIER) else None
 
 
+# Un passage est téléchargé par ffmpeg, qui attend sans fin un serveur muet. La
+# page en désigne un au hasard : sur 22 essais réels du 2026-12-19, 8 sont tombés
+# sur un serveur qui ne répondait pas ; d'autres ont reçu un refus HTTP 403.
+# Relancer yt-dlp relit la page, et peut en désigner un autre.
+_DELAI_REPONSE_S = 25
+_ESSAIS_PASSAGE = 4
+
+
 class Telechargement:
     """Un téléchargement, arrêtable depuis un autre fil."""
 
@@ -373,7 +493,22 @@ class Telechargement:
     def annuler(self) -> None:
         self._annule = True
         if self._proc is not None and self._proc.poll() is None:
-            self._proc.kill()
+            self._tuer()
+
+    def _tuer(self) -> None:
+        """yt-dlp et ses enfants : `yt-dlp.exe` relance un second processus, qui
+        lance ffmpeg. Tuer le premier seul laissait les autres télécharger, et
+        le tube ouvert (mesuré le 2026-12-19)."""
+        # Retenu : `lancer_passage` peut en avoir lancé un autre entre-temps.
+        proc = self._proc
+        if sys.platform == "win32":
+            try:
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)],
+                               stdin=subprocess.DEVNULL, capture_output=True,
+                               timeout=10)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        proc.kill()
 
     @property
     def annule(self) -> bool:
@@ -397,7 +532,7 @@ class Telechargement:
             raise ErreurAffichable(N_("Cannot start yt-dlp: {error}"), error=e)
         try:
             if self._annule:          # annulé avant que le processus n'existe
-                self._proc.kill()
+                self._tuer()
             for ligne in self._proc.stdout or ():
                 ligne = ligne.rstrip("\r\n")
                 part = lire_progres(ligne)
@@ -411,7 +546,7 @@ class Telechargement:
                 sortie.append(ligne)
             code = self._proc.wait()
         except BaseException:
-            self._proc.kill()
+            self._tuer()
             _nettoyer(dossier, video.ident, debut)
             raise
         finally:
@@ -426,21 +561,58 @@ class Telechargement:
                                          or f"yt-dlp: {code}")
         return produit
 
+    def lancer_passage(self, cmd: list[str], video: Video, dossier: Path,
+                       progres: Callable[[float], None]) -> Optional[Path]:
+        """Comme `lancer`, en relançant tant que le serveur ne répond pas.
+        `dossier` ne sert qu'à ce téléchargement."""
+        muet = False
+
+        def guetter() -> None:
+            nonlocal muet
+            if (self._proc is not None and self._proc.poll() is None
+                    and not any(dossier.glob("*.part"))):
+                muet = True
+                self._tuer()
+
+        for _essai in range(_ESSAIS_PASSAGE):
+            muet = False
+            guet = threading.Timer(_DELAI_REPONSE_S, guetter)
+            guet.daemon = True
+            guet.start()
+            try:
+                return self.lancer(cmd, video, dossier, progres)
+            except ErreurAffichable as err:
+                if not muet and "ffmpeg exited" not in str(err):
+                    raise
+            finally:
+                guet.cancel()
+            if self._annule:
+                return None
+        raise ErreurAffichable(
+            N_("YouTube's server does not answer. Try again in a moment."))
+
 
 def _nettoyer(dossier: Path, ident: str, depuis: float) -> None:
     """Les fichiers de cette vidéo écrits depuis `depuis` : morceaux `.part`,
     flux avant assemblage, sous-titres. Un téléchargement plus ancien de la
-    même vidéo n'est pas touché."""
+    même vidéo n'est pas touché. Un fichier encore tenu par un processus qui
+    s'achève est retenté pendant 2 s."""
     if not ident:
         return
     marque = f"[{ident}]"
-    try:
-        fichiers = list(dossier.iterdir())
-    except OSError:
-        return
-    for f in fichiers:
+    limite = time.monotonic() + 2
+    while True:
         try:
-            if marque in f.name and f.is_file() and f.stat().st_mtime >= depuis - 1:
-                f.unlink()
+            fichiers = list(dossier.iterdir())
         except OSError:
-            pass
+            return
+        restants = False
+        for f in fichiers:
+            try:
+                if marque in f.name and f.is_file() and f.stat().st_mtime >= depuis - 1:
+                    f.unlink()
+            except OSError:
+                restants = True
+        if not restants or time.monotonic() > limite:
+            return
+        time.sleep(0.1)

@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'utilisation
 
-**Version** : 0.9.3.39
+**Version** : 0.9.3.42
 **Date** : 2026-12-12
 
 *[English version: GUIDE.md](GUIDE.md)*
@@ -871,6 +871,15 @@ Demande les outils YouTube, proposés au lancement (voir README, chapitre 4).
 YouTube ne sert la 1440p et la 2160p qu'en VP9 ou AV1, que le téléviseur ne
 lit pas forcément : l'encodage la passe dans le codec du profil. Une vidéo
 privée, ou qui demande un compte (contrôle de l'âge), ne se télécharge pas.
+
+**Un passage seulement.** Lancez la vidéo au début voulu et copiez l'adresse
+avec son temps (« Partager », puis « Démarrer à ») : c'est l'adresse de
+l'étape 2. Faites de même pour la fin, dans le champ **Fin**, ou tapez-y le
+temps (`1:43`). IRIS affiche le passage, `1:33 → 1:43`, et ne télécharge que
+lui. Sans temps dans la première adresse, le passage part du début ; sans fin,
+la vidéo est prise entière. L'image n'est pas réencodée : elle peut commencer
+quelques secondes plus tôt, sans son, et les sous-titres sont recalés. Le
+passage est dans le nom du fichier : `[1m33s-1m43s]`.
 
 **Plusieurs vidéos d'une chaîne.** Collez à l'étape 2 l'adresse d'une chaîne
 (`https://www.youtube.com/@nom`) : IRIS liste ses 100 vidéos les plus

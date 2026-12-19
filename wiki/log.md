@@ -919,3 +919,18 @@ progression. Rejoués sur le poste fixe avec la commande d'IRIS : complets, code
 0 ; sources saines. IE-217 livré en v0.9.3.39 : le code retour d'un ffmpeg
 muet est donné. Cause à établir sur le portable : page mise à jour
 [[questions-ouvertes]].
+
+## [2026-12-19] ingest | Passage d'une vidéo YouTube
+
+Premier essai du téléchargement sur une vraie page. La coupe de yt-dlp ne
+réencode pas, mais laisse les sous-titres entiers ; `Échap` n'arrêtait pas les
+enfants de yt-dlp. IE-218 livré en v0.9.3.40. Relevé :
+[[2026-12-19-passage-youtube]] ; source : [[source-2026-12-19-passage-youtube]] ;
+pages mises à jour : [[yt-dlp]], [[questions-ouvertes]].
+
+## [2026-12-19] ingest | Fin de fichier manquée par `-read_intervals`
+
+Deux épisodes d'Ed, Edd n Eddy jugés « incomplets » après un encodage complet :
+la durée attendue était mesurée 8 s trop courte. IE-219 livré en v0.9.3.41.
+Relevé : [[2026-12-19-read-intervals-image-cle]] ; source :
+[[source-2026-12-19-read-intervals]] ; page mise à jour : [[ffprobe]].

@@ -714,6 +714,13 @@ msgstr ""
 msgid "Daily download quota used up."
 msgstr ""
 
+#: core/passage.py:33
+#: core/passage.py:36
+#: core/passage.py:91
+#, python-brace-format
+msgid "Subtitles not added: {error}"
+msgstr ""
+
 #: core/platform.py:170
 #, python-brace-format
 msgid "NVENC refused: this ffmpeg needs NVIDIA driver {driver} or newer (NVENC API {required}, the installed driver provides {found}). Update the driver, or use an ffmpeg built for an older API. Until then, encoding with the graphics card is refused."
@@ -1028,14 +1035,14 @@ msgstr ""
 
 #: core/profiles.py:135
 #: core/profiles.py:138
-#: tui/screens/browser.py:913
+#: tui/screens/browser.py:917
 msgctxt "profile value"
 msgid "yes"
 msgstr ""
 
 #: core/profiles.py:137
 #: core/profiles.py:139
-#: tui/screens/browser.py:914
+#: tui/screens/browser.py:918
 msgctxt "profile value"
 msgid "no"
 msgstr ""
@@ -1073,15 +1080,15 @@ msgstr[1] ""
 msgid "profiles.toml unreadable ({error}). Loading the built-in profile [{profile}]."
 msgstr ""
 
-#: core/scanner.py:1174
+#: core/scanner.py:1178
 msgid "no video stream"
 msgstr ""
 
-#: core/sous_titres.py:186
+#: core/sous_titres.py:214
 msgid "the track contains no readable cue"
 msgstr ""
 
-#: core/sous_titres.py:307
+#: core/sous_titres.py:335
 #, python-brace-format
 msgid "The subtitle “{track}” needs a stretch factor, which cannot be applied while preparing the subtitles: it would drift."
 msgstr ""
@@ -1344,23 +1351,50 @@ msgstr ""
 msgid "unavailable on this system"
 msgstr ""
 
-#: core/youtube.py:209
+#: core/youtube.py:217
 #, python-brace-format
 msgid "YouTube did not answer within {seconds} s."
 msgstr ""
 
-#: core/youtube.py:212
-#: core/youtube.py:397
+#: core/youtube.py:220
+#: core/youtube.py:532
 #, python-brace-format
 msgid "Cannot start yt-dlp: {error}"
 msgstr ""
 
-#: core/youtube.py:218
+#: core/youtube.py:226
 msgid "yt-dlp returned an unreadable answer."
 msgstr ""
 
-#: core/youtube.py:225
+#: core/youtube.py:233
 msgid "This video has no downloadable format."
+msgstr ""
+
+#: core/youtube.py:403
+msgid "The end address is for another video."
+msgstr ""
+
+#: core/youtube.py:405
+msgid "The end address has no time in it."
+msgstr ""
+
+#: core/youtube.py:410
+#, python-brace-format
+msgid "End time not understood: {text}"
+msgstr ""
+
+#: core/youtube.py:414
+#, python-brace-format
+msgid "The end must come after the start ({start})."
+msgstr ""
+
+#: core/youtube.py:418
+#, python-brace-format
+msgid "The end is past the end of the video ({duration})."
+msgstr ""
+
+#: core/youtube.py:592
+msgid "YouTube's server does not answer. Try again in a moment."
 msgstr ""
 
 #: tui/app.py:92
@@ -1671,9 +1705,9 @@ msgstr ""
 #. profile column header, super-resolution upscaling; keep it short.
 #. column header — source size, then the estimated output size: "4.2 GB → 1.8 GB (-57%)".
 #: tui/common.py:678
-#: tui/screens/browser.py:445
-#: tui/screens/browser.py:615
-#: tui/screens/browser.py:776
+#: tui/screens/browser.py:449
+#: tui/screens/browser.py:619
+#: tui/screens/browser.py:780
 #: tui/screens/run.py:313
 #: tui/screens/tracks.py:141
 msgid "Profile"
@@ -1682,7 +1716,7 @@ msgstr ""
 #. profile column header, super-resolution upscaling; keep it short.
 #. "Dolby V." is short for Dolby Vision; keep it short.
 #: tui/common.py:678
-#: tui/screens/browser.py:471
+#: tui/screens/browser.py:475
 msgid "Dolby V."
 msgstr ""
 
@@ -1692,15 +1726,15 @@ msgid "Preset"
 msgstr ""
 
 #: tui/common.py:679
-#: tui/screens/browser.py:449
-#: tui/screens/browser.py:716
+#: tui/screens/browser.py:453
+#: tui/screens/browser.py:720
 #: tui/screens/dryrun.py:72
 #: tui/screens/dryrun.py:450
 msgid "Upscale"
 msgstr ""
 
 #: tui/common.py:679
-#: tui/screens/browser.py:910
+#: tui/screens/browser.py:914
 msgid "HD audio"
 msgstr ""
 
@@ -2377,7 +2411,7 @@ msgid "Closes without saving the keys. At startup, “Do not ask again” is rem
 msgstr ""
 
 #: tui/screens/aide.py:449
-#: tui/screens/browser.py:428
+#: tui/screens/browser.py:432
 #: tui/screens/config.py:64
 #: tui/screens/dryrun.py:79
 #: tui/screens/join.py:62
@@ -2395,8 +2429,8 @@ msgstr ""
 
 #. {key_mode} is the home screen key that turns guided mode on.
 #: tui/screens/aide.py:452
-#: tui/screens/browser.py:744
-#: tui/screens/browser.py:886
+#: tui/screens/browser.py:748
+#: tui/screens/browser.py:890
 msgid "Guided"
 msgstr ""
 
@@ -2406,8 +2440,8 @@ msgid "One file, five steps. Turned on by {key_mode} from the Home screen."
 msgstr ""
 
 #: tui/screens/aide.py:455
-#: tui/screens/browser.py:431
-#: tui/screens/browser.py:706
+#: tui/screens/browser.py:435
+#: tui/screens/browser.py:710
 #: tui/screens/join.py:39
 msgid "Tracks"
 msgstr ""
@@ -2478,10 +2512,10 @@ msgid "A moment you hear, to guide a refused measurement."
 msgstr ""
 
 #: tui/screens/aide.py:471
-#: tui/screens/browser.py:443
-#: tui/screens/browser.py:613
-#: tui/screens/browser.py:771
-#: tui/screens/browser.py:2081
+#: tui/screens/browser.py:447
+#: tui/screens/browser.py:617
+#: tui/screens/browser.py:775
+#: tui/screens/browser.py:2118
 #: tui/screens/dryrun.py:310
 #: tui/screens/mux_run.py:43
 #: tui/screens/sync.py:244
@@ -2544,8 +2578,8 @@ msgid "The videos of a channel, to download several at once."
 msgstr ""
 
 #: tui/screens/aide.py:485
-#: tui/screens/browser.py:458
-#: tui/screens/browser.py:698
+#: tui/screens/browser.py:462
+#: tui/screens/browser.py:702
 msgid "Locations"
 msgstr ""
 
@@ -2562,8 +2596,8 @@ msgid "One location and the account of its server."
 msgstr ""
 
 #: tui/screens/aide.py:489
-#: tui/screens/browser.py:452
-#: tui/screens/browser.py:718
+#: tui/screens/browser.py:456
+#: tui/screens/browser.py:722
 msgid "Session options"
 msgstr ""
 
@@ -2580,9 +2614,9 @@ msgid "Create and set up the encoding profiles."
 msgstr ""
 
 #: tui/screens/aide.py:493
-#: tui/screens/browser.py:455
-#: tui/screens/browser.py:617
-#: tui/screens/browser.py:776
+#: tui/screens/browser.py:459
+#: tui/screens/browser.py:621
+#: tui/screens/browser.py:780
 #: tui/screens/config.py:59
 #: tui/screens/options.py:78
 msgid "Options"
@@ -2603,7 +2637,7 @@ msgstr ""
 
 #. "Dolby V." is short for Dolby Vision; keep it short.
 #: tui/screens/aide.py:578
-#: tui/screens/browser.py:471
+#: tui/screens/browser.py:475
 #: tui/screens/wizard.py:83
 #: tui/screens/wizard.py:350
 msgid "Decision"
@@ -2702,8 +2736,8 @@ msgstr ""
 #: tui/screens/sar.py:94
 #: tui/screens/value_picker.py:52
 #: tui/screens/value_picker.py:76
-#: tui/screens/youtube.py:67
-#: tui/screens/youtube.py:97
+#: tui/screens/youtube.py:76
+#: tui/screens/youtube.py:110
 #: tui/screens/youtube_chaine.py:81
 #: tui/screens/youtube_chaine.py:126
 #: tui/widgets/profile_form.py:228
@@ -2766,66 +2800,66 @@ msgstr ""
 msgid "More than five minutes away from {time} — check the time before confirming."
 msgstr ""
 
-#: tui/screens/browser.py:280
+#: tui/screens/browser.py:284
 #, python-brace-format
 msgid "All files ({count})"
 msgstr ""
 
-#: tui/screens/browser.py:282
+#: tui/screens/browser.py:286
 #, python-brace-format
 msgid "Dolby Vision, all profiles ({count})"
 msgstr ""
 
-#: tui/screens/browser.py:286
+#: tui/screens/browser.py:290
 #, python-brace-format
 msgid "HDR10 / HLG, without DV ({count})"
 msgstr ""
 
-#: tui/screens/browser.py:292
+#: tui/screens/browser.py:296
 #, python-brace-format
 msgid "Remux: audio / subtitles to convert ({count})"
 msgstr ""
 
 #. home screen filter — files with at least one DTS audio track.
-#: tui/screens/browser.py:297
+#: tui/screens/browser.py:301
 #, python-brace-format
 msgid "DTS audio ({count})"
 msgstr ""
 
-#: tui/screens/browser.py:303
+#: tui/screens/browser.py:307
 #, python-brace-format
 msgid "Image subtitles: PGS, VobSub ({count})"
 msgstr ""
 
-#: tui/screens/browser.py:306
+#: tui/screens/browser.py:310
 #, python-brace-format
 msgid "Codec: {codec} ({count})"
 msgstr ""
 
 #. status bar, active filter: picture-based subtitles.
-#: tui/screens/browser.py:317
+#: tui/screens/browser.py:321
 msgid "image subtitles"
 msgstr ""
 
-#: tui/screens/browser.py:424
-#: tui/screens/browser.py:702
-#: tui/screens/browser.py:728
+#: tui/screens/browser.py:428
+#: tui/screens/browser.py:706
+#: tui/screens/browser.py:732
 #: tui/screens/donor_picker.py:268
 #: tui/screens/dryrun.py:64
 #: tui/screens/tracks.py:133
-#: tui/screens/youtube.py:96
+#: tui/screens/youtube.py:109
 #: tui/screens/youtube_chaine.py:79
 #: tui/screens/youtube_chaine.py:123
 msgid "Toggle"
 msgstr ""
 
-#: tui/screens/browser.py:425
-#: tui/screens/browser.py:703
+#: tui/screens/browser.py:429
+#: tui/screens/browser.py:707
 msgid "All / None"
 msgstr ""
 
-#: tui/screens/browser.py:426
-#: tui/screens/browser.py:704
+#: tui/screens/browser.py:430
+#: tui/screens/browser.py:708
 #: tui/screens/donor_picker.py:142
 #: tui/screens/donor_picker.py:164
 #: tui/screens/output_dir.py:53
@@ -2833,9 +2867,9 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: tui/screens/browser.py:427
-#: tui/screens/browser.py:720
-#: tui/screens/browser.py:729
+#: tui/screens/browser.py:431
+#: tui/screens/browser.py:724
+#: tui/screens/browser.py:733
 #: tui/screens/donor_picker.py:143
 #: tui/screens/donor_picker.py:165
 #: tui/screens/output_dir.py:54
@@ -2843,36 +2877,36 @@ msgstr ""
 msgid "Up"
 msgstr ""
 
-#: tui/screens/browser.py:432
-#: tui/screens/browser.py:705
+#: tui/screens/browser.py:436
+#: tui/screens/browser.py:709
 msgid "Mode"
 msgstr ""
 
-#: tui/screens/browser.py:433
-#: tui/screens/browser.py:707
+#: tui/screens/browser.py:437
+#: tui/screens/browser.py:711
 #: tui/screens/sync.py:142
 #: tui/screens/sync.py:230
 msgid "Play"
 msgstr ""
 
-#: tui/screens/browser.py:436
-#: tui/screens/browser.py:708
+#: tui/screens/browser.py:440
+#: tui/screens/browser.py:712
 #: tui/screens/recursive_confirm.py:28
 msgid "Encode the folder"
 msgstr ""
 
-#: tui/screens/browser.py:437
-#: tui/screens/browser.py:709
+#: tui/screens/browser.py:441
+#: tui/screens/browser.py:713
 msgid "Join parts"
 msgstr ""
 
-#: tui/screens/browser.py:438
-#: tui/screens/browser.py:710
+#: tui/screens/browser.py:442
+#: tui/screens/browser.py:714
 msgid "Info"
 msgstr ""
 
-#: tui/screens/browser.py:439
-#: tui/screens/browser.py:711
+#: tui/screens/browser.py:443
+#: tui/screens/browser.py:715
 #: tui/screens/config.py:54
 #: tui/screens/config.py:55
 #: tui/screens/config.py:220
@@ -2883,28 +2917,28 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: tui/screens/browser.py:440
-#: tui/screens/browser.py:712
-#: tui/screens/browser.py:730
-#: tui/screens/browser.py:1880
+#: tui/screens/browser.py:444
+#: tui/screens/browser.py:716
+#: tui/screens/browser.py:734
+#: tui/screens/browser.py:1917
 msgid "Filter"
 msgstr ""
 
-#: tui/screens/browser.py:441
-#: tui/screens/browser.py:713
+#: tui/screens/browser.py:445
+#: tui/screens/browser.py:717
 msgid "Sort"
 msgstr ""
 
-#: tui/screens/browser.py:442
-#: tui/screens/browser.py:714
-#: tui/screens/browser.py:745
+#: tui/screens/browser.py:446
+#: tui/screens/browser.py:718
+#: tui/screens/browser.py:749
 msgid "Hide SKIP"
 msgstr ""
 
-#: tui/screens/browser.py:444
-#: tui/screens/browser.py:614
-#: tui/screens/browser.py:771
-#: tui/screens/browser.py:2092
+#: tui/screens/browser.py:448
+#: tui/screens/browser.py:618
+#: tui/screens/browser.py:775
+#: tui/screens/browser.py:2129
 #: tui/screens/dryrun.py:67
 #: tui/screens/mux_run.py:44
 #: tui/screens/sync.py:245
@@ -2913,31 +2947,31 @@ msgstr ""
 msgid "Encode"
 msgstr ""
 
-#: tui/screens/browser.py:448
-#: tui/screens/browser.py:715
+#: tui/screens/browser.py:452
+#: tui/screens/browser.py:719
 msgid "Level"
 msgstr ""
 
-#: tui/screens/browser.py:450
-#: tui/screens/browser.py:717
-#: tui/screens/browser.py:1493
+#: tui/screens/browser.py:454
+#: tui/screens/browser.py:721
+#: tui/screens/browser.py:1530
 msgid "Delete sources"
 msgstr ""
 
-#: tui/screens/browser.py:453
-#: tui/screens/browser.py:616
-#: tui/screens/browser.py:776
+#: tui/screens/browser.py:457
+#: tui/screens/browser.py:620
+#: tui/screens/browser.py:780
 msgid "Manage"
 msgstr ""
 
-#: tui/screens/browser.py:460
-#: tui/screens/browser.py:699
-#: tui/screens/browser.py:719
-#: tui/screens/browser.py:731
+#: tui/screens/browser.py:464
+#: tui/screens/browser.py:703
+#: tui/screens/browser.py:723
+#: tui/screens/browser.py:735
 msgid "YouTube"
 msgstr ""
 
-#: tui/screens/browser.py:466
+#: tui/screens/browser.py:470
 #: tui/screens/donor_picker.py:171
 #: tui/screens/dryrun.py:87
 #: tui/screens/join.py:39
@@ -2946,18 +2980,18 @@ msgstr ""
 msgid "File"
 msgstr ""
 
-#: tui/screens/browser.py:466
+#: tui/screens/browser.py:470
 #: tui/screens/donor_picker.py:172
 #: tui/screens/dryrun.py:88
 msgid "Size"
 msgstr ""
 
 #. column header, short for "Resolution".
-#: tui/screens/browser.py:468
+#: tui/screens/browser.py:472
 msgid "Res."
 msgstr ""
 
-#: tui/screens/browser.py:469
+#: tui/screens/browser.py:473
 #: tui/screens/dryrun.py:89
 #: tui/screens/join.py:39
 #: tui/screens/run.py:314
@@ -2966,14 +3000,14 @@ msgstr ""
 msgid "Duration"
 msgstr ""
 
-#: tui/screens/browser.py:469
+#: tui/screens/browser.py:473
 #: tui/screens/dryrun.py:69
 #: tui/screens/tracks.py:143
 #: tui/screens/wizard.py:153
 msgid "Bitrate"
 msgstr ""
 
-#: tui/screens/browser.py:469
+#: tui/screens/browser.py:473
 #: tui/screens/donor_picker.py:300
 #: tui/screens/dryrun.py:68
 #: tui/screens/dryrun.py:413
@@ -2987,105 +3021,105 @@ msgid "Codec"
 msgstr ""
 
 #. estimated output size and its change; keep it short.
-#: tui/screens/browser.py:472
+#: tui/screens/browser.py:476
 #: tui/screens/dryrun.py:91
 msgid "Est. (Δ%)"
 msgstr ""
 
 #. column header, estimated encoding time (0:38:12); 9 characters at most (French keeps "ETA").
-#: tui/screens/browser.py:475
+#: tui/screens/browser.py:479
 #: tui/screens/dryrun.py:94
 msgid "ETA"
 msgstr ""
 
 #. column header, estimated encoding time (0:38:12); 9 characters at most (French keeps "ETA").
-#: tui/screens/browser.py:475
+#: tui/screens/browser.py:479
 #: tui/screens/tracks.py:81
 msgid "Audio"
 msgstr ""
 
-#: tui/screens/browser.py:605
-#: tui/screens/browser.py:1088
+#: tui/screens/browser.py:609
+#: tui/screens/browser.py:1092
 msgid "Analyzing…"
 msgstr ""
 
-#: tui/screens/browser.py:668
+#: tui/screens/browser.py:672
 msgid "Volume"
 msgstr ""
 
-#: tui/screens/browser.py:669
+#: tui/screens/browser.py:673
 msgid "Free space"
 msgstr ""
 
-#: tui/screens/browser.py:670
+#: tui/screens/browser.py:674
 msgid "Total"
 msgstr ""
 
-#: tui/screens/browser.py:671
+#: tui/screens/browser.py:675
 msgid "Used"
 msgstr ""
 
-#: tui/screens/browser.py:697
+#: tui/screens/browser.py:701
 msgid "Open the volume"
 msgstr ""
 
-#: tui/screens/browser.py:727
+#: tui/screens/browser.py:731
 msgid "Prepare the file"
 msgstr ""
 
-#: tui/screens/browser.py:732
+#: tui/screens/browser.py:736
 msgid "Switch to manual"
 msgstr ""
 
-#: tui/screens/browser.py:733
+#: tui/screens/browser.py:737
 msgid "All keys"
 msgstr ""
 
-#: tui/screens/browser.py:744
-#: tui/screens/browser.py:886
+#: tui/screens/browser.py:748
+#: tui/screens/browser.py:890
 msgid "Manual"
 msgstr ""
 
-#: tui/screens/browser.py:745
+#: tui/screens/browser.py:749
 msgid "Show SKIP"
 msgstr ""
 
-#: tui/screens/browser.py:813
+#: tui/screens/browser.py:817
 msgid "Choose a volume"
 msgstr ""
 
-#: tui/screens/browser.py:814
+#: tui/screens/browser.py:818
 #, python-brace-format
 msgid "{count} volume"
 msgid_plural "{count} volumes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/screens/browser.py:815
+#: tui/screens/browser.py:819
 #, python-brace-format
 msgid "{count} location"
 msgid_plural "{count} locations"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/screens/browser.py:818
+#: tui/screens/browser.py:822
 #: tui/screens/tracks.py:551
 #, python-brace-format
 msgid "Profile: {profile}"
 msgstr ""
 
-#: tui/screens/browser.py:827
+#: tui/screens/browser.py:831
 msgid "without SKIP"
 msgstr ""
 
-#: tui/screens/browser.py:828
+#: tui/screens/browser.py:832
 #, python-brace-format
 msgid "{count} hidden"
 msgid_plural "{count} hidden"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/screens/browser.py:835
+#: tui/screens/browser.py:839
 #, python-brace-format
 msgid "{selected}/{total} selected"
 msgid_plural "{selected}/{total} selected"
@@ -3093,236 +3127,236 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. files this application produced, shown dimmed in the list.
-#: tui/screens/browser.py:838
+#: tui/screens/browser.py:842
 #, python-brace-format
 msgid "{count} IRIS output (dimmed)"
 msgid_plural "{count} IRIS outputs (dimmed)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/screens/browser.py:840
+#: tui/screens/browser.py:844
 #, python-brace-format
 msgid "{count} unreadable"
 msgid_plural "{count} unreadable"
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/screens/browser.py:842
+#: tui/screens/browser.py:846
 #, python-brace-format
 msgid "Filter: {filter} ({hidden})"
 msgstr ""
 
-#: tui/screens/browser.py:845
+#: tui/screens/browser.py:849
 #: tui/screens/dryrun.py:312
 #: tui/screens/tracks.py:555
 #, python-brace-format
 msgid "Col: {column}"
 msgstr ""
 
-#: tui/screens/browser.py:876
+#: tui/screens/browser.py:880
 #, python-brace-format
 msgid "4K: {value}"
 msgstr ""
 
-#: tui/screens/browser.py:912
+#: tui/screens/browser.py:916
 msgid "SD upscale"
 msgstr ""
 
 #. the source files are deleted; shown in capitals.
-#: tui/screens/browser.py:920
+#: tui/screens/browser.py:924
 msgid "Deletion"
 msgstr ""
 
-#: tui/screens/browser.py:922
+#: tui/screens/browser.py:926
 msgid "sources kept"
 msgstr ""
 
-#: tui/screens/browser.py:1036
-msgid "All files are hidden"
-msgstr ""
-
-#: tui/screens/browser.py:1037
-#, python-brace-format
-msgid "{filter_key} filter, {skip_key} SKIP"
-msgstr ""
-
 #: tui/screens/browser.py:1040
-msgid "No video file in this folder"
+msgid "All files are hidden"
 msgstr ""
 
 #: tui/screens/browser.py:1041
 #, python-brace-format
+msgid "{filter_key} filter, {skip_key} SKIP"
+msgstr ""
+
+#: tui/screens/browser.py:1044
+msgid "No video file in this folder"
+msgstr ""
+
+#: tui/screens/browser.py:1045
+#, python-brace-format
 msgid "{key} to go up"
 msgstr ""
 
-#: tui/screens/browser.py:1074
+#: tui/screens/browser.py:1078
 #, python-brace-format
 msgid "unreadable: {cause}"
 msgstr ""
 
-#: tui/screens/browser.py:1091
-#: tui/screens/browser.py:2296
+#: tui/screens/browser.py:1095
+#: tui/screens/browser.py:2333
 #, python-brace-format
 msgid "Interlacing analysis… {done} / {total}"
 msgstr ""
 
-#: tui/screens/browser.py:1092
-#: tui/screens/browser.py:2274
+#: tui/screens/browser.py:1096
+#: tui/screens/browser.py:2311
 #, python-brace-format
 msgid "Analyzing… {done} / {total}"
 msgstr ""
 
-#: tui/screens/browser.py:1255
+#: tui/screens/browser.py:1259
 #, python-brace-format
 msgid "{file} did not need re-encoding: checked, it will be encoded ({video}, source bitrate)."
 msgstr ""
 
-#: tui/screens/browser.py:1259
+#: tui/screens/browser.py:1263
 #, python-brace-format
 msgid "Checked lines not re-encoded by default: {count}. They will be encoded at their source bitrate."
 msgstr ""
 
-#: tui/screens/browser.py:1316
+#: tui/screens/browser.py:1351
 msgid "This disc is encrypted (AACS or CSS): IRIS ENCODE cannot read it. Decrypt it first, then open the decrypted copy."
 msgstr ""
 
-#: tui/screens/browser.py:1322
+#: tui/screens/browser.py:1357
 msgid "Reading a DVD's titles needs the DVD tool (an ffmpeg with libdvdnav). Restart IRIS ENCODE and accept its installation. VIDEO_TS still shows the VOB files."
 msgstr ""
 
-#: tui/screens/browser.py:1450
+#: tui/screens/browser.py:1487
 msgid "This profile has a single level."
 msgstr ""
 
-#: tui/screens/browser.py:1489
+#: tui/screens/browser.py:1526
 msgid "Delete the sources?"
 msgstr ""
 
-#: tui/screens/browser.py:1490
+#: tui/screens/browser.py:1527
 msgid "For this session, each source file is deleted after a successful encode. Nothing is written: the next launch keeps the sources again."
 msgstr ""
 
-#: tui/screens/browser.py:1628
+#: tui/screens/browser.py:1665
 #: tui/screens/sync.py:1134
 msgid "mpv missing — run the preflight again to install it."
 msgstr ""
 
-#: tui/screens/browser.py:1635
+#: tui/screens/browser.py:1672
 #, python-brace-format
 msgid "Cannot play: {error}"
 msgstr ""
 
-#: tui/screens/browser.py:1653
+#: tui/screens/browser.py:1690
 msgid "A disc title cannot be deleted from here: its files belong to the disc."
 msgstr ""
 
-#: tui/screens/browser.py:1658
+#: tui/screens/browser.py:1695
 #, python-brace-format
 msgid "{file} is in the encoding queue: it cannot be deleted now."
 msgstr ""
 
-#: tui/screens/browser.py:1677
+#: tui/screens/browser.py:1714
 #, python-brace-format
 msgid "Cannot delete: {error}"
 msgstr ""
 
-#: tui/screens/browser.py:1759
+#: tui/screens/browser.py:1796
 msgid "Downloading from YouTube needs yt-dlp and Deno. Restart IRIS ENCODE and accept their installation."
 msgstr ""
 
-#: tui/screens/browser.py:1778
+#: tui/screens/browser.py:1815
 msgid "Where should downloaded videos go? Options can change it later."
 msgstr ""
 
-#: tui/screens/browser.py:1780
+#: tui/screens/browser.py:1817
 #: tui/screens/options.py:111
 #: tui/screens/options.py:151
 msgid "YouTube downloads"
 msgstr ""
 
-#: tui/screens/browser.py:1797
+#: tui/screens/browser.py:1834
 #, python-brace-format
 msgid "Downloaded: {file}. It is checked, ready to encode."
 msgstr ""
 
-#: tui/screens/browser.py:1800
+#: tui/screens/browser.py:1837
 #, python-brace-format
 msgid "{count} video downloaded. It is checked, ready to encode."
 msgid_plural "{count} videos downloaded. They are checked, ready to encode."
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/screens/browser.py:1888
+#: tui/screens/browser.py:1925
 #, python-brace-format
 msgid "Sort: {column}"
 msgstr ""
 
-#: tui/screens/browser.py:1912
+#: tui/screens/browser.py:1949
 msgid "Sort by"
 msgstr ""
 
-#: tui/screens/browser.py:1931
+#: tui/screens/browser.py:1968
 #, python-brace-format
 msgid "Guided mode — {key} opens the guided path, one file at a time."
 msgstr ""
 
-#: tui/screens/browser.py:1934
+#: tui/screens/browser.py:1971
 #, python-brace-format
 msgid "Manual mode — {key} opens the Tracks screen."
 msgstr ""
 
-#: tui/screens/browser.py:2026
+#: tui/screens/browser.py:2063
 #, python-brace-format
 msgid "{action}: first enter a volume, then check files ({key})."
 msgstr ""
 
-#: tui/screens/browser.py:2029
+#: tui/screens/browser.py:2066
 #, python-brace-format
 msgid "{action}: no file checked — {key} checks the line, {all_key} checks everything."
 msgstr ""
 
-#: tui/screens/browser.py:2057
+#: tui/screens/browser.py:2094
 msgid "Interlacing analysis still running — the screen will open by itself."
 msgstr ""
 
-#: tui/screens/browser.py:2061
+#: tui/screens/browser.py:2098
 #, python-brace-format
 msgid "Interlacing analysis of {count} file first: the screen opens when it is done."
 msgid_plural "Interlacing analysis of {count} files first: the screen opens when it is done."
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/screens/browser.py:2160
+#: tui/screens/browser.py:2197
 #, python-brace-format
 msgid "Join: check at least {count} parts ({key})."
 msgstr ""
 
-#: tui/screens/browser.py:2205
+#: tui/screens/browser.py:2242
 #, python-brace-format
 msgid "{key}: place the cursor on a folder — its whole tree is analyzed."
 msgstr ""
 
-#: tui/screens/browser.py:2210
+#: tui/screens/browser.py:2247
 msgid "A recursive scan is already running."
 msgstr ""
 
-#: tui/screens/browser.py:2248
+#: tui/screens/browser.py:2285
 #, python-brace-format
 msgid "Recursive scan failed: {error}"
 msgstr ""
 
-#: tui/screens/browser.py:2252
+#: tui/screens/browser.py:2289
 msgid "No file to encode in this folder."
 msgstr ""
 
-#: tui/screens/browser.py:2258
+#: tui/screens/browser.py:2295
 #, python-brace-format
 msgid "Recursive scan of {folder} done: {count} file to encode. {key} on the folder opens its dry run."
 msgid_plural "Recursive scan of {folder} done: {count} files to encode. {key} on the folder opens their dry run."
 msgstr[0] ""
 msgstr[1] ""
 
-#: tui/screens/browser.py:2269
+#: tui/screens/browser.py:2306
 #, python-brace-format
 msgid "Recursive scan of {folder}…"
 msgstr ""
@@ -3375,7 +3409,7 @@ msgstr ""
 #: tui/screens/options.py:131
 #: tui/screens/sync.py:208
 #: tui/screens/tracks.py:135
-#: tui/screens/youtube.py:95
+#: tui/screens/youtube.py:108
 #: tui/screens/youtube_chaine.py:125
 #: tui/widgets/profile_form.py:223
 msgid "Next field"
@@ -3601,7 +3635,7 @@ msgid "DV"
 msgstr ""
 
 #: tui/screens/dryrun.py:100
-#: tui/screens/youtube.py:87
+#: tui/screens/youtube.py:100
 #: tui/screens/youtube_chaine.py:140
 msgid "Resolution"
 msgstr ""
@@ -4103,7 +4137,7 @@ msgstr ""
 
 #: tui/screens/opensubtitles.py:67
 #: tui/screens/opensubtitles.py:89
-#: tui/screens/youtube.py:91
+#: tui/screens/youtube.py:104
 #: tui/screens/youtube_chaine.py:121
 msgid "Download"
 msgstr ""
@@ -4146,7 +4180,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: tui/screens/opensubtitles.py:161
-#: tui/screens/youtube.py:210
+#: tui/screens/youtube.py:279
 msgid "Downloading…"
 msgstr ""
 
@@ -5437,7 +5471,7 @@ msgid "Video"
 msgstr ""
 
 #: tui/screens/tracks.py:81
-#: tui/screens/youtube.py:89
+#: tui/screens/youtube.py:102
 #: tui/screens/youtube_chaine.py:118
 msgid "Subtitles"
 msgstr ""
@@ -5819,41 +5853,54 @@ msgstr ""
 msgid "The operation produced no file. Go back to the previous step."
 msgstr ""
 
-#: tui/screens/youtube.py:81
+#: tui/screens/youtube.py:91
 msgid "Download from YouTube"
-msgstr ""
-
-#: tui/screens/youtube.py:83
-#, python-brace-format
-msgid "Paste the address of a video or of a channel, then press {key}."
 msgstr ""
 
 #: tui/screens/youtube.py:93
 #, python-brace-format
+msgid "Paste the address of a video or of a channel, then press {key}."
+msgstr ""
+
+#: tui/screens/youtube.py:96
+msgid "End (optional): address or time"
+msgstr ""
+
+#: tui/screens/youtube.py:106
+#, python-brace-format
 msgid "Saved to {folder}"
 msgstr ""
 
-#: tui/screens/youtube.py:120
-#: tui/screens/youtube.py:200
+#: tui/screens/youtube.py:138
+#: tui/screens/youtube.py:266
 msgid "yt-dlp or Deno is missing: restart IRIS ENCODE and accept their installation."
 msgstr ""
 
-#: tui/screens/youtube.py:136
+#: tui/screens/youtube.py:157
 msgid "Reading the video page…"
 msgstr ""
 
 #. after one subtitle track's language and name: made by YouTube's speech recognition.
-#: tui/screens/youtube.py:166
+#: tui/screens/youtube.py:187
 #: tui/screens/youtube_chaine.py:301
 msgid "(auto-generated)"
 msgstr ""
 
-#: tui/screens/youtube.py:172
+#: tui/screens/youtube.py:193
 msgid "No AAC audio for this video: the best available audio will be downloaded."
 msgstr ""
 
-#: tui/screens/youtube.py:175
+#: tui/screens/youtube.py:196
 msgid "Choose the resolution and the subtitles, then Download."
+msgstr ""
+
+#: tui/screens/youtube.py:228
+#, python-brace-format
+msgid "Section: {start} → {end} ({length})"
+msgstr ""
+
+#: tui/screens/youtube.py:232
+msgid "May start a few seconds early, without sound."
 msgstr ""
 
 #: tui/screens/youtube_chaine.py:80

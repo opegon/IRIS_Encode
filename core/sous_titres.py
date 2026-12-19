@@ -92,6 +92,34 @@ def combler_srt(texte: str) -> tuple[str, int]:
     return "\n\n".join(blocs) + "\n", len(instants)
 
 
+def couper_srt(texte: str, debut: float, fin: float, ecart: float) -> str:
+    """Les répliques du passage `debut`-`fin`, rognées à ses bornes et placées
+    dans un fichier où `debut` tombe à `ecart` secondes. "" s'il n'en reste
+    aucune.
+
+    Lu d'un horodatage au suivant, et non par blocs (`_repliques`) : les
+    sous-titres automatiques de YouTube ont une ligne vide entre l'horodatage
+    et le texte."""
+    blocs = []
+    temps_lus = list(_TEMPS.finditer(texte))
+    for rang, lu in enumerate(temps_lus):
+        derniere = rang + 1 == len(temps_lus)
+        suite = texte[lu.end():None if derniere else temps_lus[rang + 1].start()]
+        # Avant la première ligne : des coordonnées d'affichage, parfois.
+        lignes = [lg.strip() for lg in suite.splitlines()[1:] if lg.strip()]
+        if not derniere:
+            lignes = lignes[:-1]          # le numéro de la réplique suivante
+        contenu = "\n".join(lignes)
+        t_deb = max(_secondes(*lu.groups()[:4]), debut)
+        t_fin = min(_secondes(*lu.groups()[4:]), fin)
+        if t_fin <= t_deb or not contenu:
+            continue
+        temps = " --> ".join(_horodatage(inst - debut + ecart)
+                             for inst in (t_deb, t_fin))
+        blocs.append(f"{len(blocs) + 1}\n{temps}\n{contenu}")
+    return "\n\n".join(blocs) + "\n" if blocs else ""
+
+
 # ─── WebVTT que ffmpeg ne lit pas ─────────────────────────────────────────────
 #
 # mkvmerge (au moins depuis v85) range un WebVTT sous le code Matroska

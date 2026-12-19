@@ -48,7 +48,8 @@ def test_un_lecteur_qui_lève_n_empêche_pas_de_lister_les_autres(monkeypatch):
         raise OSError(1005, "The volume does not contain a recognized file system")
     monkeypatch.setattr(Path, "exists", exists)
     monkeypatch.setattr(file_tree.sys, "platform", "win32")
-    monkeypatch.setattr(file_tree.os.path, "isdir", lambda p: p in ("C:\\", "D:\\"))
+    monkeypatch.setattr(file_tree, "est_reseau", lambda p: False)
+    monkeypatch.setattr(file_tree.os.path, "isdir", lambda p: str(p) in ("C:\\", "D:\\"))
     assert [str(v) for v in file_tree.list_volumes()] == ["C:\\", "D:\\"]
 
 

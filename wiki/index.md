@@ -1,6 +1,6 @@
 ---
 type: index
-maj: 2026-12-15
+maj: 2026-12-19
 ---
 
 # Index du wiki IRIS ENCODE
@@ -86,6 +86,8 @@ ingestion. Conventions et opérations : [[SCHEMA]]. Historique : [[log]].
 | [[source-2026-12-12-cadence-fausse]] | Une cadence déclarée fausse divise le débit et multiplie les images d'un flux brut ; vérifiée sur les horodatages et imposée par `-r` (IE-209) |
 | [[source-2026-12-09-sous-titre-long]] | Un sous-titre qui finit après l'image allonge le conteneur ; la sortie MP4, qui ne le compte pas, passait pour écourtée et était effacée |
 | [[source-2026-12-15-sous-titre-long-sans-duration]] | Release sans étiquette `DURATION` : la durée du conteneur, allongée par un sous-titre, restait attendue et la sortie MP4 était encore effacée ; fin des paquets mesurée (IE-215) |
+| [[source-2026-12-19-passage-youtube]] | Passage d'une vidéo YouTube : coupe sans réencodage, sous-titres non coupés, enfants de yt-dlp |
+| [[source-2026-12-19-read-intervals]] | ffprobe : une longueur relative se compte depuis l'image clé, la fin du fichier manquait |
 | [[source-2026-11-13-transcodekiller]] | Sortie IRIS « qui plante » dans Chrome : remux HLS (E-AC3 non lu) tué par le greffon TranscodeKiller du serveur, ffmpeg sans erreur |
 | [[source-2026-11-13-sous-titres-81]] | Les deux relevés de la revue rejoués en ffmpeg 8.1.2 : `-c:s:N srt` pour un `mov_text` vers MKV, UTF-16 à BOM lu seul ; mkvmerge non concerné |
 | [[source-2026-10-04-localisation]] | Audit de localisation et décisions de l'utilisateur : politique de traduction, glossaire |
@@ -150,4 +152,6 @@ ingestion. Conventions et opérations : [[SCHEMA]]. Historique : [[log]].
 | [[2026-12-12-cadence-fausse-correctif]] | Même fichier dans la chaîne d'IRIS : 144k puis 1 086k pour 1 000k ; flux brut à huit fois trop d'images ; relevé des cadences sur 135 fichiers |
 | [[2026-12-09-sous-titre-plus-long-que-l-image]] | Trois épisodes à sous-titre plus long que l'image : durées des pistes, remux MP4, verdict du contrôle de sortie avant et après IE-211 |
 | [[2026-12-15-debit-video-duree-image]] | Genius S01E10 : débit vidéo déduit du conteneur (8 733k), repris sur la durée de l'image (9 448k), somme des paquets (9 446k) |
+| [[2026-12-19-passage-youtube]] | yt-dlp 2026.10.26 sur une vraie vidéo : `--download-sections`, SRT automatiques, arrêt |
+| [[2026-12-19-read-intervals-image-cle]] | Trois formes de `-read_intervals` sur Ed, Edd n Eddy S01E25 |
 | [[2026-12-15-sous-titre-long-sans-duration]] | Genius S01E10 sans `DURATION` : derniers paquets, encodage complet, verdict du contrôle avant et après IE-215, reproduction par mkvmerge depuis un MP4 |

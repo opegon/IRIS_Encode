@@ -1,9 +1,10 @@
 ---
 type: entite
 categorie: outil
-maj: 2026-11-10
+maj: 2026-12-19
 sources:
   - "[[source-2026-11-08-yt-dlp-ejs]]"
+  - "[[source-2026-12-19-passage-youtube]]"
   - "[[source-spec]]"
 ---
 
@@ -23,6 +24,9 @@ YouTube pour l'encoder (v0.9.1.31, IE-180). Posé avec Deno dans `bin/yt-dlp/`
 - YouTube change souvent ce que yt-dlp doit contourner : une version ancienne
   cesse de fonctionner. D'où la mise à jour suivie plutôt qu'épinglée.
   *(supposé, d'après le rythme des releases)*
+- La 2026.10.26 échoue sur un défi « n » d'une vraie page ; les formats
+  jusqu'en 2160p se téléchargent quand même. La 2026.12.12 le résout.
+  *(mesuré le 2026-12-19)*
 
 ## Formats de YouTube
 
@@ -31,10 +35,11 @@ YouTube pour l'encoder (v0.9.1.31, IE-180). Posé avec Deno dans `bin/yt-dlp/`
   IE-180 ; non revérifié)*
 - Un film en 2,39:1 publié en « 2160p » a une image de 3840 × 1608 : le palier
   se lit dans la note du format (`format_note`, « 2160p60 HDR »), pas dans la
-  hauteur. *(supposé ; IRIS s'appuie dessus, à confirmer sur une vraie page)*
+  hauteur. *(mesuré le 2026-12-19 pour la forme de la note, « 2160p60 » ; le cas
+  2,39:1 reste supposé)* Les formats m3u8 n'ont pas de note.
 - Les sous-titres automatiques sont proposés traduits dans une centaine de
   langues ; la transcription d'origine porte la clé `<langue>-orig`.
-  *(supposé ; même remarque)*
+  *(clé `en-orig` mesurée le 2026-12-19)*
 
 ## Options utiles
 
@@ -43,6 +48,29 @@ YouTube pour l'encoder (v0.9.1.31, IE-180). Posé avec Deno dans `bin/yt-dlp/`
 - `--print after_move:<gabarit>` rend yt-dlp silencieux : `--progress` garde
   la progression. *(documenté)*
 - `--no-config` : ignorer une configuration personnelle.
+
+## Passage d'une vidéo (IE-218, v0.9.3.40)
+
+*Mesuré le 2026-12-19, yt-dlp 2026.10.26.*
+
+- `--download-sections "*93-103"` ne télécharge que le passage, par ffmpeg, sans
+  réencoder. L'image part de l'image clé précédente (1,2 à 1,7 s plus tôt) ; le
+  son, de l'instant demandé : l'écart se lit entre les premiers paquets.
+- Les sous-titres ne sont **pas** coupés : intégrés, ils gardent les temps de la
+  vidéo entière et allongent la durée du fichier.
+- `--force-keyframes-at-cuts` coupe juste, mais réencode en H.264 et Vorbis.
+- Aucune progression entre 0 et 100 %.
+- La page désigne un serveur au hasard ; l'un d'eux ne répondait pas (environ un
+  essai sur trois), et ffmpeg l'attend sans fin, `-rw_timeout` compris. Relancer
+  yt-dlp en désigne un autre. Code ffmpeg 3436169992 : HTTP 403.
+- Un SRT tiré des sous-titres automatiques a une ligne vide entre l'horodatage
+  et le texte : un découpage par blocs perd le texte.
+
+## Arrêt
+
+- `yt-dlp.exe` relance un second processus, parent de ffmpeg : tuer le premier
+  laisse les autres télécharger et le tube ouvert. `taskkill /T /F` arrête tout.
+  *(mesuré le 2026-12-19)*
 
 ## Liste d'une chaîne (IE-181, v0.9.2.5)
 

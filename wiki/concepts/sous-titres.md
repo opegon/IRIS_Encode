@@ -1,7 +1,8 @@
 ---
 type: concept
-maj: 2026-12-15
+maj: 2026-12-20
 sources:
+  - "[[source-2026-12-20-sortie-mkv-sous-titre-long]]"
   - "[[source-2026-12-15-sous-titre-long-sans-duration]]"
   - "[[source-2026-12-09-sous-titre-long]]"
   - "[[source-2026-12-05-transcodage-gpu]]"
@@ -216,6 +217,11 @@ Genius S01E10 (CiELOS) : image et son à 3 004 s, sous-titre français à
 3 216 s, conteneur à 3 219 s *(mesuré,
 [[source-2026-12-15-sous-titre-long-sans-duration]])*. IRIS lit alors la fin
 des derniers paquets d'image et de son (v0.9.3.37, IE-215).
+
+**Une sortie MKV s'allonge comme la source** : trois épisodes de Steven
+Universe, image et son à 663, 661 et 655 s, conteneur recopié à 677, 690 et
+690 s *(mesuré, [[source-2026-12-20-sortie-mkv-sous-titre-long]])*. Les deux
+durées comparées se prennent donc sur l'image et le son (v0.9.3.44, IE-223).
 
 ## Langues
 

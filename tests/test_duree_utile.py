@@ -14,6 +14,7 @@ import subprocess
 import pytest
 
 from core import scanner
+from core.encoder import defaut_sortie
 from tests.outils_reels import outil
 
 _FFMPEG, _FFPROBE, _MKVMERGE = outil("ffmpeg"), outil("ffprobe"), outil("mkvmerge")
@@ -141,3 +142,40 @@ def test_la_fin_se_mesure_malgré_des_images_clés_espacées(tmp_path, monkeypat
 
     info = scanner.scan(source)
     assert info.duration == pytest.approx(100.0, abs=0.2), info.duration
+
+
+def _sortie_mkv(tmp_path, *options: str):
+    """Un MKV : image et son de 6 s, sous-titre jusqu'à 102 s."""
+    av = tmp_path / "av.mp4"
+    subprocess.run([str(_FFMPEG), "-v", "error", "-f", "lavfi", "-i",
+                    "testsrc2=size=160x120:rate=25:duration=6",
+                    "-f", "lavfi", "-i", "sine=duration=6",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac",
+                    str(av)], check=True, stdin=subprocess.DEVNULL)
+    srt = tmp_path / "fr.srt"
+    srt.write_text("1\n00:00:01,000 --> 00:00:02,000\nDébut\n\n"
+                   "2\n00:01:40,000 --> 00:01:42,000\nFin\n\n", encoding="utf-8")
+    sortie = tmp_path / "Episode_x26x.mkv"
+    subprocess.run([str(_MKVMERGE), "-q", *options, "-o", str(sortie),
+                    str(av), str(srt)], check=True, stdin=subprocess.DEVNULL)
+    return sortie
+
+
+@outils
+@pytest.mark.parametrize("options", [(), ("--disable-track-statistics-tags",)])
+def test_une_sortie_mkv_à_long_sous_titre_est_complète(
+        tmp_path, monkeypatch, options):
+    """IE-223 : Steven Universe S01E04, image et son de 663 s, sous-titre à
+    677 s. La durée attendue ne comptait plus le sous-titre, celle de la
+    sortie si : « la sortie dure 677 s au lieu de 663 s », et elle était
+    effacée."""
+    monkeypatch.setattr(scanner, "_ffprobe_path", str(_FFPROBE))
+    assert defaut_sortie(_sortie_mkv(tmp_path, *options), 6.0) == ""
+
+
+@outils
+def test_un_long_sous_titre_ne_cache_pas_une_sortie_écourtée(
+        tmp_path, monkeypatch):
+    """IE-223 : image et son arrêtés à 6 s sur 100, sous-titre entier."""
+    monkeypatch.setattr(scanner, "_ffprobe_path", str(_FFPROBE))
+    assert defaut_sortie(_sortie_mkv(tmp_path), 100.0) != ""

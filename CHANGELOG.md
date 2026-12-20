@@ -1,5 +1,22 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.44] — 2026-12-20
+
+### Correction : une sortie MKV à long sous-titre jugée incomplète (IE-223)
+
+- **Constat** : trois épisodes de Steven Universe (sous-titre ASS finissant 14 à
+  35 s après l'image) échouent en fin d'encodage : « la sortie dure 677 s au lieu
+  de 663 s ». La sortie était complète, et elle était effacée.
+- **Cause** : depuis IE-211, la durée attendue est celle de l'image et du son ;
+  celle de la sortie restait celle du conteneur, qu'un sous-titre allonge en MKV.
+  Les corrections précédentes visaient des sorties MP4, qui l'ignorent.
+- **Correction** (`encoder.defaut_sortie`) : la sortie se mesure comme la source,
+  par `scanner._duree_image_et_son`.
+- **Effet inverse, corrigé du même coup** : une sortie réellement écourtée, dont
+  le sous-titre était entier, passait pour complète ; la source pouvait alors être
+  supprimée.
+- Tests : `tests/test_duree_utile.py`. Spec § 14.7.
+
 ## [v0.9.3.43] — 2026-12-20
 
 ### Correction : un passage YouTube commençait sans son (IE-222)

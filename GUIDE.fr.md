@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'utilisation
 
-**Version** : 0.9.3.43
+**Version** : 0.9.3.44
 **Date** : 2026-12-20
 
 *[English version: GUIDE.md](GUIDE.md)*

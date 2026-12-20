@@ -941,3 +941,12 @@ L'image part de l'image clé, le son du début demandé : 3,0 et 4,7 s de silenc
 sur la vidéo signalée. IE-222 livré en v0.9.3.43. Relevé :
 [[2026-12-20-passage-youtube-son]] ; source :
 [[source-2026-12-20-passage-youtube-son]] ; page mise à jour : [[yt-dlp]].
+
+## [2026-12-20] ingest | Sortie MKV allongée par un sous-titre
+
+Trois épisodes de Steven Universe jugés « incomplets » après un encodage
+complet : la durée attendue ne comptait pas le sous-titre, celle de la sortie MKV
+si. IE-223 livré en v0.9.3.44. Relevé :
+[[2026-12-20-sortie-mkv-sous-titre-long]] ; source :
+[[source-2026-12-20-sortie-mkv-sous-titre-long]] ; pages mises à jour :
+[[sous-titres]], [[pieges-et-lecons]].

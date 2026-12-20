@@ -666,12 +666,14 @@ def defaut_sortie(sortie: Path, duree_attendue: float) -> str:
     Le code de retour ne suffit pas : ffmpeg peut rendre 0 sans avoir rien
     écrit, ou s'arrêter en route. La source n'est supprimée qu'une fois ce
     contrôle passé (CR-127) — absente, vide ou écourtée, la sortie ne la
-    remplace pas. La tolérance de durée est celle du collage. Une durée
+    remplace pas. La tolérance de durée est celle du collage, et la durée celle
+    de l'image et du son, comme pour la source : un sous-titre plus long
+    allonge un MKV (IE-223). Une durée
     illisible ne fait pas échouer : ce contrôle-là est un filet. Un fichier
     que ffprobe refuse, si : il ne se lira nulle part (IE-205).
     """
     from .joiner import derive_duree
-    from .scanner import _ffprobe_json
+    from .scanner import _duree_image_et_son, _ffprobe_json
 
     try:
         taille = sortie.stat().st_size
@@ -680,7 +682,7 @@ def defaut_sortie(sortie: Path, duree_attendue: float) -> str:
     if taille == 0:
         return _("the output file is empty")
     try:
-        data = _ffprobe_json(["-show_format", str(sortie)])
+        data = _ffprobe_json(["-show_streams", "-show_format", str(sortie)])
     except RuntimeError as e:
         # ffprobe a répondu, et refuse le fichier : une sortie que rien ne
         # lit passait pour réussie, et la source était supprimée (IE-205).
@@ -691,7 +693,10 @@ def defaut_sortie(sortie: Path, duree_attendue: float) -> str:
     if duree_attendue <= 0:
         return ""
     obtenue = _duree_secondes((data.get("format") or {}).get("duration"))
-    if obtenue is None or derive_duree(duree_attendue, obtenue) is None:
+    if obtenue is None:
+        return ""
+    obtenue = _duree_image_et_son(data.get("streams") or [], obtenue, sortie)
+    if derive_duree(duree_attendue, obtenue) is None:
         return ""
     return _("the output lasts {got:.0f} s, {expected:.0f} s expected: it is "
              "incomplete").format(got=obtenue, expected=duree_attendue)

@@ -1,7 +1,8 @@
 ---
 type: synthese
-maj: 2026-12-15
+maj: 2026-12-20
 sources:
+  - "[[source-2026-12-20-sortie-mkv-sous-titre-long]]"
   - "[[source-2026-12-15-sous-titre-long-sans-duration]]"
   - "[[source-2026-12-09-sous-titre-long]]"
   - "[[source-2026-10-29-fichier-colle]]"
@@ -72,6 +73,7 @@ une ligne de moins dans une liste.
 | Sous-titre forcé affiché dès les premières images (MP4) | silence de plus de 2 147 s dans une piste `mov_text` *(mesuré, v0.8.9.62)* | [[sous-titres#Long silence en MP4|Sous-titres]] |
 | Sortie MP4 complète effacée, « en erreur », rien au journal (v0.9.3.29) | durée attendue prise au conteneur, allongée par un sous-titre qui finit après l'image ; le MP4 ne compte que l'image et le son *(mesuré, IE-211)* | [[sous-titres#Sous-titre plus long que l'image|Sous-titres]] |
 | Même symptôme après IE-211 (v0.9.3.36), sur une release sans étiquette `DURATION` | la durée de l'image se lisait seulement dans ces étiquettes ; sans elles, la durée du conteneur restait. Un correctif éprouvé sur des fichiers qui portaient tous une métadonnée ne couvre pas ceux qui n'en ont pas : mesurer quand rien ne se lit *(mesuré, IE-215)* | [[sous-titres#Sous-titre plus long que l'image|Sous-titres]] |
+| Sortie MKV complète effacée, « dure 677 s au lieu de 663 s » (v0.9.3.43) | IE-211 avait corrigé la durée attendue, pas celle de la sortie : en MKV, le sous-titre l'allonge. Changer la mesure d'un côté d'une comparaison oblige à changer l'autre *(mesuré, IE-223)* | [[sous-titres#Sous-titre plus long que l'image|Sous-titres]] |
 | Débit obtenu très inférieur à la cible (1/8), image dégradée | cadence déclarée fausse, sur laquelle l'encodeur répartit son débit *(mesuré, IE-209)* | [[codecs-video#La cadence déclarée fixe le budget par image|Codecs vidéo]] |
 | Sous-titres affichés d'office | drapeau par défaut posé par mkvmerge | [[sous-titres|Sous-titres]] |
 | L'interface perd des frappes | sous-processus héritant du `stdin` du terminal | [[sous-processus]] |

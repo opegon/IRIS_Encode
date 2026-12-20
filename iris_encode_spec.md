@@ -1,6 +1,6 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.44 — document de référence courant
+**Version** : 0.9.3.45 — document de référence courant
 **Date** : 2026-12-20
 **Statut** : stable
 
@@ -5015,6 +5015,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
 | 0.9.3.39 | 2026-12-16 | **Un ffmpeg mort sans message dit son code** (§ 14, IE-217) : `encoder.arret_muet` nomme un plantage Windows (NTSTATUS en hexadécimal) ou un arrêt sur une ligne de progression, à l'écran et au journal ; la cause n'était que la dernière progression (Berlin Station sur le portable) · `tests/test_capacites.py` |
 | 0.9.3.40 | 2026-12-19 | **Un passage d'une vidéo YouTube** (§ 9.9.0, IE-218) : champ Fin de `YouTubeScreen`, `youtube.lire_passage`, `--download-sections` sans réencodage, sous-titres recalés par `core/passage.py` · `Échap` arrête aussi les enfants de yt-dlp · `tests/test_youtube_passage.py`, `tests/test_passage_sous_titres.py`, `tests/test_youtube_passage_ecran.py` |
+| 0.9.3.45 | 2026-12-20 | **Arbre de décision relevé sur la v0.9.3.44** : pièce 10 (contrôle de la sortie, IE-223 ; ffmpeg muet, IE-217), renvois de ligne · `outils/arbre_decision.py` · aucun changement de l'application |
 | 0.9.3.44 | 2026-12-20 | **La durée de la sortie ne compte plus les sous-titres** (§ 14.7, IE-223) : `encoder.defaut_sortie` la mesure par `scanner._duree_image_et_son`, comme celle de la source ; un MKV complet à long sous-titre était effacé, un MKV écourté pouvait passer · `tests/test_duree_utile.py` |
 | 0.9.3.43 | 2026-12-20 | **Un passage YouTube commence avec son son** (§ 9.9.0, IE-222) : `passage.caler_sur_l_image`, une sonde d'une seconde situe l'image clé · `tests/test_youtube_passage_ecran.py`, `tests/test_passage_sous_titres.py` |
 | 0.9.3.42 | 2026-12-19 | **Un lecteur réseau muet ne retient plus la liste des volumes** (§ 14, IE-221) : `file_tree.est_reseau`, `BrowserScreen._mesurer_reseau` · `tests/test_lecteurs_muets.py` |

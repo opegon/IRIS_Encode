@@ -44,7 +44,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 
 # Version du code sur laquelle le contenu des pièces a été relevé et vérifié.
-RELEVE = "0.9.3.38"
+RELEVE = "0.9.3.44"
 
 # Corps minimal accepté pour le texte d'un diagramme, une fois mis à l'échelle.
 CORPS_MIN_PT = 7.5
@@ -200,7 +200,7 @@ flowchart TD
        "Une piste dont le débit reste introuvable ne retire rien : le résultat penche vers le réencodage.",
        "Cadence et langues : deux contrôles indépendants. Un MKV annonçant 200 i/s pour 25 sortait à 1/8 du débit demandé (IE-209).",
        "En-tête HEVC sans paramètres (extradata ≤ 23 octets) : fréquent sur les WEB-DL issus de hev1, les paramètres n'étant que dans le flux. Recopié tel quel en MP4 hvc1, il donnait un fichier illisible (IE-205)."],
-      "core/scanner.py (_video_bitrate, :914 _cadence_mesuree, _codec_annexe_b, _completer_langues, _reconnaitre_webvtt_brut, _hdr10_metadata, :1190 parametres_hors_entete)")
+      "core/scanner.py (_video_bitrate, :918 _cadence_mesuree, _codec_annexe_b, _completer_langues, _reconnaitre_webvtt_brut, _hdr10_metadata, :1194 parametres_hors_entete)")
 
 piece("Entrée et analyse", "3.3", "port",
       "Les sources SD sont mesurées : proportion d'image et entrelacement",
@@ -404,7 +404,7 @@ flowchart TD
        "Le secours lit la même piste source ; son titre est corrigé (« FR E-AC3 5.1 Atmos » → « FR AAC 2.0 »).",
        "Une piste audio externe marquée par défaut garde la priorité. Les pistes greffées ne reçoivent pas de secours.",
        "Clé absente d'un profil : pas de secours. Les profils livrés l'activent."],
-      "core/decision.py:1640 _poser_secours_aac · :1618 sorties_audio · core/encoder.py:757 drapeaux_secours")
+      "core/decision.py:1640 _poser_secours_aac · :1618 sorties_audio · core/encoder.py:782 drapeaux_secours")
 
 # ── 6. Sous-titres, remux, conteneur ──────────────────────────────────────────
 piece("Sous-titres, remux et conteneur", "6.1", "port",
@@ -573,7 +573,7 @@ flowchart TD
 """,
       ["Avant le lot, les sorties qui iraient dans un dossier en lecture seule sont signalées (sorties_bloquees), et les noms figés (resoudre_sorties).",
        "Une exception imprévue met le fichier en échec, libère ses intermédiaires et laisse le lot continuer."],
-      "tui/screens/run.py:640 _encoder_suivant · :66 _a_muxer · :2054 _remux_titre · :2125 _extraire_dvd")
+      "tui/screens/run.py:650 _encoder_suivant · :67 _a_muxer · :2065 _remux_titre · :2136 _extraire_dvd")
 
 piece("Exécution", "8.2", "port",
       "Avant ffmpeg, quatre préparations contournent des défauts mesurés des outils",
@@ -603,7 +603,7 @@ flowchart TD
       ["Mux préalable : ffmpeg ne sait pas étirer une piste greffée ; mkvmerge la greffe dans un intermédiaire, que ffmpeg encode ensuite.",
        "Passe audio séparée : une même invocation qui décode un audio sans perte et mappe un sous-titre au premier repère tardif perdait la piste, code de retour nul.",
        "Porteur Matroska : le muxeur MP4 de ffmpeg écrase les temps d'un sous-titre texte après un silence de plus de 2³¹ µs."],
-      "tui/screens/run.py:718-749 · :2177 _premux · :963 _audio_prepass · :1054 _porter_sous_titres · :1205 _sous_titres_refaits")
+      "tui/screens/run.py:725-759 · :2188 _premux · :968 _audio_prepass · :1059 _porter_sous_titres · :1210 _sous_titres_refaits")
 
 piece("Exécution", "8.3", "port",
       "Une chaîne tout-carte qui bute en cours de fichier est relancée une fois au processeur",
@@ -627,7 +627,7 @@ flowchart TD
       ["« Commande refusée » : sortie identique à la source, ou encodeur que le sondage du lancement a déjà refusé (la cause du sondage est affichée au lieu de l'erreur ffmpeg).",
        "Relance hors puce : un fichier fait de deux encodages collés change de paramètres en route ; les filtres sur la carte ne savent pas se reconstruire (« Error reinitializing filters »).",
        "Pas de relance si le fichier a été passé (S) ou le lot arrêté."],
-      "tui/screens/run.py:751-833 · core/encoder.py:546 relancer_hors_puce")
+      "tui/screens/run.py:761-837 · core/encoder.py:566 relancer_hors_puce")
 
 piece("Exécution", "8.4", "land",
       "Les chemins Dolby Vision passent par dovi_tool et mkvmerge plutôt que par build_command",
@@ -661,7 +661,7 @@ flowchart TB
        "ENCODE_DV exige une base HDR10 et une définition inchangée : le RPU décrit un cadrage image par image.",
        "Cadence déclarée fausse (pièce 3.2) : -r à l'étape 3, sinon le flux brut sort avec trop d'images pour le RPU ; mkvmerge reçoit la même cadence (IE-209).",
        "Le retrait vers MP4 étiquette hvc1 sans risque d'en-tête vide : le filtre dovi_rpu réécrit l'en-tête HEVC depuis les paramètres du flux (IE-205, mesuré)."],
-      "tui/screens/run.py:1421 _strip_dv · :1702 _encode_dv · core/dovi.py")
+      "tui/screens/run.py:1426 _strip_dv · :1707 _encode_dv · core/dovi.py")
 
 # ── 9. Commande ffmpeg ────────────────────────────────────────────────────────
 piece("Commande ffmpeg", "9", "port",
@@ -700,7 +700,7 @@ flowchart TD
        "Tone mapping SDR sur la carte : ffmpeg à libplacebo présent, accepté par le pilote au lancement (dovi.ffmpeg_dv_pret) et essai Vulkan réussi (une fois par session, dovi.vulkan_ok) ; sinon Hable au processeur. RPU appliqué pour une source DV. Après tout tone mapping, sidedata retire écran de mastering et MaxCLL, que ffmpeg faisait suivre.",
        "-r impose la cadence mesurée quand celle du fichier est fausse (pièce 3.2, IE-209).",
        "hevc_mp4toannexb sur une copie : sans lui, le muxeur MP4 écrit un en-tête hvcC vide, code de retour nul (IE-205)."],
-      "core/encoder.py:1173 build_command · :162 filtre_tonemap_sdr · cadence_imposee · :1672 hevc_mp4toannexb · core/dovi.py vulkan_ok, ffmpeg_dv_pret · filtre_tout_puce · regle_debit · _hdr10_quality")
+      "core/encoder.py:1198 build_command · :162 filtre_tonemap_sdr · cadence_imposee · :1697 hevc_mp4toannexb · core/dovi.py vulkan_ok, ffmpeg_dv_pret · filtre_tout_puce · regle_debit · _hdr10_quality")
 
 # ── 10. Contrôle ──────────────────────────────────────────────────────────────
 piece("Contrôle et fin", "10", "port",
@@ -732,10 +732,10 @@ flowchart TD
 """,
       ["ffmpeg peut rendre un code nul avec une piste audio amputée : le contrôle relit la sortie.",
        "Une sortie que ffprobe refuse d'ouvrir est un échec et la source reste (IE-205) ; un ffprobe absent ou une durée illisible ne font pas échouer.",
-       "Durée attendue : la plus longue piste vidéo ou audio, jamais au-delà du conteneur, qu'un sous-titre finissant après l'image allonge (IE-211) ; sans durée de piste lisible, la fin des derniers paquets mesurée (IE-215).",
+       "Durées de la source et de la sortie : celle de l'image et du son, pas du conteneur qu'un sous-titre allonge (IE-211, IE-223) ; sans durée de piste, fin des derniers paquets (IE-215). ffmpeg muet : son code de retour (IE-217).",
        "Suppression choisie : X à l'accueil pour la session (confirmée, jamais écrite), ou le choix par fichier de l'écran Pistes, qui l'emporte.",
        "Les intermédiaires (audio à part, porteur, chapitres, SRT refaits, mux préalable) sont effacés dans tous les cas ; les pistes recalées seulement après un succès."],
-      "tui/screens/run.py:833-893 · :915 _supprimer_source · :896 _audio_vide · core/encoder.py:643 defaut_sortie · core/scanner.py:840 _duree_image_et_son · :878 _fin_image_et_son")
+      "tui/screens/run.py:838-898 · :920 _supprimer_source · :901 _audio_vide · core/encoder.py:663 defaut_sortie · :509 arret_muet · core/scanner.py:840 _duree_image_et_son · :878 _fin_image_et_son")
 
 
 # ── Vue d'ensemble A3 (--a3) ──────────────────────────────────────────────────

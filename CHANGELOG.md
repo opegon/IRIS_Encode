@@ -1,5 +1,15 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.45] — 2026-12-20
+
+### Arbre de décision relevé sur la v0.9.3.44
+
+- `IRIS_Encode_arbre_de_decision_v0.9.3.44.pdf` et sa vue A3 remplacent ceux de
+  la v0.9.3.38. Pièce 10 : la sortie se mesure comme la source (IE-223), et un
+  ffmpeg mort sans message donne son code de retour (IE-217). Renvois de ligne
+  repris sur le code ; schémas inchangés.
+- Aucun changement de l'application.
+
 ## [v0.9.3.44] — 2026-12-20
 
 ### Correction : une sortie MKV à long sous-titre jugée incomplète (IE-223)

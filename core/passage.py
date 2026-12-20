@@ -1,14 +1,19 @@
 """
-core/passage.py — Les sous-titres d'un passage de vidéo YouTube (IE-218).
+core/passage.py — Le début et les sous-titres d'un passage de vidéo YouTube
+(IE-218, IE-222).
+
+Sans réencodage, l'image part de l'image clé qui précède le début demandé, et le
+son du début lui-même : jusqu'à 5 s d'image muette (mesuré le 2026-12-20). Une
+seconde téléchargée d'abord situe cette image clé ; demandé à partir d'elle, le
+passage a son et image ensemble.
 
 yt-dlp coupe l'image et le son d'un passage, pas ses sous-titres : intégrés par
 lui, ils gardent les temps de la vidéo entière, et le fichier en annonce la
 durée (mesuré le 2026-12-19, yt-dlp 2026.10.26). Il les pose donc à côté du
 MKV, en SRT ; ils sont coupés, recalés, puis ajoutés ici sans réencodage.
 
-Le recalage se lit dans le fichier : l'image part de l'image clé qui précède le
-début demandé, le son du début lui-même. L'avance de l'image est l'écart entre
-leurs premiers paquets.
+Le recalage se lit dans le fichier : l'avance de l'image est l'écart entre le
+premier paquet du son et celui de l'image.
 """
 from __future__ import annotations
 
@@ -16,12 +21,18 @@ import os
 import subprocess
 from pathlib import Path
 
-from .i18n import N_, ErreurAffichable
+from .i18n import N_, ErreurAffichable, texte_erreur
 from .muxer import guess_language
 from .sous_titres import couper_srt
 from .youtube import Passage, SousTitre
 
 _DELAI_S = 300
+
+# Ce qu'on télécharge pour situer l'image clé.
+SONDE_S = 1.0
+# L'écart se mesure à un paquet audio près (23 ms en AAC à 44,1 kHz). Demandée un
+# rien trop tôt, la coupe reculerait à l'image clé d'avant.
+_MARGE_S = 0.05
 
 
 def _lancer(cmd: list[str]) -> str:
@@ -30,10 +41,10 @@ def _lancer(cmd: list[str]) -> str:
         res = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True,
                              encoding="utf-8", errors="replace", timeout=_DELAI_S)
     except (OSError, subprocess.TimeoutExpired) as err:
-        raise ErreurAffichable(N_("Subtitles not added: {error}"), error=err)
+        raise ErreurAffichable.brute(str(err))
     if res.returncode != 0:
         lignes = res.stderr.strip().splitlines() or [str(res.returncode)]
-        raise ErreurAffichable(N_("Subtitles not added: {error}"), error=lignes[-1])
+        raise ErreurAffichable.brute(lignes[-1])
     return res.stdout
 
 
@@ -48,6 +59,13 @@ def ecart_image_son(fichier: Path, ffprobe: str) -> float:
         except (IndexError, ValueError):
             return 0.0
     return max(0.0, premier("a:0") - premier("v:0"))
+
+
+def caler_sur_l_image(passage: Passage, sonde: Path, ffprobe: str) -> Passage:
+    """Le passage, à partir de l'image clé qui précède son début. `sonde` en est
+    le début, téléchargé tel quel. Lève `ErreurAffichable`."""
+    debut = passage.debut - ecart_image_son(sonde, ffprobe) + _MARGE_S
+    return Passage(round(min(passage.debut, debut), 3), passage.fin)
 
 
 def integrer_sous_titres(fichier: Path, choisis: list[SousTitre],
@@ -87,8 +105,9 @@ def integrer_sous_titres(fichier: Path, choisis: list[SousTitre],
             cmd += ["-map", str(rang)]
         _lancer(cmd + ["-c", "copy", *etiquettes, str(tmp)])
         os.replace(tmp, fichier)
-    except OSError as err:
-        raise ErreurAffichable(N_("Subtitles not added: {error}"), error=err)
+    except (OSError, ErreurAffichable) as err:
+        raise ErreurAffichable(N_("Subtitles not added: {error}"),
+                               error=texte_erreur(err))
     finally:
         for chemin in (*poses, tmp):
             try:

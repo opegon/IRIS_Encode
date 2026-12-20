@@ -1,10 +1,11 @@
 ---
 type: entite
 categorie: outil
-maj: 2026-12-19
+maj: 2026-12-20
 sources:
   - "[[source-2026-11-08-yt-dlp-ejs]]"
   - "[[source-2026-12-19-passage-youtube]]"
+  - "[[source-2026-12-20-passage-youtube-son]]"
   - "[[source-spec]]"
 ---
 
@@ -54,8 +55,12 @@ YouTube pour l'encoder (v0.9.1.31, IE-180). Posé avec Deno dans `bin/yt-dlp/`
 *Mesuré le 2026-12-19, yt-dlp 2026.10.26.*
 
 - `--download-sections "*93-103"` ne télécharge que le passage, par ffmpeg, sans
-  réencoder. L'image part de l'image clé précédente (1,2 à 1,7 s plus tôt) ; le
-  son, de l'instant demandé : l'écart se lit entre les premiers paquets.
+  réencoder. L'image part de l'image clé précédente (1,2 à 4,7 s plus tôt) ; le
+  son, de l'instant demandé : l'écart se lit entre les premiers paquets. Il n'est
+  pas décalé, il manque au début.
+- Demander la section à partir de l'image clé donne les deux ensemble. Une
+  seconde téléchargée d'abord suffit à la situer ; ajouter 0,05 s, car l'écart se
+  mesure à un paquet audio près. *(mesuré le 2026-12-20 ; IE-222, v0.9.3.43)*
 - Les sous-titres ne sont **pas** coupés : intégrés, ils gardent les temps de la
   vidéo entière et allongent la durée du fichier.
 - `--force-keyframes-at-cuts` coupe juste, mais réencode en H.264 et Vorbis.

@@ -1,7 +1,7 @@
 # IRIS ENCODE — Guide d'utilisation
 
-**Version** : 0.9.3.42
-**Date** : 2026-12-12
+**Version** : 0.9.3.43
+**Date** : 2026-12-20
 
 *[English version: GUIDE.md](GUIDE.md)*
 
@@ -878,7 +878,7 @@ l'étape 2. Faites de même pour la fin, dans le champ **Fin**, ou tapez-y le
 temps (`1:43`). IRIS affiche le passage, `1:33 → 1:43`, et ne télécharge que
 lui. Sans temps dans la première adresse, le passage part du début ; sans fin,
 la vidéo est prise entière. L'image n'est pas réencodée : elle peut commencer
-quelques secondes plus tôt, sans son, et les sous-titres sont recalés. Le
+quelques secondes plus tôt, avec son son, et les sous-titres sont recalés. Le
 passage est dans le nom du fichier : `[1m33s-1m43s]`.
 
 **Plusieurs vidéos d'une chaîne.** Collez à l'étape 2 l'adresse d'une chaîne

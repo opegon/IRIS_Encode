@@ -1,5 +1,21 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.43] — 2026-12-20
+
+### Correction : un passage YouTube commençait sans son (IE-222)
+
+- **Constat** : un passage qui ne part pas du début de la vidéo s'ouvrait sur
+  plusieurs secondes d'image muette (3,0 s et 4,7 s sur les deux cas signalés).
+- **Cause** : sans réencodage, l'image part de l'image clé qui précède le début
+  demandé, et le son du début lui-même.
+- **Correction** (`passage.caler_sur_l_image`) : une seconde téléchargée d'abord
+  situe l'image clé ; le passage est demandé à partir d'elle, son compris. Écart
+  restant : 0,05 s. Le fichier commence toujours un peu avant le temps demandé,
+  mais avec son son ; son nom garde le passage demandé.
+- **Coût** : un téléchargement court de plus. Aucun si le passage part de 0.
+- Tests : `tests/test_youtube_passage_ecran.py`, `tests/test_passage_sous_titres.py`.
+  Spec § 9.9.0.
+
 ## [v0.9.3.42] — 2026-12-19
 
 ### Correction : un lecteur réseau muet retenait la liste des volumes (IE-221)

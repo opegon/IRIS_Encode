@@ -22,9 +22,10 @@ Une chaîne publique (IE-181) se liste sans compte : son onglet « Vidéos », l
 récentes d'abord. La liste à plat ne donne ni la définition ni la date exacte
 (seulement « il y a 3 semaines ») : chaque vidéo se lit ensuite par `analyser`.
 
-Un passage (IE-218) se télécharge sans réencodage (`--download-sections`) : le
-fichier commence à l'image clé qui précède le début demandé, le son au début
-lui-même. yt-dlp ne coupe pas les sous-titres : `core/passage.py` s'en charge.
+Un passage (IE-218) se télécharge sans réencodage (`--download-sections`) :
+l'image part de l'image clé qui précède le début demandé, le son du début
+lui-même. `core/passage.py` trouve cette image clé, d'où l'on fait partir les
+deux (IE-222), et coupe les sous-titres, que yt-dlp laisse entiers.
 """
 from __future__ import annotations
 
@@ -432,9 +433,11 @@ def nom_passage(passage: Passage) -> str:
 
 def commande(ytdlp: Path, deno: Path, ffmpeg: str, video: Video, hauteur: int,
              sous_titres: list[SousTitre], dossier: Path,
-             passage: Optional[Passage] = None) -> list[str]:
+             passage: Optional[Passage] = None,
+             telecharge: Optional[Passage] = None) -> list[str]:
     """La ligne de commande du téléchargement, de la vidéo entière ou d'un
-    passage."""
+    passage. `telecharge` : ce qui est pris en réalité, s'il diffère de
+    `passage`, qui donne son nom au fichier."""
     nom = "%(title)s [%(id)s]"
     if passage is not None:
         nom += f" [{nom_passage(passage)}]"
@@ -449,7 +452,8 @@ def commande(ytdlp: Path, deno: Path, ffmpeg: str, video: Video, hauteur: int,
         "-P", str(dossier), "-o", nom + ".%(ext)s",
     ]
     if passage is not None:
-        cmd += ["--download-sections", f"*{passage.debut}-{passage.fin}"]
+        pris = telecharge or passage
+        cmd += ["--download-sections", f"*{pris.debut}-{pris.fin}"]
     if sous_titres:
         cmd += ["--sub-langs", ",".join(re.escape(s.cle) for s in sous_titres),
                 "--convert-subs", "srt"]

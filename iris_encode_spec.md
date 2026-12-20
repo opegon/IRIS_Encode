@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.42 — document de référence courant
-**Date** : 2026-12-19
+**Version** : 0.9.3.43 — document de référence courant
+**Date** : 2026-12-20
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -2324,7 +2324,8 @@ champ après la lecture de la page compte.
 
 | Décision | Raison |
 |---|---|
-| **Sans réencodage** (`--download-sections`) | Image et son d'origine. Le fichier commence à l'image clé qui précède le début ; le son, au début demandé. La coupe exacte de yt-dlp réencode en H.264 et Vorbis |
+| **Sans réencodage** (`--download-sections`) | Image et son d'origine. Le fichier commence à l'image clé qui précède le début. La coupe exacte de yt-dlp réencode en H.264 et Vorbis |
+| **Départ à l'image clé** (`passage.caler_sur_l_image`, v0.9.3.43, IE-222) | yt-dlp fait partir l'image de l'image clé, mais le son du début demandé : jusqu'à 5 s muettes. Une seconde téléchargée d'abord, sans sous-titres, donne l'écart ; le passage est ensuite demandé à partir de l'image clé, plus 0,05 s (en deçà, la coupe reculerait à la précédente). Pas de sonde si le passage part de 0 |
 | **Refusés** | Temps illisible, adresse de fin sans temps ou d'une autre vidéo, fin avant le début ou au-delà de la durée |
 | **Nom** `<titre> [<id>] [1m33s-1m43s].mkv` | Ne se confond pas avec la vidéo entière |
 | **Préparé à part** (dossier temporaire `.iris_…` dans celui des téléchargements) | Redemandé, un passage ne remplace l'ancien qu'une fois terminé ; un arrêt ou un échec ne laisse rien |
@@ -5013,6 +5014,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
 | 0.9.3.39 | 2026-12-16 | **Un ffmpeg mort sans message dit son code** (§ 14, IE-217) : `encoder.arret_muet` nomme un plantage Windows (NTSTATUS en hexadécimal) ou un arrêt sur une ligne de progression, à l'écran et au journal ; la cause n'était que la dernière progression (Berlin Station sur le portable) · `tests/test_capacites.py` |
 | 0.9.3.40 | 2026-12-19 | **Un passage d'une vidéo YouTube** (§ 9.9.0, IE-218) : champ Fin de `YouTubeScreen`, `youtube.lire_passage`, `--download-sections` sans réencodage, sous-titres recalés par `core/passage.py` · `Échap` arrête aussi les enfants de yt-dlp · `tests/test_youtube_passage.py`, `tests/test_passage_sous_titres.py`, `tests/test_youtube_passage_ecran.py` |
+| 0.9.3.43 | 2026-12-20 | **Un passage YouTube commence avec son son** (§ 9.9.0, IE-222) : `passage.caler_sur_l_image`, une sonde d'une seconde situe l'image clé · `tests/test_youtube_passage_ecran.py`, `tests/test_passage_sous_titres.py` |
 | 0.9.3.42 | 2026-12-19 | **Un lecteur réseau muet ne retient plus la liste des volumes** (§ 14, IE-221) : `file_tree.est_reseau`, `BrowserScreen._mesurer_reseau` · `tests/test_lecteurs_muets.py` |
 | 0.9.3.41 | 2026-12-19 | **Fin de l'image et du son mesurée jusqu'au bout** (§ 14.7, IE-219) : `scanner._fin_image_et_son` lit des fenêtres à fin absolue ; une longueur relative se comptait depuis l'image clé précédente, et une sortie complète était jugée « incomplète » · `tests/test_duree_utile.py` |
 | 0.9.3.35 | 2026-12-13 | **Temps restant d'un réencodage DV** (§ 14.7, IE-206) : la passe vidéo de `_encode_dv` pose `_last_progress` et la ligne d'avancement ; effacé à l'étape suivante · `tests/test_avancement_dv.py` |

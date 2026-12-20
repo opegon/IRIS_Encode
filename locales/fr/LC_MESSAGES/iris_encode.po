@@ -714,9 +714,7 @@ msgstr "Quota de téléchargements du jour épuisé — {reset}."
 msgid "Daily download quota used up."
 msgstr "Quota de téléchargements du jour épuisé."
 
-#: core/passage.py:33
-#: core/passage.py:36
-#: core/passage.py:91
+#: core/passage.py:109
 #, python-brace-format
 msgid "Subtitles not added: {error}"
 msgstr "Sous-titres non ajoutés : {error}"
@@ -1351,49 +1349,49 @@ msgstr "action inconnue : {action}"
 msgid "unavailable on this system"
 msgstr "indisponible sur ce système"
 
-#: core/youtube.py:217
+#: core/youtube.py:218
 #, python-brace-format
 msgid "YouTube did not answer within {seconds} s."
 msgstr "YouTube n'a pas répondu en {seconds} s."
 
-#: core/youtube.py:220
-#: core/youtube.py:532
+#: core/youtube.py:221
+#: core/youtube.py:536
 #, python-brace-format
 msgid "Cannot start yt-dlp: {error}"
 msgstr "Impossible de lancer yt-dlp : {error}"
 
-#: core/youtube.py:226
+#: core/youtube.py:227
 msgid "yt-dlp returned an unreadable answer."
 msgstr "yt-dlp a rendu une réponse illisible."
 
-#: core/youtube.py:233
+#: core/youtube.py:234
 msgid "This video has no downloadable format."
 msgstr "Cette vidéo n'a aucun format téléchargeable."
 
-#: core/youtube.py:403
+#: core/youtube.py:404
 msgid "The end address is for another video."
 msgstr "L'adresse de fin est celle d'une autre vidéo."
 
-#: core/youtube.py:405
+#: core/youtube.py:406
 msgid "The end address has no time in it."
 msgstr "L'adresse de fin ne porte aucun temps."
 
-#: core/youtube.py:410
+#: core/youtube.py:411
 #, python-brace-format
 msgid "End time not understood: {text}"
 msgstr "Temps de fin illisible : {text}"
 
-#: core/youtube.py:414
+#: core/youtube.py:415
 #, python-brace-format
 msgid "The end must come after the start ({start})."
 msgstr "La fin doit venir après le début ({start})."
 
-#: core/youtube.py:418
+#: core/youtube.py:419
 #, python-brace-format
 msgid "The end is past the end of the video ({duration})."
 msgstr "La fin dépasse la durée de la vidéo ({duration})."
 
-#: core/youtube.py:592
+#: core/youtube.py:596
 msgid "YouTube's server does not answer. Try again in a moment."
 msgstr "Le serveur de YouTube ne répond pas. Réessayez dans un moment."
 
@@ -4180,7 +4178,7 @@ msgstr[0] "{count} résultat, dont {exact} pour cette release exacte (≡, déj�
 msgstr[1] "{count} résultats, dont {exact} pour cette release exacte (≡, déjà synchronisés)."
 
 #: tui/screens/opensubtitles.py:161
-#: tui/screens/youtube.py:279
+#: tui/screens/youtube.py:280
 msgid "Downloading…"
 msgstr "Téléchargement…"
 
@@ -5872,7 +5870,7 @@ msgid "Saved to {folder}"
 msgstr "Enregistré dans {folder}"
 
 #: tui/screens/youtube.py:138
-#: tui/screens/youtube.py:266
+#: tui/screens/youtube.py:265
 msgid "yt-dlp or Deno is missing: restart IRIS ENCODE and accept their installation."
 msgstr "yt-dlp ou Deno manque : relancez IRIS ENCODE et acceptez leur installation."
 
@@ -5900,8 +5898,8 @@ msgid "Section: {start} → {end} ({length})"
 msgstr "Passage : {start} → {end} ({length})"
 
 #: tui/screens/youtube.py:232
-msgid "May start a few seconds early, without sound."
-msgstr "Peut commencer quelques secondes plus tôt, sans son."
+msgid "May start a few seconds early."
+msgstr "Peut commencer quelques secondes plus tôt."
 
 #: tui/screens/youtube_chaine.py:80
 #: tui/screens/youtube_chaine.py:124
@@ -6277,6 +6275,9 @@ msgstr "Outils manquants. Arrêt."
 #: main.py:157
 msgid "Preflight OK."
 msgstr "Preflight OK."
+
+#~ msgid "May start a few seconds early, without sound."
+#~ msgstr "Peut commencer quelques secondes plus tôt, sans son."
 
 #~ msgid "Anime"
 #~ msgstr "Anime"

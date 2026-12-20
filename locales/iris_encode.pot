@@ -714,9 +714,7 @@ msgstr ""
 msgid "Daily download quota used up."
 msgstr ""
 
-#: core/passage.py:33
-#: core/passage.py:36
-#: core/passage.py:91
+#: core/passage.py:109
 #, python-brace-format
 msgid "Subtitles not added: {error}"
 msgstr ""
@@ -1351,49 +1349,49 @@ msgstr ""
 msgid "unavailable on this system"
 msgstr ""
 
-#: core/youtube.py:217
+#: core/youtube.py:218
 #, python-brace-format
 msgid "YouTube did not answer within {seconds} s."
 msgstr ""
 
-#: core/youtube.py:220
-#: core/youtube.py:532
+#: core/youtube.py:221
+#: core/youtube.py:536
 #, python-brace-format
 msgid "Cannot start yt-dlp: {error}"
 msgstr ""
 
-#: core/youtube.py:226
+#: core/youtube.py:227
 msgid "yt-dlp returned an unreadable answer."
 msgstr ""
 
-#: core/youtube.py:233
+#: core/youtube.py:234
 msgid "This video has no downloadable format."
 msgstr ""
 
-#: core/youtube.py:403
+#: core/youtube.py:404
 msgid "The end address is for another video."
 msgstr ""
 
-#: core/youtube.py:405
+#: core/youtube.py:406
 msgid "The end address has no time in it."
 msgstr ""
 
-#: core/youtube.py:410
+#: core/youtube.py:411
 #, python-brace-format
 msgid "End time not understood: {text}"
 msgstr ""
 
-#: core/youtube.py:414
+#: core/youtube.py:415
 #, python-brace-format
 msgid "The end must come after the start ({start})."
 msgstr ""
 
-#: core/youtube.py:418
+#: core/youtube.py:419
 #, python-brace-format
 msgid "The end is past the end of the video ({duration})."
 msgstr ""
 
-#: core/youtube.py:592
+#: core/youtube.py:596
 msgid "YouTube's server does not answer. Try again in a moment."
 msgstr ""
 
@@ -4180,7 +4178,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: tui/screens/opensubtitles.py:161
-#: tui/screens/youtube.py:279
+#: tui/screens/youtube.py:280
 msgid "Downloading…"
 msgstr ""
 
@@ -5872,7 +5870,7 @@ msgid "Saved to {folder}"
 msgstr ""
 
 #: tui/screens/youtube.py:138
-#: tui/screens/youtube.py:266
+#: tui/screens/youtube.py:265
 msgid "yt-dlp or Deno is missing: restart IRIS ENCODE and accept their installation."
 msgstr ""
 
@@ -5900,7 +5898,7 @@ msgid "Section: {start} → {end} ({length})"
 msgstr ""
 
 #: tui/screens/youtube.py:232
-msgid "May start a few seconds early, without sound."
+msgid "May start a few seconds early."
 msgstr ""
 
 #: tui/screens/youtube_chaine.py:80

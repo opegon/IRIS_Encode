@@ -1,7 +1,7 @@
 # IRIS ENCODE — User guide
 
-**Version**: 0.9.3.42
-**Date**: 2026-12-12
+**Version**: 0.9.3.43
+**Date**: 2026-12-20
 
 *[Version française : GUIDE.fr.md](GUIDE.fr.md)*
 
@@ -858,7 +858,7 @@ the same for the end, in the **End** field, or type the time there (`1:43`).
 IRIS shows the section, `1:33 → 1:43`, and downloads only that. With no time in
 the first address, the section starts at the beginning; with no end, the whole
 video is taken. The picture is not re-encoded: it may start a few seconds
-early, without sound, and the subtitles are shifted to match. The section is in
+early, with its sound, and the subtitles are shifted to match. The section is in
 the file name: `[1m33s-1m43s]`.
 
 **Several videos from a channel.** At step 2, paste a channel's address

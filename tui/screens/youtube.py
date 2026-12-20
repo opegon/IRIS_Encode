@@ -229,8 +229,7 @@ class YouTubeScreen(ModalScreen["list[Path] | None"]):
                         start=youtube.horloge(pa.debut), end=youtube.horloge(pa.fin),
                         length=youtube.horloge(pa.fin - pa.debut))
                     if pa.debut:
-                        texte += "\n" + _("May start a few seconds early, "
-                                          "without sound.")
+                        texte += "\n" + _("May start a few seconds early.")
         ligne = self.query_one("#yt-passage", Static)
         ligne.update(texte)
         ligne.display = bool(texte)
@@ -266,9 +265,11 @@ class YouTubeScreen(ModalScreen["list[Path] | None"]):
             self._etat(_("yt-dlp or Deno is missing: restart IRIS ENCODE and "
                          "accept their installation."))
             return
-        def commande(dossier: Path) -> list[str]:
-            return youtube.commande(*outils, ffmpeg, video, hauteur, sous_titres,
-                                    dossier, passage)
+        def commande(dossier: Path, pris: youtube.Passage | None = None,
+                     avec_sous_titres: bool = True) -> list[str]:
+            return youtube.commande(*outils, ffmpeg, video, hauteur,
+                                    sous_titres if avec_sous_titres else [],
+                                    dossier, passage, pris)
 
         self._occupe = True
         self._dl = youtube.Telechargement()
@@ -281,7 +282,7 @@ class YouTubeScreen(ModalScreen["list[Path] | None"]):
 
     @work(thread=True, exclusive=True, name="yt-download")
     def _telecharger(self, dl: youtube.Telechargement,
-                     commande: Callable[[Path], list[str]],
+                     commande: Callable[..., list[str]],
                      video: youtube.Video, passage: youtube.Passage | None,
                      sous_titres: list[youtube.SousTitre],
                      ffmpeg: str, ffprobe: str) -> None:
@@ -301,11 +302,25 @@ class YouTubeScreen(ModalScreen["list[Path] | None"]):
                 with tempfile.TemporaryDirectory(
                         prefix=".iris_", dir=self._dossier,
                         ignore_cleanup_errors=True) as tmp:
-                    recu = dl.lancer_passage(commande(Path(tmp)), video, Path(tmp),
-                                             _progres)
+                    pris = passage
+                    if passage.debut:
+                        # Le son commence avec l'image (IE-222).
+                        sonde = Path(tmp) / "sonde"
+                        sonde.mkdir()
+                        recu = dl.lancer_passage(
+                            commande(sonde, youtube.Passage(
+                                passage.debut,
+                                min(passage.debut + passage_mod.SONDE_S, passage.fin)),
+                                avec_sous_titres=False),
+                            video, sonde, _progres)
+                        if recu is None:
+                            return
+                        pris = passage_mod.caler_sur_l_image(passage, recu, ffprobe)
+                    recu = dl.lancer_passage(commande(Path(tmp), pris), video,
+                                             Path(tmp), _progres)
                     if recu is None:
                         return
-                    self._sous_titrer(dl, recu, sous_titres, passage, ffmpeg, ffprobe)
+                    self._sous_titrer(dl, recu, sous_titres, pris, ffmpeg, ffprobe)
                     if dl.annule:        # `Échap` pendant l'intégration
                         return
                     chemin = self._dossier / recu.name

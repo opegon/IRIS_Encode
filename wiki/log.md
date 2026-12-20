@@ -934,3 +934,10 @@ Deux épisodes d'Ed, Edd n Eddy jugés « incomplets » après un encodage compl
 la durée attendue était mesurée 8 s trop courte. IE-219 livré en v0.9.3.41.
 Relevé : [[2026-12-19-read-intervals-image-cle]] ; source :
 [[source-2026-12-19-read-intervals]] ; page mise à jour : [[ffprobe]].
+
+## [2026-12-20] ingest | Passage YouTube muet au début
+
+L'image part de l'image clé, le son du début demandé : 3,0 et 4,7 s de silence
+sur la vidéo signalée. IE-222 livré en v0.9.3.43. Relevé :
+[[2026-12-20-passage-youtube-son]] ; source :
+[[source-2026-12-20-passage-youtube-son]] ; page mise à jour : [[yt-dlp]].

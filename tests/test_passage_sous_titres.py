@@ -102,6 +102,18 @@ def test_ecart_mesure_sur_le_fichier(mkv):
     assert passage.ecart_image_son(mkv, str(FFPROBE)) == pytest.approx(1.663, abs=.03)
 
 
+def test_le_passage_part_de_l_image_cle(mkv):
+    """L'image clé est à 91,337 s. Demandé un peu après elle : un peu avant, la
+    coupe reculerait à l'image clé d'avant, et le son manquerait encore."""
+    cale = passage.caler_sur_l_image(Passage(93, 103), mkv, str(FFPROBE))
+    assert 91.337 < cale.debut < 91.437 and cale.fin == 103
+
+
+def test_le_debut_n_est_jamais_retarde(mkv, monkeypatch):
+    monkeypatch.setattr(passage, "ecart_image_son", lambda fichier, ffprobe: 0.01)
+    assert passage.caler_sur_l_image(Passage(93, 103), mkv, "") == Passage(93, 103)
+
+
 def test_integration_reelle(mkv, tmp_path):
     mkv.with_name(mkv.stem + ".fr.srt").write_text(TEXTE, encoding="utf-8")
     _integrer(mkv, [FR])

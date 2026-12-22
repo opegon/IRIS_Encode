@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'utilisation
 
-**Version** : 0.9.3.49
+**Version** : 0.9.3.50
 **Date** : 2026-12-20
 
 *[English version: GUIDE.md](GUIDE.md)*
@@ -903,6 +903,18 @@ publiques sont listées.
 ---
 
 ## 4. Les cas rencontrés
+
+### 4.0 « Source abîmée vers 00:01:14… »
+
+Une partie du fichier source ne se lit pas : le plus souvent, un téléchargement
+jamais terminé. Les temps sont approchés. Un lecteur comme mpv saute ces passages
+sans s'arrêter, si bien que le fichier peut sembler sain : ouvrez-le quelques
+secondes avant le temps indiqué et regardez le compteur sauter. Rien ne peut
+recréer les données manquantes ; il faut récupérer le fichier à nouveau.
+
+Si l'encodage aboutit quand même, il manque les mêmes passages à la sortie : le
+bilan du lot le dit, et la source est gardée même si sa suppression était demandée.
+Détecté sur les fichiers `.mkv` seulement.
 
 ### 4.1 « ✓ +2450 ms (confiance excellente) »
 

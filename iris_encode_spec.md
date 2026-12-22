@@ -1,6 +1,6 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.49 — document de référence courant
+**Version** : 0.9.3.50 — document de référence courant
 **Date** : 2026-12-22
 **Statut** : stable
 
@@ -3197,6 +3197,15 @@ Conventions transverses :
   Vision (HEVC, RPU, vidéo, audio, MP4), titre de DVD. Un disque plein sous les
   intermédiaires du retrait DV disait « code 1 ». Le réencodage DV refuse un
   encodeur que le sondage sait inutilisable **avant** de lire le film pour son RPU.
+- **Une source abîmée est nommée, et gardée** (v0.9.3.50, IE-228).
+  `EncoderProcess.trous` relève chaque position que le démultiplexeur Matroska de
+  ffmpeg dit illisible (« 0x00 at pos N … invalid as first byte of an EBML number »,
+  entrée 0 seulement), hors du journal de quarante lignes. `encoder.source_abimee(proc)`
+  en fait un message, l'instant étant la position rapportée à la taille puis à la durée.
+  En échec, il suit `diagnostiquer` et précède `arret_muet`. En succès, ffmpeg ayant
+  sauté les trous, `RunScreen._supprimer_source` garde la source et ajoute un
+  avertissement au bilan. Non vu : les autres conteneurs, et un trou déjà sauté par
+  mkvmerge. · `tests/test_source_abimee.py`
 - **Les passes audio avancent** (v0.8.9.118, CR-21) : `build_audio_command` passe
   `-stats` (sous `-loglevel error`, ffmpeg n'écrit plus sa ligne de progression —
   mesuré), et `_PROGRESS_RE` lit une ligne sans `frame=` ni `fps=` : `time=`
@@ -5053,6 +5062,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
 | 0.9.3.39 | 2026-12-16 | **Un ffmpeg mort sans message dit son code** (§ 14, IE-217) : `encoder.arret_muet` nomme un plantage Windows (NTSTATUS en hexadécimal) ou un arrêt sur une ligne de progression, à l'écran et au journal ; la cause n'était que la dernière progression (Berlin Station sur le portable) · `tests/test_capacites.py` |
 | 0.9.3.40 | 2026-12-19 | **Un passage d'une vidéo YouTube** (§ 9.9.0, IE-218) : champ Fin de `YouTubeScreen`, `youtube.lire_passage`, `--download-sections` sans réencodage, sous-titres recalés par `core/passage.py` · `Échap` arrête aussi les enfants de yt-dlp · `tests/test_youtube_passage.py`, `tests/test_passage_sous_titres.py`, `tests/test_youtube_passage_ecran.py` |
+| 0.9.3.50 | 2026-12-22 | **Une source abîmée est nommée, et gardée** (§ 14, IE-228) : `EncoderProcess.trous`, `encoder.source_abimee`, `run._abimee` · `tests/test_source_abimee.py` |
 | 0.9.3.49 | 2026-12-22 | **Un dossier temporaire par IRIS** (IE-227) : `core/temporaire.py`, effacé à la sortie ; extrait, comparaison, image de proportion, piste extraite · `tests/test_dossier_temporaire.py` |
 | 0.9.3.48 | 2026-12-22 | **Tests isolés aussi à l'échelle du fichier** (IE-226) : `globales_isolees_du_module` · `tests/conftest.py` · aucun changement de l'application |
 | 0.9.3.47 | 2026-12-22 | **`R` n'est plus refusé quand la file est longue** (§ 12.1, IE-225) : la prévision des chaînes tient dans un seul worker par lot (`_prevoir_chaines`, `_prochaine_prevision`) · `tests/test_fil_workers.py` |

@@ -29,7 +29,7 @@ def _dec(chemin: Path, titre=None, supprimer=True):
 
 
 def _statut(etat=FileState.RUNNING):
-    return SimpleNamespace(state=etat)
+    return SimpleNamespace(state=etat, processus=[])
 
 
 def test_un_fichier_part_avec_ses_annexes(tmp_path):

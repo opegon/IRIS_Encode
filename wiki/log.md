@@ -962,3 +962,8 @@ ce que chaque outil accepte. IE-224 livré en v0.9.3.46. Page mise à jour :
 `R` refusé quand la file est longue : chaque ajout prenait un fil de plus, et le
 scan ne démarrait pas. IE-225 livré en v0.9.3.47. Page mise à jour :
 [[pieges-et-lecons]].
+
+## [2026-12-22] ingest | Matroska troué
+
+Un épisode incomplet, « Conversion failed! » à l'audio recopié, succès trompeur à
+l'audio converti. IE-228 livré en v0.9.3.50. Page mise à jour : [[conteneurs]].

@@ -506,6 +506,38 @@ def diagnostiquer(lignes: list[str]) -> Optional[str]:
     return None
 
 
+# Des zéros ou des données brouillées dans un Matroska : le démultiplexeur le dit
+# une fois par trou, puis reprend plus loin. L'entrée 0 seule : la source.
+_RE_TROU = re.compile(r"in#0/.* at pos (\d+) \(0x[0-9a-f]+\) invalid as first byte")
+_ENDROITS_DITS = 5
+
+
+def source_abimee(proc: "EncoderProcess") -> Optional[str]:
+    """Où la source d'un ffmpeg terminé est illisible, ou None si rien ne le dit.
+
+    À demander aussi après un succès : ffmpeg saute les trous et peut rendre 0,
+    avec une durée intacte et des passages en moins (IE-228). L'instant se déduit
+    de la place dans le fichier ; sans durée, c'est cette place qui est dite.
+    """
+    trous = getattr(proc, "trous", None)
+    if not trous:
+        return None
+    from .muxer import timecode
+    try:
+        taille = Path(proc.cmd[proc.cmd.index("-i") + 1]).stat().st_size
+        parts = [min(1.0, pos / taille) for pos in trous]
+    except (OSError, ValueError, IndexError, ZeroDivisionError):
+        return _("Damaged source: unreadable data, file probably incomplete")
+    endroits = [timecode(part * proc.duration) if proc.duration > 0
+                else _("{percent}% of the file").format(percent=round(part * 100))
+                for part in parts]
+    dits = ", ".join(endroits[:_ENDROITS_DITS])
+    if len(endroits) > _ENDROITS_DITS:
+        dits += "… " + _("({count} places)").format(count=len(endroits))
+    return _("Damaged source around {places}: unreadable data, file probably "
+             "incomplete").format(places=dits)
+
+
 def arret_muet(code: int, derniere_ligne: str) -> Optional[str]:
     """Résumé d'un ffmpeg sorti en erreur sans dire pourquoi, ou None.
 
@@ -1723,6 +1755,9 @@ class EncoderProcess:
         # Les dernières lignes de stderr : la cause d'un échec précède le
         # constat de quelques lignes (`diagnostiquer`, CR-62).
         self.journal: list[str] = []
+        # Les positions illisibles de la source : hors du journal, qui ne garde
+        # que la fin (`source_abimee`).
+        self.trous: list[int] = []
         # Ce qu'il faut pour suivre la finalisation d'un MP4 (`finalisation`).
         self._t_ligne = time.monotonic()
         self._base: Optional[int] = None
@@ -1754,6 +1789,9 @@ class EncoderProcess:
             if line:
                 self.journal.append(line)
                 del self.journal[:-40]
+                trou = _RE_TROU.search(line)
+                if trou:
+                    self.trous.append(int(trou[1]))
             progress = parse_progress(line, self.duration)
             self._t_ligne = time.monotonic()
             # Seule la finalisation d'un MP4 s'en sert : ailleurs, un appel

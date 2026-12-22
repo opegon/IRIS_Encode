@@ -33,7 +33,7 @@ from core.encoder import (
     encodeur_a_controler,
     sortie_10_bits,
     pistes_audio_vides, relancer_hors_puce, chaine_de, chaine_prevue,
-    defaut_sortie,
+    defaut_sortie, source_abimee,
 )
 from core.muxer import (
     ExternalTrack, MuxProcess, TrackKind, build_mux_command, build_strip_command,
@@ -94,6 +94,14 @@ class FileRunStatus:
     # Ce qui n'a pas empêché la sortie mais s'est fait autrement que prévu
     # (un PGS que l'OCR n'a pas lu et qui reste) : repris dans le bilan.
     avertissements: list = field(default_factory=list)
+    # Les ffmpeg lancés pour ce fichier : l'un d'eux a pu trouver la source
+    # abîmée (`_abimee`).
+    processus:      list = field(default_factory=list)
+
+
+def _abimee(statut: FileRunStatus) -> str | None:
+    """Où la source est illisible, d'après les étapes de ce fichier (IE-228)."""
+    return next(filter(None, map(source_abimee, statut.processus)), None)
 
 
 # ─── Écran ────────────────────────────────────────────────────────────────────
@@ -898,7 +906,8 @@ class RunScreen(TableNavMixin, Screen):
         if s.state != FileState.SKIPPED:
             s.state = FileState.SUCCESS if success else FileState.ERROR
             if not success:
-                cause = diagnostiquer(journal) or arret_muet(rc, s.last_line)
+                cause = (diagnostiquer(journal) or _abimee(s)
+                         or arret_muet(rc, s.last_line))
                 s.error_msg = (cause or s.last_line)[:60]
                 if cause:
                     # Le détail complet reste sous les yeux, sous la cause.
@@ -942,6 +951,13 @@ class RunScreen(TableNavMixin, Screen):
         sortie, abandonnée, était effacée ensuite : on perdait les deux.
         """
         if s.state == FileState.SKIPPED:
+            return
+        # ffmpeg a sauté des trous : la sortie est amputée, sans échec ni durée
+        # écourtée. La source, seule trace de ce qui reste, se garde (IE-228).
+        abimee = _abimee(s)
+        if abimee:
+            s.avertissements.append(abimee + ". " + _(
+                "The output lacks these passages; the source is kept."))
             return
         voulu = (dec.delete_source_override
                  if dec.delete_source_override is not None
@@ -1344,7 +1360,7 @@ class RunScreen(TableNavMixin, Screen):
         sa sortie la nomme — comme la passe principale. Hors d'elle, un disque
         plein ou un pilote NVENC trop ancien ne disaient que « code 1 » (CR-62).
         """
-        cause = diagnostiquer(getattr(proc, "journal", []))
+        cause = diagnostiquer(getattr(proc, "journal", [])) or source_abimee(proc)
         if cause is None:
             return resume, detail
         return cause, cause + "  —  " + detail
@@ -2528,6 +2544,8 @@ class RunScreen(TableNavMixin, Screen):
             self._mux = proc          # hors de `_process` : il ne sait pas se suspendre
         else:
             self._process = proc
+            if 0 <= self._current_idx < len(self._statuses):
+                self._statuses[self._current_idx].processus.append(proc)
         if self._abandon:
             self._arreter(proc)
 

@@ -1,5 +1,20 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.50] — 2026-12-22
+
+### Une source abîmée est nommée, et gardée (IE-228)
+
+- **Constat** : un MKV incomplet (38 % de zéros, en 26 trous) finissait sur
+  « Conversion failed! », alors que mpv le lit en sautant les trous.
+- **Échec** : l'écran et le bilan disent « Source abîmée vers 00:01:14 », cinq
+  endroits au plus, puis leur nombre.
+- **Succès trompeur, corrigé du même coup** : si l'audio est converti, ffmpeg va au
+  bout, code 0 et durée intacte, avec 41 % du film en moins. La source pouvait être
+  supprimée. Elle est gardée, et le bilan le dit.
+- Limites : fichiers Matroska ; temps approchés ; un trou sauté par un mux préalable
+  de mkvmerge (piste étirée) n'est pas vu.
+- Tests : `tests/test_source_abimee.py`. Spec § 14, guide § 4.0.
+
 ## [v0.9.3.49] — 2026-12-22
 
 ### Deux IRIS ouverts n'écrivent plus les mêmes fichiers temporaires (IE-227)

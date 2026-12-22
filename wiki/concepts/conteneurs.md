@@ -123,6 +123,20 @@ brute), et ffmpeg n'en décode aucune image — « Conversion failed! » après
 refuse `-codec:v hevc` sur ce flux (« Codec type or id mismatches »). Mesuré
 sous ffmpeg 8.1.2 sur un concert en AVI (v0.9.1.11).
 
+## Matroska troué
+
+Un MKV incomplet garde sa taille, ses trous remplis de zéros. Mesuré sur un épisode
+(26 trous multiples de 4 Mio, 38 % du fichier, 41 % de la durée), ffmpeg 8.1.3 :
+
+- le démultiplexeur écrit une ligne par trou, « 0x00 at pos N … invalid as first byte
+  of an EBML number », et reprend plus loin ;
+- **audio recopié** : le paquet AC-3 coupé fait échouer le multiplexeur MP4
+  (« Error submitting a packet to the muxer », « Conversion failed! ») ;
+- **audio converti** : code 0, durée intacte, passages perdus. Ni le code ni la durée
+  ne le montrent ;
+- mpv saute le trou sans s'arrêter (« Corrupt file detected. Trying to resync ») ;
+- mkvmerge aussi, code 1 : son MKV se convertit, sans rien récupérer.
+
 ## Titre global
 
 - **ffmpeg et mkvmerge recopient le titre de la source** (mkvmerge même

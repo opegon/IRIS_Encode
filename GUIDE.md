@@ -1,6 +1,6 @@
 # IRIS ENCODE — User guide
 
-**Version**: 0.9.3.49
+**Version**: 0.9.3.50
 **Date**: 2026-12-20
 
 *[Version française : GUIDE.fr.md](GUIDE.fr.md)*
@@ -883,6 +883,18 @@ public videos are listed.
 ---
 
 ## 4. Cases met in practice
+
+### 4.0 "Damaged source around 00:01:14…"
+
+Part of the source file cannot be read: most often a download that was never
+completed. The times are approximate. A player such as mpv skips these passages
+without stopping, so the file may look sound: open it a few seconds before the
+time given and watch the counter jump. Nothing can recreate the missing data;
+fetch the file again.
+
+When the encode still completes, the output lacks the same passages: the
+end-of-batch summary says so, and the source is kept even if you asked for it to
+be deleted. Detected on `.mkv` files only.
 
 ### 4.1 "✓ +2450 ms (confidence excellent)"
 

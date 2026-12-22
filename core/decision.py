@@ -590,9 +590,9 @@ class FileDecision:
             return True
         # Une piste audio greffée suit la règle du profil (IE-125) : sans perte,
         # elle n'est recopiée — donc n'impose le MKV — qu'avec preserve_hd_audio.
-        # `copier_pistes` recopie aussi une piste greffée (IE-208).
+        # `copier_pistes` la convertit en AAC (IE-229).
         copie_hd = (self.profile.get("preserve_hd_audio", False)
-                    or self.profile.get("copier_pistes", False))
+                    and not self.profile.get("copier_pistes", False))
         return any(_needs_mkv_codec(ext.codec)
                    and (ext.kind != TrackKind.AUDIO or copie_hd)
                    for ext in self.external_tracks + self.premuxed_tracks)
@@ -1536,8 +1536,8 @@ def decide_audio(
     # faisait disparaître la piste sans un mot. Voir scanner.normalize_language.
     langues_voulues = {normalize_language(l) for l in languages}
     preserve_hd  = profile.get("preserve_hd_audio", False)
-    # Pistes recopiées telles quelles (Video Basic, IE-208) : toutes gardées,
-    # toutes recopiées, sans secours AAC. La sélection manuelle reste maîtresse.
+    # Video Basic (IE-208, IE-229) : toutes les pistes gardées, en AAC, sans
+    # secours. La sélection manuelle reste maîtresse.
     copier       = bool(profile.get("copier_pistes", False))
     decisions:  list[AudioDecision] = []
     # Une TrueHD et son cœur AC-3 ne font qu'une piste (IE-119) : la règle
@@ -1606,13 +1606,23 @@ def decide_audio(
     return decisions
 
 
-def _copie_telle_quelle(track: AudioTrack, reason: str, locked: bool) -> AudioDecision:
-    return AudioDecision(
-        track=track, action=AudioAction.COPY,
-        # TRANSLATORS: "copy" stays in English (glossary).
-        reason=_("{reason} · tracks copied as they are → copy").format(reason=reason),
-        output_codec="copy", output_bitrate=0, locked=locked,
-    )
+def _aac_spec(track: AudioTrack, profile: Profile) -> tuple[str, int, int]:
+    """Conversion en AAC, canaux gardés, au forfait du profil sans dépasser le
+    débit de la source (`copier_pistes`, IE-229)."""
+    ch = track.channels
+    if ch == 1:
+        debit = 64_000
+    elif ch == 2:
+        debit = profile.get("audio_stereo_kbps", 192) * 1000
+    elif ch <= 6:
+        debit = profile.get("audio_surround_kbps", 448) * 1000
+    else:
+        debit = profile.get("audio_surround_7_1_kbps", 640) * 1000
+    if track.bitrate > 0:
+        debit = min(debit, track.bitrate)
+    # Au-delà de la stéréo, `-ac` se pose même à canaux égaux : le « 5.1(side) »
+    # d'un AC3 ou d'un DTS devient le 5.1 que l'AAC sait déclarer.
+    return "aac", debit, (ch if ch > 2 else 0)
 
 
 def sorties_audio(audio: list) -> list[AudioDecision]:
@@ -1681,13 +1691,12 @@ def decide_codec_audio(track: AudioTrack, profile: Profile, reason: str,
     tel quel et faisait transcoder Jellyfin, quand le même DTS dans la source
     était converti (arbitrage de la revue IE-114, IE-125).
     """
-    if profile.get("copier_pistes", False):
-        return _copie_telle_quelle(track, reason, locked)
+    en_aac = profile.get("copier_pistes", False)
     preserve_hd = profile.get("preserve_hd_audio", False)
     copy_compat = profile.get("audio_copy_compatible", True)
     codec_lc = track.codec.lower()
 
-    if track.is_lossless:
+    if track.is_lossless and not en_aac:
         if preserve_hd:
             return AudioDecision(
                 track=track, action=AudioAction.COPY,
@@ -1706,7 +1715,8 @@ def decide_codec_audio(track: AudioTrack, profile: Profile, reason: str,
             output_channels=out_ch,
         )
 
-    if copy_compat and track.is_copy_compat:
+    recopiable = codec_lc == "aac" if en_aac else copy_compat and track.is_copy_compat
+    if recopiable:
         return AudioDecision(
             track=track, action=AudioAction.COPY,
             reason=_("{reason} · {codec} compatible → copy").format(
@@ -1714,7 +1724,7 @@ def decide_codec_audio(track: AudioTrack, profile: Profile, reason: str,
             output_codec="copy", output_bitrate=0, locked=locked,
         )
 
-    out_codec, out_br, out_ch = _transcode_spec(track, profile)
+    out_codec, out_br, out_ch = (_aac_spec if en_aac else _transcode_spec)(track, profile)
     return AudioDecision(
         track=track, action=AudioAction.TRANSCODE,
         reason=_("{reason} · → {codec}").format(reason=reason, codec=out_codec),

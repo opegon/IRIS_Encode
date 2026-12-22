@@ -967,3 +967,8 @@ scan ne démarrait pas. IE-225 livré en v0.9.3.47. Page mise à jour :
 
 Un épisode incomplet, « Conversion failed! » à l'audio recopié, succès trompeur à
 l'audio converti. IE-228 livré en v0.9.3.50. Page mise à jour : [[conteneurs]].
+
+## [2026-12-22] ingest | AAC multicanal et disposition
+
+AC3 et DTS 5.1 convertis en AAC : disposition inconnue sans `-ac`. IE-229 livré en
+v0.9.3.51. Page mise à jour : [[audio]].

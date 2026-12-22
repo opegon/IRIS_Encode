@@ -1,6 +1,6 @@
 # IRIS ENCODE — User guide
 
-**Version**: 0.9.3.50
+**Version**: 0.9.3.51
 **Date**: 2026-12-20
 
 *[Version française : GUIDE.fr.md](GUIDE.fr.md)*
@@ -568,8 +568,9 @@ file: the form's **Identifier** field can only be typed at creation.
 
 **Presets and levels.** IRIS ships four presets — **Series**,
 **Series 4K**, **Movie 1080p**, **Movie 4K** — and **Video Basic**,
-which re-encodes the video but copies every audio and subtitle track as it is,
-whatever its language (the form's "copy all tracks as they are" box).
+which re-encodes the video and keeps every audio and subtitle track, whatever its
+language (the form's "keep all tracks, audio in AAC" box). Audio that is not AAC is
+converted to AAC, never above the source's bitrate; subtitles are copied as they are.
 Each preset has three levels, basic, standard and high, which change the
 bitrates and how slow the encoder is. The level is chosen on the Home screen
 with `N`, for the session: each launch starts again at **standard**. Two other

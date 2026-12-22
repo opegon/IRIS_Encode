@@ -1,6 +1,6 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.50 — document de référence courant
+**Version** : 0.9.3.51 — document de référence courant
 **Date** : 2026-12-22
 **Statut** : stable
 
@@ -691,7 +691,7 @@ assistant, confirmation du parcours récursif, en-têtes de l'écran Profils. Au
 | `serie_4k` « Series 4K » | oui | 1500 / 2000 / 4000, `medium` | 2000 / 2500 / 6000, `medium` | 2500 / 3500 / 8000, `slow` | AC3 448 / 640k |
 | `film_1080p` « Movie 1080p » | non | 2000 / 2000 / —, `medium` | 3000 / 3500 / —, `medium` | 4000 / 5000 / —, `slow` | E-AC3 640 / 768k |
 | `film_4k_hdr10` « Movie 4K » | oui | 2000 / 2000 / 4000, `medium` | 3000 / 3500 / 8000, `medium` | 4000 / 5000 / 12000, `slow` | E-AC3 640 / 768k |
-| `video_basic` « Video Basic » | non | 1500 / 2000 / —, `fast` (sans niveaux) | | | toutes les pistes recopiées (`copier_pistes`, § 6.1) |
+| `video_basic` « Video Basic » | non | 1500 / 2000 / —, `fast` (sans niveaux) | | | toutes les pistes gardées, audio en AAC (`copier_pistes`, § 6.1) |
 
 Tous retirent le Dolby Vision et gardent le HDR10 (`dolby_vision = "hdr10"`,
 `hdr10_quality = "compat"`) et convertissent le H.264 (`convert_h264`). Les
@@ -822,7 +822,7 @@ premier lancement, ou profil disparu depuis (migration) — elle prend
 | `ass_keep_original` | bool | avec `ass_to_srt`, garder l'ASS d'origine **derrière** son SRT, polices comprises ; le SRT prend les drapeaux de la piste, l'ASS perd « défaut » (§ 8.6) ; défaut `false`, `true` dans `serie` et `serie_4k` (v0.9.3.36, IE-214 ; `anime` avant) ; case « garder l'ASS après son SRT » du formulaire (v0.9.3.27, IE-210) |
 | `nom` | str | nom affiché du profil (barre, `F4`, `F5`) ; à défaut, l'identifiant (v0.9.3.17) |
 | `niveaux` | table | sous-tables `basic` / `standard` / `high` d'un preset (§ 6) ; chacune porte les clés qui changent avec le niveau (v0.9.3.17) |
-| `copier_pistes` | bool | toutes les pistes recopiées telles quelles (Video Basic, v0.9.3.18) : toutes les langues audio et sous-titres gardées (`audio_languages`, `subtitle_languages` ignorés, paires TrueHD / cœur AC-3 gardées toutes deux), chaque piste audio en `COPY` (sans perte comprise, greffes comprises), aucun AAC de secours, ni ASS → SRT ni OCR, PGS doublés gardés ; le télétexte et les codecs illisibles restent écartés, le conteneur suit `needs_mkv`. La sélection de l'écran Pistes l'emporte. `true` seulement dans `video_basic` ; case « recopier toutes les pistes telles quelles » du formulaire |
+| `copier_pistes` | bool | toutes les pistes gardées, audio en AAC (Video Basic, v0.9.3.18, v0.9.3.51) : toutes les langues audio et sous-titres gardées (`audio_languages`, `subtitle_languages` ignorés, paires TrueHD / cœur AC-3 gardées toutes deux), chaque piste audio recopiée si elle est en AAC, sinon convertie en AAC (sans perte et greffes comprises, § 8.5), aucun AAC de secours, ni ASS → SRT ni OCR, PGS doublés gardés ; le télétexte et les codecs illisibles restent écartés, le conteneur suit `needs_mkv`. La sélection de l'écran Pistes l'emporte. `true` seulement dans `video_basic` ; case « garder toutes les pistes, audio en AAC » du formulaire |
 
 Le formulaire de gestion (`F5`) n'a plus ni « supprimer la source » ni le
 choix d'agrandir (v0.9.3.17) : ce sont des choix de session. Il garde le débit
@@ -1555,8 +1555,14 @@ qui assombrit ; validé à l'œil par l'utilisateur.
 
 **`copier_pistes`** (v0.9.3.18, IE-208) court-circuite ce qui suit : hors
 sélection manuelle, toute piste lisible est gardée (« toutes les pistes
-gardées »), sans regroupement des paires, et `decide_codec_audio` la rend en
-`COPY` ; `_poser_secours_aac` ne pose rien. § 6.1.
+gardées »), sans regroupement des paires ; `_poser_secours_aac` ne pose rien.
+§ 6.1. Depuis la v0.9.3.51 (IE-229), `decide_codec_audio` ne rend en `COPY` que
+l'AAC ; le reste passe par `_aac_spec` : AAC, au plus petit du débit de la source
+(s'il est connu) et du forfait — 64k en mono, `audio_stereo_kbps`,
+`audio_surround_kbps` jusqu'à 6 canaux, `audio_surround_7_1_kbps` au-delà. Les
+canaux sont gardés et `-ac` toujours posé au-delà de la stéréo : le « 5.1(side) »
+d'un AC3 ou d'un DTS sortirait sinon sans disposition déclarée. Une vidéo en SKIP
+passe en REMUX dès qu'une piste est convertie (`motifs_remux`).
 
 **Sélection des pistes :**
 
@@ -1702,8 +1708,8 @@ canaux, et la passe audio préalable (§ encodeur) s'applique à leur transcodag
 
 Avec `copier_pistes` (v0.9.3.18), `decide_subtitles` garde toutes les pistes
 portables, PGS doublés compris, et `ocr_prevu` / `ass_converti` répondent non :
-rien n'est converti. Une piste audio greffée sans perte, recopiée, impose le
-MKV comme sous `preserve_hd_audio`.
+rien n'est converti. Une piste audio sans perte, greffée ou non, sort en AAC :
+elle n'impose pas le MKV (v0.9.3.51).
 
 - PGS / DVD / DVB (image) → conteneur MKV, `-c:s copy` (`dvb_subtitle`
   depuis la v0.8.9.93)
@@ -5062,6 +5068,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
 | 0.9.3.39 | 2026-12-16 | **Un ffmpeg mort sans message dit son code** (§ 14, IE-217) : `encoder.arret_muet` nomme un plantage Windows (NTSTATUS en hexadécimal) ou un arrêt sur une ligne de progression, à l'écran et au journal ; la cause n'était que la dernière progression (Berlin Station sur le portable) · `tests/test_capacites.py` |
 | 0.9.3.40 | 2026-12-19 | **Un passage d'une vidéo YouTube** (§ 9.9.0, IE-218) : champ Fin de `YouTubeScreen`, `youtube.lire_passage`, `--download-sections` sans réencodage, sous-titres recalés par `core/passage.py` · `Échap` arrête aussi les enfants de yt-dlp · `tests/test_youtube_passage.py`, `tests/test_passage_sous_titres.py`, `tests/test_youtube_passage_ecran.py` |
+| 0.9.3.51 | 2026-12-22 | **Video Basic sort tout son audio en AAC** (§ 6.1, § 8.5, § 8.6, IE-229) : `copier_pistes` ne recopie plus que l'AAC, `decision._aac_spec` convertit le reste au forfait sans dépasser la source, canaux gardés · `tests/test_copier_pistes.py` |
 | 0.9.3.50 | 2026-12-22 | **Une source abîmée est nommée, et gardée** (§ 14, IE-228) : `EncoderProcess.trous`, `encoder.source_abimee`, `run._abimee` · `tests/test_source_abimee.py` |
 | 0.9.3.49 | 2026-12-22 | **Un dossier temporaire par IRIS** (IE-227) : `core/temporaire.py`, effacé à la sortie ; extrait, comparaison, image de proportion, piste extraite · `tests/test_dossier_temporaire.py` |
 | 0.9.3.48 | 2026-12-22 | **Tests isolés aussi à l'échelle du fichier** (IE-226) : `globales_isolees_du_module` · `tests/conftest.py` · aucun changement de l'application |

@@ -360,8 +360,9 @@ class ProfileForm(Widget):
 
         with Widget(classes="form-row"):
             with Widget(classes="form-cell"):
-                # Video Basic (IE-208) : toutes les pistes, recopiées.
-                yield Checkbox(_("copy all tracks as they are"),
+                # Video Basic (IE-208, IE-229) : toutes les pistes, l'audio en AAC.
+                # TRANSLATORS: AAC is an audio format, keep it.
+                yield Checkbox(_("keep all tracks, audio in AAC"),
                                id="field-copier-pistes")
             with Widget(classes="form-cell"):
                 # TRANSLATORS: AAC is an audio format, keep it.
@@ -546,9 +547,10 @@ class ProfileForm(Widget):
         if self._chk("#field-copier-pistes"):
             # Les autres réglages de pistes ne jouent plus : le dire seul.
             pistes = _("All audio and subtitle tracks are kept, whatever their "
-                       "language, and copied as they are: no transcoding, no "
-                       "AAC copy, no subtitle conversion. Overrides the "
-                       "settings above.")
+                       "language. Audio that is not AAC is converted to AAC, same "
+                       "channels, at the bitrates above but never over the source's. "
+                       "Subtitles are not converted. Overrides the other track "
+                       "settings.")
         elif self._chk("#field-aac-secours"):
             pistes += "\n" + _(
                 "Each track that is not AAC gets a stereo AAC copy, placed "

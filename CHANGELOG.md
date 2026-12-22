@@ -1,5 +1,20 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.51] — 2026-12-22
+
+### Video Basic sort tout son audio en AAC (IE-229)
+
+- **`copier_pistes`** garde toujours toutes les pistes, mais ne recopie plus que
+  l'audio déjà en AAC. Le reste (MP3, AC3, E-AC3, DTS, sans perte) est converti en
+  AAC, canaux gardés, au forfait du profil (mono 64k, stéréo 192k, 5.1 448k, 7.1
+  640k) sans dépasser le débit de la source. Une piste greffée suit la même règle.
+- La clé ne change pas : un `profiles.toml` existant n'a rien à modifier.
+- Un fichier dont la vidéo convient est remuxé si son audio n'est pas en AAC.
+- Une piste sans perte n'impose plus le MKV sous ce profil.
+- Un AC3 ou un DTS 5.1 sort en 5.1 déclaré : sans `-ac`, l'AAC n'annonçait aucune
+  disposition connue.
+- Tests : `tests/test_copier_pistes.py`. Spec § 6.1, § 8.5, § 8.6.
+
 ## [v0.9.3.50] — 2026-12-22
 
 ### Une source abîmée est nommée, et gardée (IE-228)

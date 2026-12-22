@@ -241,59 +241,53 @@ msgstr ""
 msgid "language {language} not kept"
 msgstr ""
 
-#. "copy" stays in English (glossary).
-#: core/decision.py:1613
-#, python-brace-format
-msgid "{reason} · tracks copied as they are → copy"
-msgstr ""
-
-#: core/decision.py:1667
+#: core/decision.py:1677
 msgid "stereo AAC fallback"
 msgstr ""
 
 #. "lossless", "copy" and the profile key preserve_hd_audio stay in English (glossary).
-#: core/decision.py:1696
+#: core/decision.py:1705
 #, python-brace-format
 msgid "{reason} · lossless + preserve_hd_audio → copy"
 msgstr ""
 
-#: core/decision.py:1703
+#: core/decision.py:1712
 #, python-brace-format
 msgid "{reason} · lossless → {codec}"
 msgstr ""
 
-#: core/decision.py:1712
+#: core/decision.py:1722
 #, python-brace-format
 msgid "{reason} · {codec} compatible → copy"
 msgstr ""
 
-#: core/decision.py:1720
+#: core/decision.py:1730
 #, python-brace-format
 msgid "{reason} · → {codec}"
 msgstr ""
 
-#: core/decision.py:1742
+#: core/decision.py:1752
 #, python-brace-format
 msgid "Cannot read the audio track of “{file}” added to this file: the profile's audio rule cannot be applied to it."
 msgstr ""
 
-#: core/decision.py:1747
+#: core/decision.py:1757
 msgid "added track"
 msgstr ""
 
-#: core/decision.py:2013
+#: core/decision.py:2023
 msgid "H264 does not carry HDR: this file will be converted to SDR (tone mapping, slower). Choose HEVC to keep HDR."
 msgstr ""
 
-#: core/decision.py:2051
+#: core/decision.py:2061
 msgid "Forced manually (was SKIP)"
 msgstr ""
 
-#: core/decision.py:2053
+#: core/decision.py:2063
 msgid "Forced manually (was DV removal)"
 msgstr ""
 
-#: core/decision.py:2208
+#: core/decision.py:2218
 #, python-brace-format
 msgid "{reason} · {tracks} for the playback chain → remux"
 msgstr ""
@@ -4323,12 +4317,12 @@ msgid "identifier, to save as a new profile"
 msgstr ""
 
 #: tui/screens/options_session.py:118
-#: tui/widgets/profile_form.py:700
+#: tui/widgets/profile_form.py:702
 msgid "Identifier: allowed characters a-z, A-Z, 0-9, - _"
 msgstr ""
 
 #: tui/screens/options_session.py:121
-#: tui/widgets/profile_form.py:703
+#: tui/widgets/profile_form.py:705
 #, python-brace-format
 msgid "The profile “{profile}” already exists."
 msgstr ""
@@ -6148,149 +6142,150 @@ msgstr ""
 msgid "copy AAC / AC3 / E-AC3 without transcoding"
 msgstr ""
 
-#: tui/widgets/profile_form.py:364
-msgid "copy all tracks as they are"
+#. AAC is an audio format, keep it.
+#: tui/widgets/profile_form.py:365
+msgid "keep all tracks, audio in AAC"
 msgstr ""
 
 #. AAC is an audio format, keep it.
-#: tui/widgets/profile_form.py:368
+#: tui/widgets/profile_form.py:369
 msgid "add a stereo AAC track, played first"
 msgstr ""
 
-#: tui/widgets/profile_form.py:376
+#: tui/widgets/profile_form.py:377
 msgid "Subtitle languages"
 msgstr ""
 
 #. fre, eng are language codes, keep them.
-#: tui/widgets/profile_form.py:378
+#: tui/widgets/profile_form.py:379
 msgid "fre, eng — empty: all"
 msgstr ""
 
 #. ASS and SRT are subtitle formats, keep them.
-#: tui/widgets/profile_form.py:382
+#: tui/widgets/profile_form.py:383
 msgid "convert ASS to SRT (styles and fonts dropped)"
 msgstr ""
 
 #. ASS and SRT are subtitle formats, keep them.
-#: tui/widgets/profile_form.py:392
+#: tui/widgets/profile_form.py:393
 msgid "keep the ASS after its SRT (the SRT is the default)"
 msgstr ""
 
-#: tui/widgets/profile_form.py:397
+#: tui/widgets/profile_form.py:398
 msgid "Stereo (kbps)"
 msgstr ""
 
-#: tui/widgets/profile_form.py:424
+#: tui/widgets/profile_form.py:425
 msgid "the fastest, lower quality at equal bitrate."
 msgstr ""
 
-#: tui/widgets/profile_form.py:425
+#: tui/widgets/profile_form.py:426
 msgid "default compromise."
 msgstr ""
 
-#: tui/widgets/profile_form.py:426
+#: tui/widgets/profile_form.py:427
 msgid "better quality at equal bitrate, about 30% slower."
 msgstr ""
 
-#: tui/widgets/profile_form.py:430
+#: tui/widgets/profile_form.py:431
 msgid "The content decides: MP4 when everything fits, MKV as soon as there is an image subtitle, a styled subtitle or a lossless track."
 msgstr ""
 
-#: tui/widgets/profile_form.py:433
+#: tui/widgets/profile_form.py:434
 msgid "A subtitle MP4 cannot carry (image, or styled ASS) is discarded when a text subtitle of the same language says the same thing, and the dry run names it. If one is not doubled, the container gives way: better an MKV than a lost subtitle."
 msgstr ""
 
-#: tui/widgets/profile_form.py:438
+#: tui/widgets/profile_form.py:439
 msgid "Everything is kept, including image subtitles and lossless tracks. Some players handle MKV poorly."
 msgstr ""
 
-#: tui/widgets/profile_form.py:443
+#: tui/widgets/profile_form.py:444
 msgid "The track is copied untouched. It forces the MKV container, and most players cannot decode it: the server will transcode it at every playback."
 msgstr ""
 
-#: tui/widgets/profile_form.py:446
+#: tui/widgets/profile_form.py:447
 msgid "A DTS at 768 kbps keeps its 768 kbps; a TrueHD at 3,500 kbps comes out at 1,024 kbps — the track's bitrate, capped at 1,024 kbps. Decoded natively by recent TVs, and MP4 accepts it."
 msgstr ""
 
-#: tui/widgets/profile_form.py:450
+#: tui/widgets/profile_form.py:451
 msgid "Universal fallback, but AC3 is capped at 640 kbps: the encoder silently brings down any higher request."
 msgstr ""
 
-#: tui/widgets/profile_form.py:452
+#: tui/widgets/profile_form.py:453
 msgid "The 5.1 and 7.1 bitrates below apply. Fine for an already compressed track, throws a lot away from a lossless source."
 msgstr ""
 
-#: tui/widgets/profile_form.py:486
+#: tui/widgets/profile_form.py:487
 #, python-brace-format
 msgid "A file whose video bitrate is below the threshold of its resolution is not re-encoded. Above it, it is brought down to {k4}k in 4K, {k1080}k in 1080p, {k720}k in 720p."
 msgstr ""
 
-#: tui/widgets/profile_form.py:490
+#: tui/widgets/profile_form.py:491
 msgid "A 4K source stays in 4K."
 msgstr ""
 
-#: tui/widgets/profile_form.py:491
+#: tui/widgets/profile_form.py:492
 msgid "A 4K source is brought down to 1080p."
 msgstr ""
 
-#: tui/widgets/profile_form.py:495
+#: tui/widgets/profile_form.py:496
 #, python-brace-format
 msgid "In 1080p and above, an H.264 file is converted to HEVC from {floor}k upward: 85% of its bitrate below 5 Mb/s, 70% above, never over the threshold. Below 1080p, H.264 stays."
 msgstr ""
 
-#: tui/widgets/profile_form.py:502
+#: tui/widgets/profile_form.py:503
 msgid "An H.264 file under its threshold is left as it is."
 msgstr ""
 
-#: tui/widgets/profile_form.py:506
+#: tui/widgets/profile_form.py:507
 #, python-brace-format
 msgid "Only applies to files that are actually re-encoded — {effect}"
 msgstr ""
 
 #. {key} is the home screen key, e.g. "Ctrl+U".
-#: tui/widgets/profile_form.py:511
+#: tui/widgets/profile_form.py:512
 #, python-brace-format
 msgid "Upscaling is turned on for the session with {key} on the home screen. A DVD then goes to 1080p by super-resolution on the graphics card; a source upscaled to 480p uses the bitrate above."
 msgstr ""
 
-#: tui/widgets/profile_form.py:519
+#: tui/widgets/profile_form.py:520
 msgid "Dolby Vision is removed. On a profile 8.1 or 7 that nothing else requires re-encoding, the removal is a remux: a few minutes, picture untouched, HDR10+ kept."
 msgstr ""
 
 #. "quality" is the value of the HDR10 mode setting.
-#: tui/widgets/profile_form.py:524
+#: tui/widgets/profile_form.py:525
 msgid "Quality mode: libx265 on the processor — around 70 hours for a 4K movie. Keep it for 1080p."
 msgstr ""
 
-#: tui/widgets/profile_form.py:527
+#: tui/widgets/profile_form.py:528
 msgid "Dolby Vision is kept as it is. No removal, so no remux: a file that nothing requires re-encoding is left untouched."
 msgstr ""
 
-#: tui/widgets/profile_form.py:530
+#: tui/widgets/profile_form.py:531
 msgid "Conversion to SDR by tone mapping. Processor-bound, slow, and the picture loses its high dynamic range."
 msgstr ""
 
-#: tui/widgets/profile_form.py:541
+#: tui/widgets/profile_form.py:542
 msgid "AAC, AC3 and E-AC3 tracks are copied untouched; the fixed bitrates only apply to the others."
 msgstr ""
 
-#: tui/widgets/profile_form.py:544
+#: tui/widgets/profile_form.py:545
 msgid "All tracks are transcoded at the fixed bitrates above, including those already in the right format."
 msgstr ""
 
-#: tui/widgets/profile_form.py:548
-msgid "All audio and subtitle tracks are kept, whatever their language, and copied as they are: no transcoding, no AAC copy, no subtitle conversion. Overrides the settings above."
+#: tui/widgets/profile_form.py:549
+msgid "All audio and subtitle tracks are kept, whatever their language. Audio that is not AAC is converted to AAC, same channels, at the bitrates above but never over the source's. Subtitles are not converted. Overrides the other track settings."
 msgstr ""
 
-#: tui/widgets/profile_form.py:553
+#: tui/widgets/profile_form.py:555
 msgid "Each track that is not AAC gets a stereo AAC copy, placed before it and played by default: a browser plays it without Jellyfin transcoding."
 msgstr ""
 
-#: tui/widgets/profile_form.py:693
+#: tui/widgets/profile_form.py:695
 msgid "The identifier cannot be empty."
 msgstr ""
 
-#: tui/widgets/profile_form.py:695
+#: tui/widgets/profile_form.py:697
 msgid "Identifier: 32 characters at most."
 msgstr ""
 

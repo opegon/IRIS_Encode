@@ -1,9 +1,9 @@
 """
-tests/test_copier_pistes.py — `copier_pistes` : toutes les pistes recopiées
-telles quelles (Video Basic, IE-208, `conception_presets_2026-11-29.md` § 5).
+tests/test_copier_pistes.py — `copier_pistes` : toutes les pistes gardées,
+l'audio en AAC (Video Basic, IE-208, IE-229).
 
-Toutes les langues gardées, l'audio recopié sans transcodage ni AAC de
-secours, aucun sous-titre converti (ni ASS → SRT, ni OCR), les PGS doublés
+Toutes les langues gardées, l'audio déjà en AAC recopié et le reste converti
+en AAC, sans piste de secours ; aucun sous-titre converti (ni ASS → SRT, ni OCR), les PGS doublés
 gardés ; le conteneur suit sa règle. Le choix par fichier reste prioritaire.
 """
 from __future__ import annotations
@@ -55,9 +55,56 @@ def test_toutes_les_langues_gardees(tmp_path):
     assert dec.subtitle_indices is None or sorted(dec.subtitle_indices) == [0, 1, 2, 3]
 
 
-def test_audio_recopie_sans_transcodage(tmp_path):
+def _convertie(codec: str, canaux: int, debit: int, **reglages):
+    profil = _profil()
+    profil.data.update(reglages)
+    piste = AudioTrack(index=0, codec=codec, channels=canaux, language="fre",
+                       title="", bitrate=debit)
+    return decision.decide_codec_audio(piste, profil, "test")
+
+
+def test_seul_l_aac_est_recopié(tmp_path):
     dec = decide(_info(tmp_path), _profil())
-    assert [ad.action for ad in dec.audio] == [AudioAction.COPY] * 3
+    assert [(ad.action, ad.output_codec) for ad in dec.audio] == [
+        (AudioAction.TRANSCODE, "aac"), (AudioAction.TRANSCODE, "aac"),
+        (AudioAction.COPY, "copy")]
+
+
+@pytest.mark.parametrize("codec, canaux, debit, attendu", [
+    ("mp3",  2,   128_000, 128_000),    # la source, plus basse que le forfait
+    ("ac3",  2,   256_000, 192_000),    # le forfait stéréo
+    ("mp3",  1,    48_000,  48_000),
+    ("mp3",  1,   128_000,  64_000),
+    ("ac3",  6,   384_000, 384_000),
+    ("dts",  6, 1_509_000, 448_000),
+    ("eac3", 8, 1_024_000, 640_000),
+    ("flac", 2,         0, 192_000),    # débit inconnu : le forfait
+])
+def test_débit_au_forfait_sans_dépasser_la_source(codec, canaux, debit, attendu):
+    ad = _convertie(codec, canaux, debit)
+    assert (ad.output_codec, ad.output_bitrate) == ("aac", attendu)
+
+
+def test_le_forfait_suit_le_profil():
+    assert _convertie("ac3", 2, 256_000, audio_stereo_kbps=128).output_bitrate == 128_000
+
+
+def test_les_canaux_sont_gardés_et_déclarés():
+    """Un AC3 ou un DTS est en « 5.1(side) » : sans `-ac 6`, l'AAC sort avec une
+    disposition que ffprobe ne sait pas dire (mesuré, ffmpeg 8.1)."""
+    from core.encoder import audio_args
+    args = audio_args([_convertie("ac3", 6, 448_000)])
+    assert args[args.index("-ac:a:0") + 1] == "6"
+    assert "-ac:a:0" not in audio_args([_convertie("mp3", 2, 128_000)])
+
+
+def test_une_vidéo_au_bon_débit_est_remuxée_pour_son_audio(tmp_path):
+    info = _info(tmp_path)
+    info.codec, info.bitrate, info.subtitle_tracks = "hevc", 1_500_000, []
+    info.audio_tracks = [info.audio_tracks[2]]
+    assert decide(info, _profil()).video.action == decision.VideoAction.SKIP
+    info.audio_tracks[0].codec = "mp3"
+    assert decide(info, _profil()).video.action == decision.VideoAction.REMUX
 
 
 def test_aucun_secours_aac(tmp_path):
@@ -86,9 +133,9 @@ def test_conteneur_mkv(tmp_path):
     assert decide(_info(tmp_path), _profil()).output_container == ".mkv"
 
 
-def test_greffe_sans_perte_recopiee_impose_mkv(tmp_path):
-    """Une TrueHD greffée est recopiée (`decide_codec_audio`) : le MP4 ne la
-    porterait pas."""
+def test_greffe_sans_perte_convertie_reste_en_mp4(tmp_path):
+    """Une TrueHD greffée est convertie comme celles de la source : le MP4 la
+    porte."""
     from core.muxer import ExternalTrack, TrackKind
     info = _info(tmp_path)
     info.audio_tracks = [info.audio_tracks[2]]          # AAC seule
@@ -98,7 +145,7 @@ def test_greffe_sans_perte_recopiee_impose_mkv(tmp_path):
                         kind=TrackKind.AUDIO, codec="TrueHD", language="fre")
     assert dec.output_container == ".mp4"
     dec.external_tracks = [ext]
-    assert dec.output_container == ".mkv"
+    assert dec.output_container == ".mp4"
 
 
 @pytest.mark.parametrize("valeur", [True, False])
@@ -124,9 +171,10 @@ def test_formulaire_aller_retour(valeur):
 
     from core.i18n import _
     attendu = _("All audio and subtitle tracks are kept, whatever their "
-                "language, and copied as they are: no transcoding, no "
-                "AAC copy, no subtitle conversion. Overrides the "
-                "settings above.")
+                "language. Audio that is not AAC is converted to AAC, same "
+                "channels, at the bitrates above but never over the source's. "
+                "Subtitles are not converted. Overrides the other track "
+                "settings.")
     sortie, consequence = asyncio.run(_run())
     assert sortie["copier_pistes"] is valeur
     # Dans la langue chargée (un test précédent peut avoir mis le français).

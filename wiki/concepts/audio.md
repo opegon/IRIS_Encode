@@ -1,6 +1,6 @@
 ---
 type: concept
-maj: 2026-11-06
+maj: 2026-12-22
 sources:
   - "[[2026-10-20-ts-aac-corrompu]]"
   - "[[source-2026-10-20-ts-aac-corrompu]]"
@@ -183,6 +183,12 @@ Voir [[sous-titres#Langues|Sous-titres]] : l'audio a le même piège
   [[2026-10-20-ts-aac-corrompu]])* IRIS le pose sur toute source MPEG depuis
   la v0.9.0.5.
 - **L'AAC est forcé à 48 kHz** (`-ar:a:N 48000`).
+- **Un AC3 ou un DTS 5.1 converti en AAC perd sa disposition déclarée.** La
+  source est en `5.1(side)`, l'AAC sort alors en `channel_layout=unknown` ;
+  `-ac 6` la ramène au 5.1 standard, `-ac 5` fait de même en 5.0. En 6.1 elle
+  reste inconnue même avec `-ac 7` ; mono, stéréo et 7.1 sortent justes sans rien.
+  *(mesuré, 2026-12-22)* L'effet sur le G3 n'a pas été essayé. IRIS pose `-ac`
+  pour Video Basic (v0.9.3.51), qui sort tout son audio en AAC.
 
 ## Voir aussi
 

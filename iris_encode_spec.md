@@ -1,6 +1,6 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.51 — document de référence courant
+**Version** : 0.9.3.52 — document de référence courant
 **Date** : 2026-12-22
 **Statut** : stable
 
@@ -5068,6 +5068,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
 | 0.9.3.39 | 2026-12-16 | **Un ffmpeg mort sans message dit son code** (§ 14, IE-217) : `encoder.arret_muet` nomme un plantage Windows (NTSTATUS en hexadécimal) ou un arrêt sur une ligne de progression, à l'écran et au journal ; la cause n'était que la dernière progression (Berlin Station sur le portable) · `tests/test_capacites.py` |
 | 0.9.3.40 | 2026-12-19 | **Un passage d'une vidéo YouTube** (§ 9.9.0, IE-218) : champ Fin de `YouTubeScreen`, `youtube.lire_passage`, `--download-sections` sans réencodage, sous-titres recalés par `core/passage.py` · `Échap` arrête aussi les enfants de yt-dlp · `tests/test_youtube_passage.py`, `tests/test_passage_sous_titres.py`, `tests/test_youtube_passage_ecran.py` |
+| 0.9.3.52 | 2026-12-22 | **Arbre de décision relevé sur la 0.9.3.51** (outil de documentation, aucun code de l'application) : pièces 3.1 (`.iso`), 5.2 (Video Basic en AAC), 6.3, 7.2 et 10 (source trouée gardée), vue A3 ; numéros de ligne recalés |
 | 0.9.3.51 | 2026-12-22 | **Video Basic sort tout son audio en AAC** (§ 6.1, § 8.5, § 8.6, IE-229) : `copier_pistes` ne recopie plus que l'AAC, `decision._aac_spec` convertit le reste au forfait sans dépasser la source, canaux gardés · `tests/test_copier_pistes.py` |
 | 0.9.3.50 | 2026-12-22 | **Une source abîmée est nommée, et gardée** (§ 14, IE-228) : `EncoderProcess.trous`, `encoder.source_abimee`, `run._abimee` · `tests/test_source_abimee.py` |
 | 0.9.3.49 | 2026-12-22 | **Un dossier temporaire par IRIS** (IE-227) : `core/temporaire.py`, effacé à la sortie ; extrait, comparaison, image de proportion, piste extraite · `tests/test_dossier_temporaire.py` |

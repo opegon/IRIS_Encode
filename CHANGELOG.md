@@ -1,5 +1,15 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.52] — 2026-12-22
+
+### Arbre de décision relevé sur la v0.9.3.51
+
+- `IRIS_Encode_arbre_de_decision_v0.9.3.51.pdf` et sa vue A3 remplacent ceux de
+  la v0.9.3.44. Pièce 3.1 : un `.iso` s'ouvre (IE-224). Pièces 5.2, 6.3 et 7.2 :
+  Video Basic sort son audio en AAC (IE-229). Pièce 10 : une source trouée est
+  gardée (IE-228). Renvois de ligne repris sur le code.
+- Aucun changement de l'application.
+
 ## [v0.9.3.51] — 2026-12-22
 
 ### Video Basic sort tout son audio en AAC (IE-229)

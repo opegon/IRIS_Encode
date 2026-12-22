@@ -44,7 +44,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 
 # Version du code sur laquelle le contenu des pièces a été relevé et vérifié.
-RELEVE = "0.9.3.44"
+RELEVE = "0.9.3.51"
 
 # Corps minimal accepté pour le texte d'un diagramme, une fois mis à l'échelle.
 CORPS_MIN_PT = 7.5
@@ -146,7 +146,7 @@ piece("Entrée et analyse", "3.1", "port",
       "Du fichier présent dans le dossier à une source lisible par ffprobe",
       """
 flowchart TD
-  F(["Fichier du dossier"]) --> EXT{"Extension vidéo reconnue ?"}
+  F(["Fichier du dossier"]) --> EXT{"Extension vidéo<br/>reconnue, ou .iso ?"}
   EXT -->|non| IGN["Non listé"]
   EXT -->|oui| INT{"Intermédiaire<br/>nom.iris_étape ?"}
   INT -->|oui| GR1["Grisé, hors sélection<br/>visible pour suppression"]
@@ -166,8 +166,9 @@ flowchart TD
   class OKS ok
 """,
       ["Extensions reconnues : mp4, mkv, avi, mov, wmv, flv, webm, m4v, 3gp, ts, m2ts, mts, mpg, mpeg, vob.",
+       "Un .iso s'ouvre directement : DVD lu dans l'image, Blu-ray monté en lecture seule sans lettre de lecteur (Windows), puis démonté. La sortie va à côté du .iso ; la recherche récursive les ignore.",
        ".mux-iris et .join-iris restent des entrées : une greffe ou un collage existent pour être encodés ensuite."],
-      "core/scanner.py (SUPPORTED_EXTENSIONS, est_intermediaire, deja_produit) · core/bluray.py · core/dvd.py")
+      "core/scanner.py (SUPPORTED_EXTENSIONS, est_intermediaire, deja_produit) · core/iso.py · core/bluray.py · core/dvd.py")
 
 piece("Entrée et analyse", "3.2", "port",
       "Le débit retenu est celui de la vidéo seule, jamais celui du conteneur",
@@ -352,7 +353,7 @@ flowchart TD
        "Les codes « fre » et « fra » désignent la même langue (normalize_language).",
        "Si la piste 0 est illisible, le rôle de piste originale passe à la première piste lisible.",
        "copier_pistes (Video Basic) garde toutes les pistes lisibles, toutes langues, sans regrouper HD et cœur."],
-      "core/decision.py:1525 decide_audio · :1755 _paires_coeur")
+      "core/decision.py:1525 decide_audio · :1765 _paires_coeur")
 
 piece("Décision audio", "5.2", "port",
       "Les pistes compatibles sont recopiées ; les autres sont transcodées selon leurs canaux",
@@ -360,7 +361,9 @@ piece("Décision audio", "5.2", "port",
       """
 flowchart TD
   K(["Piste retenue"]) --> CPA{"copier_pistes ?"}
-  CPA -->|oui| CP0(["COPY<br/>telle quelle"])
+  CPA -->|oui| CPB{"Déjà en AAC ?"}
+  CPB -->|oui| CP0(["COPY"])
+  CPB -->|non| A0(["AAC, canaux gardés<br/>au forfait, sans dépasser<br/>le débit source"])
   CPA -->|non| LL{"Sans perte ?<br/>TrueHD, MLP, DTS-HD MA,<br/>FLAC, PCM"}
   LL -->|oui| PH{"preserve_hd_audio ?"}
   PH -->|oui| CP1(["COPY"])
@@ -374,13 +377,14 @@ flowchart TD
   CH -->|2| A2(["AAC<br/>audio_stereo_kbps"])
   CH -->|3 à 6| A6(["AC3 ou E-AC3<br/>audio_surround_kbps"])
   CH -->|7 et +| A8(["AC3 ou E-AC3<br/>surround_7_1_kbps<br/>replié en 5.1"])
-  class CPA,LL,PH,CC,TR,CH test
-  class HD,A1,A2,A6,A8 enc
+  class CPA,CPB,LL,PH,CC,TR,CH test
+  class A0,HD,A1,A2,A6,A8 enc
   class CP0,CP1,CP2 ok
 """,
-      ["Le multicanal sort en E-AC3 quand le profil fixe audio_hd_codec = eac3, en AC3 sinon.",
+      ["copier_pistes (Video Basic) : 64k en mono, audio_stereo_kbps, audio_surround_kbps jusqu'à 6 canaux, audio_surround_7_1_kbps au-delà ; débit source inconnu, le forfait seul (IE-229).",
+       "Hors copier_pistes, le multicanal sort en E-AC3 quand le profil fixe audio_hd_codec = eac3, en AC3 sinon.",
        "Une piste transcodée voit son titre corrigé (codec, disposition, mention Atmos retirée) ; une piste recopiée n'est jamais retitrée."],
-      "core/decision.py:1675 decide_codec_audio · :1497 _transcode_spec · :1726 audio_greffee")
+      "core/decision.py:1685 decide_codec_audio · :1497 _transcode_spec · :1609 _aac_spec · :1736 audio_greffee")
 
 piece("Décision audio", "5.3", "port",
       "Une piste qui ne sort pas en AAC est précédée d'un AAC stéréo, lu par défaut",
@@ -404,7 +408,7 @@ flowchart TD
        "Le secours lit la même piste source ; son titre est corrigé (« FR E-AC3 5.1 Atmos » → « FR AAC 2.0 »).",
        "Une piste audio externe marquée par défaut garde la priorité. Les pistes greffées ne reçoivent pas de secours.",
        "Clé absente d'un profil : pas de secours. Les profils livrés l'activent."],
-      "core/decision.py:1640 _poser_secours_aac · :1618 sorties_audio · core/encoder.py:782 drapeaux_secours")
+      "core/decision.py:1650 _poser_secours_aac · :1628 sorties_audio · core/encoder.py:814 drapeaux_secours")
 
 # ── 6. Sous-titres, remux, conteneur ──────────────────────────────────────────
 piece("Sous-titres, remux et conteneur", "6.1", "port",
@@ -438,7 +442,7 @@ flowchart TD
        "« Hors DV » : ni STRIP_DV ni ENCODE_DV, chemins qui écrivent la sortie sans build_command.",
        "copier_pistes garde tous les sous-titres transportables, PGS doublés compris, sans aucune conversion.",
        "ass_keep_original (Series et Series 4K) : le SRT prend la langue, le nom et les drapeaux de la piste ; l'ASS qui le suit perd « défaut » et garde ses polices."],
-      "core/decision.py:2057 decide_subtitles · :2117 _pgs_doubles · :2090 ocr_prevu · :2103 ass_converti · core/ocr.py · core/ass.py")
+      "core/decision.py:2067 decide_subtitles · :2127 _pgs_doubles · :2100 ocr_prevu · :2113 ass_converti · core/ocr.py · core/ass.py")
 
 piece("Sous-titres, remux et conteneur", "6.2", "port",
       "Un SKIP devient REMUX dès qu'une piste ferait transcoder la chaîne de lecture",
@@ -461,7 +465,7 @@ flowchart TD
 """,
       ["Une piste écartée pour sa langue ne déclenche rien : le lecteur ne la choisit pas.",
        "Rappelé par chaque écran qui change les pistes (Pistes, Assistant, Aperçu)."],
-      "core/decision.py:2161 motifs_remux · :2190 ajuster_remux")
+      "core/decision.py:2171 motifs_remux · :2200 ajuster_remux")
 
 piece("Sous-titres, remux et conteneur", "6.3", "port",
       "Le MP4 est retenu quand tout y tient ; il cède au MKV plutôt que de perdre une piste",
@@ -487,7 +491,7 @@ flowchart TD
 """,
       ["Un mux sans réencodage (SKIP + pistes greffées) sort toujours en .mux-iris.mkv, seul format de mkvmerge.",
        "En sortie MKV, un mov_text de la source est converti en SRT : le muxeur Matroska de ffmpeg le refuse.",
-       "Une greffe sans perte n'est recopiée, donc n'impose le MKV, qu'avec preserve_hd_audio ou copier_pistes."],
+       "Une greffe sans perte n'est recopiée, donc n'impose le MKV, qu'avec preserve_hd_audio, et jamais sous copier_pistes, qui la convertit en AAC."],
       "core/decision.py:631 needs_mkv · :601 sous_titres_ecartes · :581 _mkv_impose_par_l_audio")
 
 # ── 7. Nommage ────────────────────────────────────────────────────────────────
@@ -526,7 +530,7 @@ flowchart TD
   E -->|DV ou aucun| F
   E1 --> F
   E2 --> F{"Audio<br/>transcodé ?"}
-  F -->|oui| F2["TrueHD, DTS → AC3, E-AC3<br/>7.1 → 5.1, Atmos retiré"]
+  F -->|oui| F2["TrueHD, DTS → AC3, E-AC3, AAC<br/>7.1 → 5.1 si replié<br/>Atmos retiré"]
   F -->|non| G
   F2 --> G{"Super-<br/>résolution ?"}
   G -->|oui| G2["Définition du palier atteint<br/>+ upscaled : 480p → 1080p.upscaled"]
@@ -541,7 +545,7 @@ flowchart TD
 """,
       ["Exemple : Film.2160p.DV.HDR10.x265.TrueHD.7.1-GROUP devient Film.1080p.HDR10.E-AC3.5.1.hevc-iris.",
        "Le nom n'est jamais relu sur le disque après coup : figé une fois, il sert aussi à effacer une sortie partielle sans risque."],
-      "core/decision.py:708 _stem_a_jour · :419 suffixe_sans_redite · :1778 resoudre_sorties · core/scanner.py (stem_*)")
+      "core/decision.py:708 _stem_a_jour · :419 suffixe_sans_redite · :1788 resoudre_sorties · core/scanner.py (stem_*)")
 
 # ── 8. Exécution ──────────────────────────────────────────────────────────────
 piece("Exécution", "8.1", "port",
@@ -573,7 +577,7 @@ flowchart TD
 """,
       ["Avant le lot, les sorties qui iraient dans un dossier en lecture seule sont signalées (sorties_bloquees), et les noms figés (resoudre_sorties).",
        "Une exception imprévue met le fichier en échec, libère ses intermédiaires et laisse le lot continuer."],
-      "tui/screens/run.py:650 _encoder_suivant · :67 _a_muxer · :2065 _remux_titre · :2136 _extraire_dvd")
+      "tui/screens/run.py:673 _encoder_suivant · :67 _a_muxer · :2096 _remux_titre · :2167 _extraire_dvd")
 
 piece("Exécution", "8.2", "port",
       "Avant ffmpeg, quatre préparations contournent des défauts mesurés des outils",
@@ -603,7 +607,7 @@ flowchart TD
       ["Mux préalable : ffmpeg ne sait pas étirer une piste greffée ; mkvmerge la greffe dans un intermédiaire, que ffmpeg encode ensuite.",
        "Passe audio séparée : une même invocation qui décode un audio sans perte et mappe un sous-titre au premier repère tardif perdait la piste, code de retour nul.",
        "Porteur Matroska : le muxeur MP4 de ffmpeg écrase les temps d'un sous-titre texte après un silence de plus de 2³¹ µs."],
-      "tui/screens/run.py:725-759 · :2188 _premux · :968 _audio_prepass · :1059 _porter_sous_titres · :1210 _sous_titres_refaits")
+      "tui/screens/run.py:748-782 · :2219 _premux · :999 _audio_prepass · :1090 _porter_sous_titres · :1241 _sous_titres_refaits")
 
 piece("Exécution", "8.3", "port",
       "Une chaîne tout-carte qui bute en cours de fichier est relancée une fois au processeur",
@@ -627,7 +631,7 @@ flowchart TD
       ["« Commande refusée » : sortie identique à la source, ou encodeur que le sondage du lancement a déjà refusé (la cause du sondage est affichée au lieu de l'erreur ffmpeg).",
        "Relance hors puce : un fichier fait de deux encodages collés change de paramètres en route ; les filtres sur la carte ne savent pas se reconstruire (« Error reinitializing filters »).",
        "Pas de relance si le fichier a été passé (S) ou le lot arrêté."],
-      "tui/screens/run.py:761-837 · core/encoder.py:566 relancer_hors_puce")
+      "tui/screens/run.py:784-860 · core/encoder.py:598 relancer_hors_puce")
 
 piece("Exécution", "8.4", "land",
       "Les chemins Dolby Vision passent par dovi_tool et mkvmerge plutôt que par build_command",
@@ -661,7 +665,7 @@ flowchart TB
        "ENCODE_DV exige une base HDR10 et une définition inchangée : le RPU décrit un cadrage image par image.",
        "Cadence déclarée fausse (pièce 3.2) : -r à l'étape 3, sinon le flux brut sort avec trop d'images pour le RPU ; mkvmerge reçoit la même cadence (IE-209).",
        "Le retrait vers MP4 étiquette hvc1 sans risque d'en-tête vide : le filtre dovi_rpu réécrit l'en-tête HEVC depuis les paramètres du flux (IE-205, mesuré)."],
-      "tui/screens/run.py:1426 _strip_dv · :1707 _encode_dv · core/dovi.py")
+      "tui/screens/run.py:1457 _strip_dv · :1738 _encode_dv · core/dovi.py")
 
 # ── 9. Commande ffmpeg ────────────────────────────────────────────────────────
 piece("Commande ffmpeg", "9", "port",
@@ -700,7 +704,7 @@ flowchart TD
        "Tone mapping SDR sur la carte : ffmpeg à libplacebo présent, accepté par le pilote au lancement (dovi.ffmpeg_dv_pret) et essai Vulkan réussi (une fois par session, dovi.vulkan_ok) ; sinon Hable au processeur. RPU appliqué pour une source DV. Après tout tone mapping, sidedata retire écran de mastering et MaxCLL, que ffmpeg faisait suivre.",
        "-r impose la cadence mesurée quand celle du fichier est fausse (pièce 3.2, IE-209).",
        "hevc_mp4toannexb sur une copie : sans lui, le muxeur MP4 écrit un en-tête hvcC vide, code de retour nul (IE-205)."],
-      "core/encoder.py:1198 build_command · :162 filtre_tonemap_sdr · cadence_imposee · :1697 hevc_mp4toannexb · core/dovi.py vulkan_ok, ffmpeg_dv_pret · filtre_tout_puce · regle_debit · _hdr10_quality")
+      "core/encoder.py:1230 build_command · :162 filtre_tonemap_sdr · cadence_imposee · :1729 hevc_mp4toannexb · core/dovi.py vulkan_ok, ffmpeg_dv_pret · filtre_tout_puce · regle_debit · _hdr10_quality")
 
 # ── 10. Contrôle ──────────────────────────────────────────────────────────────
 piece("Contrôle et fin", "10", "port",
@@ -715,27 +719,26 @@ flowchart TD
   C1 -->|oui| C2{"Chaque piste audio<br/>≥ 1/10 de la durée ?"}
   C2 -->|non| KO["Échec · sortie partielle<br/>effacée · cause diagnostiquée"]
   C2 -->|oui| OK["Succès · vitesse<br/>mesurée enregistrée"]
-  OK --> SKP{"Passé par S<br/>entre-temps ?"}
+  OK --> SKP{"Passé par S, ou source<br/>trouée selon ffmpeg ?"}
   SKP -->|oui| KEEPS(["Source gardée"])
-  SKP -->|non| DEL{"Suppression<br/>choisie ?"}
+  SKP -->|non| DEL{"Suppression choisie,<br/>hors titre de disque ?"}
   DEL -->|non| KEEPS
-  DEL -->|oui| DISC{"Titre de<br/>disque ?"}
-  DISC -->|oui| KEEPS
-  DISC -->|non| RM(["Source supprimée<br/>+ .nfo et images"])
+  DEL -->|oui| RM(["Source supprimée<br/>+ .nfo et images"])
   KO --> LIB
   KEEPS --> LIB
   RM --> LIB["Intermédiaires effacés"]
   LIB --> NX(["Fichier suivant"])
-  class C0,C1,C2,SKP,DEL,DISC test
+  class C0,C1,C2,SKP,DEL test
   class OK,RM ok
   class KO err
 """,
       ["ffmpeg peut rendre un code nul avec une piste audio amputée : le contrôle relit la sortie.",
        "Une sortie que ffprobe refuse d'ouvrir est un échec et la source reste (IE-205) ; un ffprobe absent ou une durée illisible ne font pas échouer.",
        "Durées de la source et de la sortie : celle de l'image et du son, pas du conteneur qu'un sous-titre allonge (IE-211, IE-223) ; sans durée de piste, fin des derniers paquets (IE-215). ffmpeg muet : son code de retour (IE-217).",
+       "Source trouée (Matroska) : ffmpeg saute les données illisibles et peut rendre 0, durée intacte, passages en moins. La source est gardée et le bilan donne les endroits ; en échec, ils sont la cause affichée (IE-228).",
        "Suppression choisie : X à l'accueil pour la session (confirmée, jamais écrite), ou le choix par fichier de l'écran Pistes, qui l'emporte.",
        "Les intermédiaires (audio à part, porteur, chapitres, SRT refaits, mux préalable) sont effacés dans tous les cas ; les pistes recalées seulement après un succès."],
-      "tui/screens/run.py:838-898 · :920 _supprimer_source · :901 _audio_vide · core/encoder.py:663 defaut_sortie · :509 arret_muet · core/scanner.py:840 _duree_image_et_son · :878 _fin_image_et_son")
+      "tui/screens/run.py:861-922 · :944 _supprimer_source · :925 _audio_vide · core/encoder.py:695 defaut_sortie · :515 source_abimee · :541 arret_muet · core/scanner.py:840 _duree_image_et_son · :878 _fin_image_et_son")
 
 
 # ── Vue d'ensemble A3 (--a3) ──────────────────────────────────────────────────
@@ -756,7 +759,7 @@ flowchart TB
   a5 -->|non| a6(["Arrêt"])
   a5 -->|oui| a7["Outils optionnels<br/>absents : branches<br/>fermées · encodeurs<br/>matériels sondés"]
   a3 -->|oui| a7
-  a7 --> a8{"Extension<br/>vidéo ?"}
+  a7 --> a8{"Extension<br/>vidéo ou .iso ?"}
   a8 -->|non| a9["Non listé"]
   a8 -->|oui| a10{"Intermédiaire<br/>ou sortie -iris ?"}
   a10 -->|oui| a11["Grisé, hors<br/>sélection"]
@@ -872,7 +875,9 @@ flowchart TB
 """),
     ("6 · Audio : codec et secours · 5.2, 5.3", """
 flowchart TB
-  f1{"copier_pistes ?"} -->|oui| f2["COPY"]
+  f1{"copier_pistes ?"} -->|oui| f14{"Déjà<br/>en AAC ?"}
+  f14 -->|oui| f2["COPY"]
+  f14 -->|non| f15["AAC, canaux gardés,<br/>débit source max"]
   f1 -->|non| f3{"Sans<br/>perte ?"}
   f3 -->|oui| f4{"preserve_<br/>hd_audio ?"}
   f4 -->|oui| f2
@@ -884,12 +889,12 @@ flowchart TB
   f6 -->|non| f8{"Canaux ?"}
   f8 -->|1, 2| f9["AAC"]
   f8 -->|3 et +| f10["AC3 / E-AC3<br/>7.1 → 5.1"]
-  f2 & f7 & f9 & f10 --> f11{"Secours AAC ?<br/>sortie non AAC,<br/>pas d'AAC de<br/>même langue"}
+  f2 & f7 & f9 & f10 & f15 --> f11{"Secours AAC ?<br/>sortie non AAC,<br/>pas d'AAC de<br/>même langue"}
   f11 -->|oui| f12(["AAC stéréo<br/>avant, par défaut"])
   f11 -->|non| f13(["Pas de secours"])
-  class f1,f3,f4,f5,f6,f8,f11 test
+  class f1,f14,f3,f4,f5,f6,f8,f11 test
   class f2 ok
-  class f7,f9,f10,f12 enc
+  class f7,f9,f10,f12,f15 enc
   class f13 off
 """),
     ("7 · Sous-titres et remux · 6.1, 6.2", """
@@ -981,7 +986,7 @@ flowchart TB
 flowchart TB
   k1{"Sortie lisible,<br/>durée et pistes<br/>audio complètes ?"} -->|non| k2["Échec : sortie<br/>partielle effacée"]
   k1 -->|oui| k3["Succès"]
-  k3 --> k4{"Suppression choisie,<br/>non passé par S,<br/>hors disque ?"}
+  k3 --> k4{"Suppression choisie,<br/>non passé par S,<br/>source non trouée,<br/>hors disque ?"}
   k4 -->|oui| k5["Source supprimée<br/>+ .nfo, images"]
   k4 -->|non| k6["Source gardée"]
   k2 & k5 & k6 --> k7["Intermédiaires<br/>effacés"]
@@ -1012,7 +1017,7 @@ SYNTHESE = [
     ("Aucune piste perdue en silence",
      "Le MP4 est préféré quand tout y tient. Il cède au MKV dès qu'une piste retenue ne pourrait pas y figurer sans être écartée."),
     ("Un succès vérifié, pas supposé",
-     "La sortie est relue (présence, lisibilité, durée, pistes audio) avant d'être déclarée réussie et avant toute suppression de la source."),
+     "La sortie est relue (présence, lisibilité, durée, pistes audio) avant d'être déclarée réussie et avant toute suppression de la source. Une source que ffmpeg a dite trouée est gardée."),
 ]
 
 LEGENDE = [

@@ -1,6 +1,6 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.47 — document de référence courant
+**Version** : 0.9.3.49 — document de référence courant
 **Date** : 2026-12-22
 **Statut** : stable
 
@@ -1953,7 +1953,13 @@ release, dont elle prend la place (voir plus bas).
 | Retrait du RPU (remux HDR10) | `nom.hdr10-iris.mkv` |
 | Greffe de pistes (mkvmerge) | `nom.mux-iris.mkv` |
 | Jonction de parties (§ 9bis) | `nom.join-iris.mkv` |
-| Extrait de contrôle (dossier temporaire) | `nom_[extrait].mkv` |
+| Extrait de contrôle (dossier temporaire d'IRIS) | `nom_[extrait].mkv` |
+
+**Dossier temporaire d'IRIS** (`core/temporaire.py`, v0.9.3.49, IE-227) : un
+`iris_encode_…` par processus, créé au premier besoin et effacé à la sortie. Il reçoit
+l'extrait de contrôle, la comparaison des passes, l'image de proportion et la piste
+extraite pour le recalage : deux IRIS ouverts sur des sources de même nom ne
+partagent plus un fichier.
 
 **Agrandissement** (`scanner.stem_agrandi`, D21) : la marque de définition
 de la source (`720p`, `576p`, `576i`, `540p`, `480p`, `480i`, `360p`,
@@ -4163,7 +4169,7 @@ passes=2)`, la ligne ne change pas ; refus en notification), puis
 et deux passes (`_etapes_agrandissement`, celles du fichier final), la même
 bande centrale de la moitié du cadre dans chacune (`crop`), côte à côte
 (`hstack`), encodé à l'encodeur et au débit de la décision, première piste
-audio recopiée, dans le dossier temporaire (`<nom>_[comparaison].mkv`).
+audio recopiée, dans le dossier temporaire d'IRIS (`<nom>_[comparaison].mkv`).
 Avancement dans la ligne de résumé, `K` à nouveau ou la sortie de l'écran
 (et `F2`) l'arrêtent ; prêt, il s'ouvre dans mpv étiqueté par `--osd-msg1`
 (`preview.open_file(…, osd=…)`). Mesuré le 2026-11-04 sur RTX A4500 : 154 s
@@ -5047,6 +5053,8 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
 | 0.9.3.39 | 2026-12-16 | **Un ffmpeg mort sans message dit son code** (§ 14, IE-217) : `encoder.arret_muet` nomme un plantage Windows (NTSTATUS en hexadécimal) ou un arrêt sur une ligne de progression, à l'écran et au journal ; la cause n'était que la dernière progression (Berlin Station sur le portable) · `tests/test_capacites.py` |
 | 0.9.3.40 | 2026-12-19 | **Un passage d'une vidéo YouTube** (§ 9.9.0, IE-218) : champ Fin de `YouTubeScreen`, `youtube.lire_passage`, `--download-sections` sans réencodage, sous-titres recalés par `core/passage.py` · `Échap` arrête aussi les enfants de yt-dlp · `tests/test_youtube_passage.py`, `tests/test_passage_sous_titres.py`, `tests/test_youtube_passage_ecran.py` |
+| 0.9.3.49 | 2026-12-22 | **Un dossier temporaire par IRIS** (IE-227) : `core/temporaire.py`, effacé à la sortie ; extrait, comparaison, image de proportion, piste extraite · `tests/test_dossier_temporaire.py` |
+| 0.9.3.48 | 2026-12-22 | **Tests isolés aussi à l'échelle du fichier** (IE-226) : `globales_isolees_du_module` · `tests/conftest.py` · aucun changement de l'application |
 | 0.9.3.47 | 2026-12-22 | **`R` n'est plus refusé quand la file est longue** (§ 12.1, IE-225) : la prévision des chaînes tient dans un seul worker par lot (`_prevoir_chaines`, `_prochaine_prevision`) · `tests/test_fil_workers.py` |
 | 0.9.3.46 | 2026-12-22 | **Ouvrir directement un `.iso`** (§ 15.7, IE-224) : DVD lu dans l'image (`core/iso.py`, `FichierIso`), Blu-ray monté sans lettre de lecteur et démonté à la sortie · sortie à côté du `.iso`, à son nom |
 | 0.9.3.45 | 2026-12-20 | **Arbre de décision relevé sur la v0.9.3.44** : pièce 10 (contrôle de la sortie, IE-223 ; ffmpeg muet, IE-217), renvois de ligne · `outils/arbre_decision.py` · aucun changement de l'application |

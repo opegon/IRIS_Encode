@@ -1109,98 +1109,98 @@ msgid "Vulkan test failed"
 msgstr ""
 
 #. confidence levels of a measurement, shown alone in a column or after the word "confidence".
-#: core/sync.py:92
+#: core/sync.py:91
 msgctxt "confidence level"
 msgid "none"
 msgstr ""
 
-#: core/sync.py:93
+#: core/sync.py:92
 msgctxt "confidence level"
 msgid "low"
 msgstr ""
 
-#: core/sync.py:94
+#: core/sync.py:93
 msgctxt "confidence level"
 msgid "medium"
 msgstr ""
 
-#: core/sync.py:95
+#: core/sync.py:94
 msgctxt "confidence level"
 msgid "excellent"
 msgstr ""
 
-#: core/sync.py:286
+#: core/sync.py:285
 #, python-brace-format
 msgid "failure — {reason}"
 msgstr ""
 
-#: core/sync.py:290
+#: core/sync.py:289
 #, python-brace-format
 msgid "{offset} (confidence {level})"
 msgstr ""
 
-#: core/sync.py:292
+#: core/sync.py:291
 #, python-brace-format
 msgid "{label} — to check"
 msgstr ""
 
-#: core/sync.py:296
+#: core/sync.py:295
 #, python-brace-format
 msgid "thirds agree within {spread} ms"
 msgstr ""
 
-#: core/sync.py:298
+#: core/sync.py:297
 #, python-brace-format
 msgid "thirds disagree ({spread} ms apart)"
 msgstr ""
 
 #. measurement summary; {cross_check} is "thirds agree…", {count} the number of cues found, {speech} a percentage.
-#: core/sync.py:305
+#: core/sync.py:304
 #, python-brace-format
 msgid "confidence {level} ({value} for {required} required) · {cross_check} · {count} line · speech {speech}"
 msgid_plural "confidence {level} ({value} for {required} required) · {cross_check} · {count} lines · speech {speech}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: core/sync.py:318
+#: core/sync.py:317
 msgid "check before muxing"
 msgstr ""
 
-#: core/sync.py:323
+#: core/sync.py:322
 #, python-brace-format
 msgid "best candidate {offset} ms"
 msgstr ""
 
-#: core/sync.py:325
+#: core/sync.py:324
 #, python-brace-format
 msgid "Measurement refused — {reason}"
 msgstr ""
 
-#: core/sync.py:337
+#: core/sync.py:336
 #, python-brace-format
 msgid "segments (ms): {offsets}   —   {key} for details"
 msgstr ""
 
-#: core/sync.py:347
+#: core/sync.py:346
 #, python-brace-format
 msgid "different cut — {count} segment, aligned at its own offset"
 msgid_plural "different cut — {count} segments, each aligned but at its own offset"
 msgstr[0] ""
 msgstr[1] ""
 
-#: core/sync.py:352
+#: core/sync.py:351
 msgid "too few subtitle lines: very short subtitle, or misread format"
 msgstr ""
 
-#: core/sync.py:356
+#: core/sync.py:355
 msgid "the soundtrack saturates speech detection — continuous music or ambience; the candidate below may be right anyway"
 msgstr ""
 
-#: core/sync.py:359
+#: core/sync.py:358
 msgid "almost no speech detected — wrong audio track?"
 msgstr ""
 
-#: core/sync.py:360
+#: core/sync.py:359
 msgid "no common alignment: different cut, or subtitle from another version"
 msgstr ""
 

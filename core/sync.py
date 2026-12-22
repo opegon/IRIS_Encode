@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import re
 import subprocess
-import tempfile
 from collections import deque
 from dataclasses import dataclass, field
 from enum import Enum
@@ -638,7 +637,8 @@ def extract_subtitle(video: Path, ffmpeg_index: int,
     Lève `ExtractionImpossible` : sous-titre image (PGS, VobSub), qui ne
     contient pas de texte, ou autre échec, dit tel quel.
     """
-    out = Path(tempfile.gettempdir()) / f"{video.stem}_{ffmpeg_index}_[sync].srt"
+    from . import temporaire
+    out = temporaire.dossier() / f"{video.stem}_{ffmpeg_index}_[sync].srt"
     cmd = [_ffmpeg_path, "-y", "-v", "error", "-nostats", "-progress", "pipe:1",
            "-i", str(video), "-map", f"0:s:{ffmpeg_index}",
            "-c:s", "srt", str(out)]

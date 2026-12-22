@@ -445,7 +445,7 @@ _BIN_FFMPEG = outil("ffmpeg")
 def test_extract_subtitle_rend_la_piste_demandee(tmp_path: Path, monkeypatch):
     import subprocess as sp
     monkeypatch.setattr(sync, "_ffmpeg_path", str(_BIN_FFMPEG))
-    monkeypatch.setattr(sync.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr("core.temporaire.dossier", lambda: tmp_path)
     a, b = tmp_path / "a.srt", tmp_path / "b.srt"
     a.write_text("1\n00:00:01,000 --> 00:00:02,000\nForced\n", encoding="utf-8")
     b.write_text("1\n00:00:01,000 --> 00:00:02,000\nComplet\n", encoding="utf-8")
@@ -473,7 +473,7 @@ class _FauxProcessus:
 
 
 def test_un_sous_titre_image_est_dit_image(tmp_path: Path, monkeypatch):
-    monkeypatch.setattr(sync.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr("core.temporaire.dossier", lambda: tmp_path)
     monkeypatch.setattr(sync.subprocess, "Popen", lambda *a, **k: _FauxProcessus(
         "Subtitle encoding currently only possible from text to text or "
         "bitmap to bitmap\n"))
@@ -484,7 +484,7 @@ def test_un_sous_titre_image_est_dit_image(tmp_path: Path, monkeypatch):
 def test_un_autre_echec_n_accuse_pas_un_sous_titre_image(tmp_path: Path, monkeypatch):
     """Un gros donneur sur un partage tuait ffmpeg à 120 s, et le refus
     accusait un « sous-titre image » pour un SRT (CR-35)."""
-    monkeypatch.setattr(sync.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr("core.temporaire.dossier", lambda: tmp_path)
     monkeypatch.setattr(sync.subprocess, "Popen", lambda *a, **k: _FauxProcessus(
         "donneur.mkv: Input/output error\n"))
     with pytest.raises(sync.ExtractionImpossible) as e:

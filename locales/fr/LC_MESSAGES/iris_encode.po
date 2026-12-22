@@ -1109,98 +1109,98 @@ msgid "Vulkan test failed"
 msgstr "échec de l'essai Vulkan"
 
 #. confidence levels of a measurement, shown alone in a column or after the word "confidence".
-#: core/sync.py:92
+#: core/sync.py:91
 msgctxt "confidence level"
 msgid "none"
 msgstr "aucune"
 
-#: core/sync.py:93
+#: core/sync.py:92
 msgctxt "confidence level"
 msgid "low"
 msgstr "faible"
 
-#: core/sync.py:94
+#: core/sync.py:93
 msgctxt "confidence level"
 msgid "medium"
 msgstr "moyenne"
 
-#: core/sync.py:95
+#: core/sync.py:94
 msgctxt "confidence level"
 msgid "excellent"
 msgstr "excellente"
 
-#: core/sync.py:286
+#: core/sync.py:285
 #, python-brace-format
 msgid "failure — {reason}"
 msgstr "échec — {reason}"
 
-#: core/sync.py:290
+#: core/sync.py:289
 #, python-brace-format
 msgid "{offset} (confidence {level})"
 msgstr "{offset} (confiance {level})"
 
-#: core/sync.py:292
+#: core/sync.py:291
 #, python-brace-format
 msgid "{label} — to check"
 msgstr "{label} — à vérifier"
 
-#: core/sync.py:296
+#: core/sync.py:295
 #, python-brace-format
 msgid "thirds agree within {spread} ms"
 msgstr "tiers concordants à {spread} ms près"
 
-#: core/sync.py:298
+#: core/sync.py:297
 #, python-brace-format
 msgid "thirds disagree ({spread} ms apart)"
 msgstr "tiers discordants ({spread} ms d'écart)"
 
 #. measurement summary; {cross_check} is "thirds agree…", {count} the number of cues found, {speech} a percentage.
-#: core/sync.py:305
+#: core/sync.py:304
 #, python-brace-format
 msgid "confidence {level} ({value} for {required} required) · {cross_check} · {count} line · speech {speech}"
 msgid_plural "confidence {level} ({value} for {required} required) · {cross_check} · {count} lines · speech {speech}"
 msgstr[0] "confiance {level} ({value} pour {required} requis) · {cross_check} · {count} repère · parole {speech}"
 msgstr[1] "confiance {level} ({value} pour {required} requis) · {cross_check} · {count} repères · parole {speech}"
 
-#: core/sync.py:318
+#: core/sync.py:317
 msgid "check before muxing"
 msgstr "contrôlez avant de muxer"
 
-#: core/sync.py:323
+#: core/sync.py:322
 #, python-brace-format
 msgid "best candidate {offset} ms"
 msgstr "meilleur candidat {offset} ms"
 
-#: core/sync.py:325
+#: core/sync.py:324
 #, python-brace-format
 msgid "Measurement refused — {reason}"
 msgstr "Mesure refusée — {reason}"
 
-#: core/sync.py:337
+#: core/sync.py:336
 #, python-brace-format
 msgid "segments (ms): {offsets}   —   {key} for details"
 msgstr "plages (ms) : {offsets}   —   {key} pour le détail"
 
-#: core/sync.py:347
+#: core/sync.py:346
 #, python-brace-format
 msgid "different cut — {count} segment, aligned at its own offset"
 msgid_plural "different cut — {count} segments, each aligned but at its own offset"
 msgstr[0] "montage différent — {count} plage, alignée à son propre décalage"
 msgstr[1] "montage différent — {count} plages, chacune alignée mais à un décalage propre"
 
-#: core/sync.py:352
+#: core/sync.py:351
 msgid "too few subtitle lines: very short subtitle, or misread format"
 msgstr "trop peu de repères : sous-titre très court, ou format mal lu"
 
-#: core/sync.py:356
+#: core/sync.py:355
 msgid "the soundtrack saturates speech detection — continuous music or ambience; the candidate below may be right anyway"
 msgstr "la bande-son sature la détection de parole — musique ou ambiance continue ; le candidat ci-dessous est peut-être bon malgré tout"
 
-#: core/sync.py:359
+#: core/sync.py:358
 msgid "almost no speech detected — wrong audio track?"
 msgstr "presque aucune parole détectée — mauvaise piste audio ?"
 
-#: core/sync.py:360
+#: core/sync.py:359
 msgid "no common alignment: different cut, or subtitle from another version"
 msgstr "aucun alignement commun : montage différent, ou sous-titre d'une autre version"
 

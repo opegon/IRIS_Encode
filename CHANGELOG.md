@@ -1,5 +1,29 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.49] — 2026-12-22
+
+### Deux IRIS ouverts n'écrivent plus les mêmes fichiers temporaires (IE-227)
+
+- **Constat** : l'extrait de contrôle portait le seul nom de la source dans le
+  dossier temporaire du système. Deux IRIS sur des sources de même nom visaient le
+  même fichier. Même défaut pour la comparaison des passes, l'image de proportion et
+  la piste extraite pour le recalage.
+- **Correction** (`core/temporaire.py`) : un dossier `iris_encode_…` par IRIS.
+- **Ce qui change** : ces fichiers sont effacés à la sortie d'IRIS ; ils restaient
+  sur le disque.
+- Test : `tests/test_dossier_temporaire.py`. Spec § 8.7.
+
+## [v0.9.3.48] — 2026-12-22
+
+### Tests : l'état de l'application ne passe plus d'un fichier à l'autre (IE-226)
+
+- **Constat** : `test_remux.py` lancé après `test_youtube_chaine_ecran.py` échouait.
+- **Cause** : une fixture de module construit l'application avant que
+  `tests/conftest.py` ne garde les variables de module ; l'outil d'OCR restait posé
+  pour les fichiers suivants.
+- **Correction** : elles sont aussi gardées et rétablies autour de chaque fichier.
+- Aucun changement de l'application.
+
 ## [v0.9.3.47] — 2026-12-22
 
 ### Correction : `R` refusé quand la file d'encodage est longue (IE-225)

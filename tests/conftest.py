@@ -61,9 +61,8 @@ _GLOBALES = [
 ]
 
 
-@pytest.fixture(autouse=True)
-def globales_isolees():
-    """Restaure les variables de module après chaque test. Un dictionnaire ou
+def _garder_les_globales():
+    """Restaure les variables de module à la reprise. Un dictionnaire ou
     un ensemble est copié : modifié sur place, sa référence ne garderait rien."""
     import copy
     import importlib
@@ -80,6 +79,20 @@ def globales_isolees():
 
     for module, nom_var, valeur in avant:
         setattr(module, nom_var, valeur)
+
+
+@pytest.fixture(autouse=True)
+def globales_isolees():
+    """Après chaque test."""
+    yield from _garder_les_globales()
+
+
+@pytest.fixture(autouse=True, scope="module")
+def globales_isolees_du_module():
+    """Après chaque fichier. Une fixture de module qui construit l'application
+    passe avant celle de fonction, qui gardait alors l'état déjà modifié : le
+    fichier suivant en héritait (IE-226)."""
+    yield from _garder_les_globales()
 
 
 @pytest.fixture(autouse=True)

@@ -292,10 +292,10 @@ def largeur_affichee(largeur: int, sar: str) -> int:
 
 
 def chemin_apercu(info: "VideoInfo") -> Path:
-    """Où l'image de comparaison s'écrit : le dossier temporaire du système,
+    """Où l'image de comparaison s'écrit : le dossier temporaire d'IRIS,
     jamais à côté de la source (lecture seule, partage réseau)."""
-    import tempfile
-    return Path(tempfile.gettempdir()) / f"iris_proportion_{Path(info.path).stem}.png"
+    from . import temporaire
+    return temporaire.dossier() / f"iris_proportion_{Path(info.path).stem}.png"
 
 
 def _etiquette(texte: str, police: Path) -> str:

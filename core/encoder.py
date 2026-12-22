@@ -322,8 +322,8 @@ def build_comparaison_command(decision: FileDecision, platform: PlatformProfile,
 
 def comparaison_output_path(source: Path) -> Path:
     """Extrait de comparaison, écrit hors du dossier du film."""
-    import tempfile
-    return Path(tempfile.gettempdir()) / f"{source.stem}_[comparaison].mkv"
+    from . import temporaire
+    return temporaire.dossier() / f"{source.stem}_[comparaison].mkv"
 
 
 # Regex pour parser la ligne de progression ffmpeg. `frame=` et `fps=` sont

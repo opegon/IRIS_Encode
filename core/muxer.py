@@ -636,8 +636,8 @@ def build_sample_command(
 
 def sample_output_path(source: Path) -> Path:
     """Extrait de contrôle, écrit hors du dossier du film."""
-    import tempfile
-    return Path(tempfile.gettempdir()) / f"{source.stem}_[extrait].mkv"
+    from . import temporaire
+    return temporaire.dossier() / f"{source.stem}_[extrait].mkv"
 
 
 def mux_output_path(source: Path) -> Path:

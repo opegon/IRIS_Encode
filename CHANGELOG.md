@@ -1,5 +1,35 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.47] — 2026-12-22
+
+### Correction : `R` refusé quand la file d'encodage est longue (IE-225)
+
+- **Constat** : en ajoutant des séries à la file l'une après l'autre par `R`, il
+  finit par répondre « déjà en cours » et ne lance plus rien.
+- **Cause** : chaque ajout relançait, dans un fil de plus, le calcul des colonnes
+  Lecture / Filtre / Encodage de toute la file. Une fois tous les fils pris, le scan
+  demandé attendait son tour, et le `R` suivant était refusé.
+- **Correction** (`RunScreen._prevoir_chaines`) : un seul fil par lot, qui prend
+  aussi les fichiers ajoutés entre-temps. Chaque fichier n'est plus calculé qu'une
+  fois.
+- Test : `tests/test_fil_workers.py`. Spec § 12.1.
+
+## [v0.9.3.46] — 2026-12-22
+
+### Ouvrir directement un `.iso` (IE-224)
+
+- **`↵` sur un `.iso`** montre les titres du disque, le film coché. Plus besoin de
+  le monter à la main.
+- **DVD** : lu dans l'image, sans montage. L'outil DVD reste nécessaire.
+- **Blu-ray** : monté par IRIS sans lettre de lecteur, démonté à la sortie. Une
+  image montée par l'utilisateur est reprise et reste montée. Windows seulement.
+- **Sortie** à côté du `.iso` et à son nom, au lieu de l'étiquette du disque et
+  d'un dossier à choisir.
+- Un `.iso` sans disque vidéo, abîmé ou refusé par Windows : un message dit
+  pourquoi. Le mode récursif ignore les `.iso`.
+- Non vérifié : un vrai Blu-ray (essai sur une image fabriquée), une image sur un NAS.
+- Tests : `tests/test_iso.py`, `tests/test_iso_navigateur.py`. Spec § 15.7.
+
 ## [v0.9.3.45] — 2026-12-20
 
 ### Arbre de décision relevé sur la v0.9.3.44

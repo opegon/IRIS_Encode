@@ -21,6 +21,10 @@ qui ne se trouve que dans un build avec libdvdnav — le BtbN GPL, pas le gyan
 Il ne fait qu'analyser un titre et l'extraire, sans perte, en Matroska ;
 l'encodage reste au ffmpeg principal.
 
+**Un DVD dans un `.iso`** (IE-224) se lit pareil, sans montage : `_fichiers`
+rend ses IFO et ses VOB dans l'image (`core/iso.py`), et `dvdvideo` ouvre
+l'image elle-même.
+
 **Chiffrement** : un DVD protégé par CSS ne se lit pas sans libdvdcss, que ces
 builds n'ont pas. Il se reconnaît aux paquets brouillés de ses VOB et est
 refusé, pas lu.
@@ -35,6 +39,7 @@ from pathlib import Path
 from typing import Optional
 
 from .bluray import TitreDisque, memoriser, nom_disque
+from .iso import FichierIso, est_iso, lire_dossier
 
 _log = logging.getLogger("iris_encode.dvd")
 
@@ -135,7 +140,7 @@ def _reunir(plages: list[tuple[int, int]]) -> list[tuple[int, int]]:
     return reunies
 
 
-def _lire_vts(ifo: Path) -> dict[int, tuple[tuple[int, ...], float,
+def _lire_vts(ifo: Path | FichierIso) -> dict[int, tuple[tuple[int, ...], float,
                                             Optional[list[tuple[int, int]]]]]:
     """Pour chaque titre d'un VTS (rang dans le jeu) : ses PGC, sa durée, ses
     secteurs (plages réunies, None si l'IFO ne les donne pas)."""
@@ -188,12 +193,12 @@ def _couvre(grand: list[tuple[int, int]], petit: list[tuple[int, int]]) -> bool:
     return all(any(a <= c and d <= b for a, b in grand) for c, d in petit)
 
 
-def _vobs(video_ts: Path, vts: int) -> list[Path]:
+def _vobs(fichiers: dict[str, Path], vts: int) -> list[Path]:
     """Les VOB du contenu d'un VTS (pas le `_0`, qui est son menu)."""
     vobs = []
     for n in range(1, 10):
-        p = video_ts / f"VTS_{vts:02d}_{n}.VOB"
-        if not p.is_file():
+        p = fichiers.get(f"VTS_{vts:02d}_{n}.VOB")
+        if p is None or not p.is_file():
             break
         vobs.append(p)
     return vobs
@@ -203,8 +208,21 @@ def _video_ts(racine: Path) -> Path:
     return racine / "VIDEO_TS"
 
 
+def _fichiers(racine: Path) -> dict[str, Path | FichierIso]:
+    """Les fichiers de `VIDEO_TS`, par nom en majuscules : ceux du dossier, ou
+    ceux de l'image ISO."""
+    if est_iso(racine):
+        return lire_dossier(racine, "VIDEO_TS")
+    try:
+        return {p.name.upper(): p for p in _video_ts(racine).iterdir()}
+    except OSError:
+        return {}
+
+
 def est_disque(dossier: Path) -> bool:
-    """Ce dossier contient-il un DVD (`VIDEO_TS\\VIDEO_TS.IFO`) ?"""
+    """Ce dossier, ou ce `.iso`, contient-il un DVD (`VIDEO_TS\\VIDEO_TS.IFO`) ?"""
+    if est_iso(dossier):
+        return "VIDEO_TS.IFO" in _fichiers(dossier)
     try:
         return (_video_ts(dossier) / "VIDEO_TS.IFO").is_file()
     except OSError:
@@ -213,8 +231,9 @@ def est_disque(dossier: Path) -> bool:
 
 def titres(racine: Path, duree_min: float = 0) -> list[TitreDisque]:
     """Les titres d'un DVD d'au moins `duree_min` s, relus seulement si
-    `VIDEO_TS` a changé (`bluray.memoriser`, CR-02)."""
-    return [t for t in _titres(racine, _video_ts(racine)) if t.duree >= duree_min]
+    `VIDEO_TS` ou l'image ISO a changé (`bluray.memoriser`, CR-02)."""
+    date = racine if est_iso(racine) else _video_ts(racine)
+    return [t for t in _titres(racine, date) if t.duree >= duree_min]
 
 
 def _lire_titres(racine: Path) -> list[TitreDisque]:
@@ -223,14 +242,14 @@ def _lire_titres(racine: Path) -> list[TitreDisque]:
     Deux titres qui jouent les mêmes PGC d'un même VTS n'en font qu'un (le
     premier). Le principal — le plus long — est marqué avant le filtre.
     """
-    video_ts = _video_ts(racine)
+    video_ts, fichiers = _video_ts(racine), _fichiers(racine)
     try:
-        vmg = (video_ts / "VIDEO_TS.IFO").read_bytes()
+        vmg = fichiers["VIDEO_TS.IFO"].read_bytes()
         if vmg[:12] != b"DVDVIDEO-VMG":
             return []
         srpt = struct.unpack_from(">I", vmg, 0xC4)[0] * _SECTEUR
         nb = struct.unpack_from(">H", vmg, srpt)[0]
-    except (OSError, struct.error):
+    except (OSError, KeyError, struct.error):
         return []
 
     jeux: dict[int, dict] = {}
@@ -243,12 +262,12 @@ def _lire_titres(racine: Path) -> list[TitreDisque]:
             chapitres = struct.unpack_from(">H", vmg, base + 2)[0]
             vts, rang = vmg[base + 6], vmg[base + 7]
             if vts not in jeux:
-                jeux[vts] = _lire_vts(video_ts / f"VTS_{vts:02d}_0.IFO")
+                jeux[vts] = _lire_vts(fichiers[f"VTS_{vts:02d}_0.IFO"])
             pgcs, duree, secteurs = jeux[vts][rang]
         except (OSError, ValueError, KeyError, IndexError, struct.error) as e:
             _log.debug("DVD title %d ignored: %s", i + 1, e)
             continue
-        vobs = _vobs(video_ts, vts)
+        vobs = _vobs(fichiers, vts)
         if not vobs or (vts, pgcs) in vus:
             continue
         vus.add((vts, pgcs))
@@ -353,9 +372,10 @@ def disque_chiffre(racine: Path) -> bool:
 def entree(t: TitreDisque) -> list[str]:
     """Les arguments ffmpeg / ffprobe qui ouvrent ce titre. Le dossier
     `VIDEO_TS`, pas la racine : à la racine d'un lecteur, libdvdread croit
-    ouvrir un périphérique et échoue (mesuré)."""
-    return ["-f", "dvdvideo", "-title", str(t.numero), "-i",
-            str(_video_ts(t.racine))]
+    ouvrir un périphérique et échoue (mesuré). Une image ISO s'ouvre telle
+    quelle."""
+    source = t.racine if est_iso(t.racine) else _video_ts(t.racine)
+    return ["-f", "dvdvideo", "-title", str(t.numero), "-i", str(source)]
 
 
 def build_extraction_command(t: TitreDisque, sortie: Path,

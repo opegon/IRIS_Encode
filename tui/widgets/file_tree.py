@@ -13,7 +13,7 @@ import sys
 import string
 from pathlib import Path
 
-from core import bluray, dvd, emplacements
+from core import bluray, dvd, emplacements, iso
 from core.scanner import SUPPORTED_EXTENSIONS, TRICKPLAY, module_disque
 
 
@@ -27,6 +27,8 @@ def est_reseau(chemin: Path) -> bool:
     if sys.platform != "win32":
         return False
     lecteur = os.path.splitdrive(chemin)[0]
+    if lecteur.startswith("\\\\?\\"):
+        return False                             # volume monté sans lettre (IE-224)
     return (lecteur.startswith("\\\\")
             or ctypes.windll.kernel32.GetDriveTypeW(lecteur + "\\") == _DRIVE_REMOTE)
 
@@ -146,6 +148,18 @@ class FileNavigator:
         except (PermissionError, OSError):
             return []
 
+    def list_isos(self) -> list[Path]:
+        """Les images de disque du dossier (IE-224) : elles s'ouvrent, ne se
+        cochent pas."""
+        if self._virtual:
+            return []
+        try:
+            with os.scandir(self._current) as entrees:
+                return sorted(Path(e.path) for e in entrees
+                              if e.name.lower().endswith(iso.SUFFIXE) and e.is_file())
+        except OSError:
+            return []
+
     def list_videos(self) -> list[Path]:
         """Tout ce que le dossier contient de lisible, sorties comprises.
 
@@ -167,7 +181,10 @@ class FileNavigator:
                     and e.is_file()
                 )
         except (PermissionError, OSError):
-            return []
+            # Une image de DVD ouverte se lit sans être un dossier (IE-224).
+            if not iso.est_iso(self._current):
+                return []
+            fichiers = []
         # Le dossier d'un disque présente ses titres : les playlists d'un
         # Blu-ray (IE-120), les titres des IFO d'un DVD (IE-121).
         module = module_disque(self._current)
@@ -187,4 +204,5 @@ class FileNavigator:
         """Le dossier courant. La liste des volumes a son propre libellé dans
         la barre d'état (« Choose a volume ») : la branche qui rendait
         « Volumes » en dur n'était jamais atteinte (CR-69)."""
-        return emplacements.fil_d_ariane(self.emplacements, self._current)
+        return emplacements.fil_d_ariane(self.emplacements,
+                                         iso.chemin_affiche(self._current))

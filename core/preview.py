@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Optional
 
 from .i18n import N_, ErreurAffichable, _
+from .iso import FichierIso
 from .muxer import ExternalTrack, TrackKind
 
 # Position d'ouverture quand rien de mieux n'est connu : le début d'un film
@@ -107,6 +108,12 @@ def launch(cmd: list[str]) -> subprocess.Popen:
     )
 
 
+def adresse(source: "Path | FichierIso") -> str:
+    """La source telle que mpv l'ouvre : un fichier dans une image ISO est une
+    adresse ffmpeg, que mpv prendrait sinon pour un nom de fichier (IE-224)."""
+    return f"lavf://{source}" if isinstance(source, FichierIso) else str(source)
+
+
 def open_file(path: Path, osd: Optional[str] = None) -> subprocess.Popen:
     """Ouvre un fichier déjà prêt (extrait de contrôle) dans mpv.
 
@@ -117,7 +124,7 @@ def open_file(path: Path, osd: Optional[str] = None) -> subprocess.Popen:
     cmd = [_mpv_path, "--osd-level=1"]
     if osd:
         cmd.append(f"--osd-msg1={osd}")
-    return launch(cmd + [str(path)])
+    return launch(cmd + [adresse(path)])
 
 
 def keys_hint(track: ExternalTrack) -> str:

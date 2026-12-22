@@ -201,6 +201,7 @@ class RunScreen(TableNavMixin, Screen):
         self._largeur_nom  = 0
         self._colonnes: tuple[int, list[int]] | None = None
         self._minuterie_largeur = None
+        self._prevision_en_cours = False
 
     # ─── File (IE-100) ────────────────────────────────────────────────────────
 
@@ -303,9 +304,9 @@ class RunScreen(TableNavMixin, Screen):
         lectures  = [self._libelle_chaine(c[0]) for c in chaines]
         filtrages = [self._libelle_chaine(c[1]) for c in chaines]
         encodages = [self._libelle_chaine(c[2]) for c in chaines]
-        a_prevoir = [s for s in self._statuses if s.chaine is None]
-        if a_prevoir:
-            self._prevoir_chaines(a_prevoir)
+        if not self._prevision_en_cours:
+            self._prevision_en_cours = True
+            self._prevoir_chaines()
 
         fichier, action = _("File"), _("Action")
         # TRANSLATORS: column header — source size, then the estimated output
@@ -428,10 +429,17 @@ class RunScreen(TableNavMixin, Screen):
         return _("GPU") if cote == "gpu" else _("CPU")
 
     @work(thread=True, name="planned-chain")
-    def _prevoir_chaines(self, statuts: list[FileRunStatus]) -> None:
-        for statut in statuts:
-            if statut.chaine is not None:
-                continue                  # déjà posée par l'encodage
+    def _prevoir_chaines(self) -> None:
+        """Un seul fil par lot, qui prend aussi les fichiers ajoutés pendant
+        qu'il tourne. Un fil par ajout remplissait le pool de Textual : le scan
+        récursif suivant ne démarrait plus (IE-225)."""
+        while True:
+            try:
+                statut = self.app.call_from_thread(self._prochaine_prevision)
+            except Exception:
+                return                    # application en train de fermer
+            if statut is None:
+                return
             try:
                 chaine = chaine_prevue(statut.decision, self._platform)
             except Exception as e:        # CR-125 : rien ne sort d'un worker
@@ -442,6 +450,13 @@ class RunScreen(TableNavMixin, Screen):
                 self.app.call_from_thread(self._poser_chaine_prevue, statut, chaine)
             except Exception:
                 return                    # application en train de fermer
+
+    def _prochaine_prevision(self) -> FileRunStatus | None:
+        """Le prochain fichier sans chaîne. Sur le fil d'interface, comme les
+        ajouts : aucun ne tombe entre « plus rien » et la fin du fil."""
+        statut = next((s for s in self._statuses if s.chaine is None), None)
+        self._prevision_en_cours = statut is not None
+        return statut
 
     def _poser_chaine_prevue(self, statut: FileRunStatus, chaine: tuple) -> None:
         """Sauf si l'encodage a déjà posé la chaîne réellement prise."""

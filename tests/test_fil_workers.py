@@ -112,6 +112,62 @@ def test_la_chaîne_prévue_se_calcule_hors_du_fil_d_interface(faux, tmp_path,
     assert attente == ["CPU", "CPU", "CPU"], "la prévision n'a pas été affichée"
 
 
+def test_les_ajouts_à_la_file_ne_prennent_pas_tous_les_fils(faux, tmp_path,
+                                                            monkeypatch):
+    """IE-225 : chaque ajout relançait la prévision de toute la file dans un fil
+    de plus. Le pool de Textual plein, un scan récursif (`R`) ne démarrait pas,
+    et le suivant était refusé : « déjà en cours »."""
+    libere = threading.Event()
+    verrou = threading.Lock()
+    appels: list[str] = []
+    en_cours = maximum = 0
+
+    def _prevue(decision, platform):
+        nonlocal en_cours, maximum
+        with verrou:
+            appels.append(decision.info.path.name)
+            en_cours += 1
+            maximum = max(maximum, en_cours)
+        libere.wait(20)
+        with verrou:
+            en_cours -= 1
+        return "cpu", "cpu", "cpu"
+    monkeypatch.setattr(run_mod, "chaine_prevue", _prevue)
+    ajouts = 40                       # plus que le pool : 32 fils au plus
+
+    async def _run():
+        app = _App([_dec(tmp_path / "a.mkv")])
+        async with app.run_test() as pilot:
+            await pilot.pause(0.3)
+            for i in range(ajouts):
+                assert app.lot.ajouter([_dec(tmp_path / f"{i:02d}.mkv")])
+            await pilot.pause(0.3)
+            demarre = threading.Event()
+            app.run_worker(demarre.set, thread=True)     # le scan de `R`
+            await pilot.pause(1.0)
+            a_demarre = demarre.is_set()
+            libere.set()
+            for _i in range(50):
+                await pilot.pause(0.1)
+                if all(s.chaine is not None for s in app.lot.statuts):
+                    break
+            prevues = sum(s.chaine is not None for s in app.lot.statuts)
+            app.lot._abandon = True
+            for p in faux:
+                p.terminate()
+            await pilot.pause(0.2)
+        return a_demarre, prevues
+
+    try:
+        a_demarre, prevues = asyncio.run(_run())
+    finally:
+        libere.set()
+    assert a_demarre, "plus un fil libre : le scan attend derrière les prévisions"
+    assert maximum == 1, f"{maximum} prévisions en même temps"
+    assert prevues == ajouts + 1, "un fichier ajouté est resté sans prévision"
+    assert len(appels) == len(set(appels)), "un fichier prévu plusieurs fois"
+
+
 # ─── CR-125 : une exception imprévue ne ferme plus l'application ──────────────
 
 def test_une_exception_imprévue_met_le_fichier_en_échec_et_le_lot_continue(

@@ -84,9 +84,10 @@ _PAR_ECRAN: dict[str, dict[str, str]] = {
                                   "(check those with Space). Pressed again "
                                   "once everything is checked: unchecks "
                                   "everything."),
-        "enter_dir":           N_("Opens the folder under the cursor. On a "
-                                  "file: opens the Tracks screen in manual "
-                                  "mode, the guided mode in guided mode."),
+        "enter_dir":           N_("Opens the folder or disc image under the "
+                                  "cursor. On a file: opens the Tracks "
+                                  "screen in manual mode, the guided mode "
+                                  "in guided mode."),
         "go_up":               N_("Goes up to the parent folder."),
         "open_tracks":         N_("Opens the Tracks screen of the file under "
                                   "the cursor — whatever the mode."),

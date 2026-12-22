@@ -950,3 +950,15 @@ si. IE-223 livré en v0.9.3.44. Relevé :
 [[2026-12-20-sortie-mkv-sous-titre-long]] ; source :
 [[source-2026-12-20-sortie-mkv-sous-titre-long]] ; pages mises à jour :
 [[sous-titres]], [[pieges-et-lecons]].
+
+## [2026-12-22] ingest | Images ISO sans montage à la main
+
+DVD lu dans l'image par `subfile` et `dvdvideo`, Blu-ray monté sans lettre de lecteur :
+ce que chaque outil accepte. IE-224 livré en v0.9.3.46. Page mise à jour :
+[[disques-optiques]].
+
+## [2026-12-22] ingest | Pool de fils de Textual épuisé
+
+`R` refusé quand la file est longue : chaque ajout prenait un fil de plus, et le
+scan ne démarrait pas. IE-225 livré en v0.9.3.47. Page mise à jour :
+[[pieges-et-lecons]].

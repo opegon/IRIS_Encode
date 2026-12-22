@@ -99,7 +99,8 @@ def fil_d_ariane(emplacements: list[Emplacement], chemin: Path) -> str:
 def serveur(chemin: Path | str) -> str | None:
     r"""Le serveur d'un chemin `\\serveur\partage`, sinon None."""
     texte = str(chemin)
-    if not texte.startswith("\\\\"):
+    # `\\?\Volume{…}\` : un volume monté sans lettre (IE-224), pas un serveur.
+    if not texte.startswith("\\\\") or texte.startswith("\\\\?\\"):
         return None
     morceaux = texte[2:].split("\\")
     return morceaux[0] or None

@@ -88,6 +88,7 @@ une ligne de moins dans une liste.
 | Le lanceur démarre un autre `main.py` | dossier `Test!x` : sous `enabledelayedexpansion`, cmd efface le `!` de `%~dp0` développé ; `.venv` introuvable, `cd` échoue, le `main.py` du dossier courant part *(mesuré, CR-108)* | spec § 3.1 |
 | `wt.exe` n'exécute pas la commande | `;` du dossier lu comme séparateur de sous-commandes, même entre guillemets ; `\;` est littéral *(mesuré, CR-111)* | spec § 3.1 |
 | `launch.bat` « n'est pas reconnu » dans son propre dossier | `NoDefaultCurrentDirectoryInExePath` défini : cmd ne cherche plus le dossier courant *(mesuré dans le bac à sable de Claude Code, qui la pose)* ; d'où `cmd /c .\launch.bat` dans le lanceur C# | spec § 3.1 |
+| Un worker lancé ne démarre pas, sans erreur | Textual 8 exécute ses workers à fil dans le pool par défaut d'asyncio (processeurs + 4, 32 au plus) : plein, le suivant attend. Un travail relancé à chaque ajout doit rester unique *(mesuré, IE-225)* | spec § 12.1 |
 | `UnknownModeError: '_default'` | Textual 8 ne sait pas **revenir** au mode de départ, qu'il ne déclare pas, et `add_mode` refuse ce nom : la navigation doit être un mode nommé *(mesuré, IE-100)* | spec § 14.7 |
 
 ## Hypothèses infirmées

@@ -23,10 +23,10 @@ from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import DataTable, ProgressBar, Static
 
-from core.i18n import N_, _, ngettext, pgettext, texte_erreur
+from core.i18n import ErreurAffichable, N_, _, ngettext, pgettext, texte_erreur
 from core import config as cfg_mod
 from core import emplacements as emp_mod
-from core import preview
+from core import bluray, dvd, iso, preview
 from core.annexes import supprimer_annexes
 from core.decision import (
     Emphase,
@@ -65,6 +65,7 @@ _LOG = logging.getLogger(__name__)
 
 _DIR_ICON  = "📁"
 _DISK_ICON = "💾"   # icône volume/disque
+_ISO_ICON  = "💿"
 _SHARE_ICON = "🌐"  # emplacement réseau (IE-161)
 _FILE_ICON = "🎬"
 
@@ -383,6 +384,7 @@ def trier(decisions: list[FileDecision], critere: str, decroissant: bool,
 
 # Marqueurs de ligne dans la table
 _ROW_TYPE_DIR   = "dir"
+_ROW_TYPE_ISO   = "iso"     # une image de disque : `↵` l'ouvre (IE-224)
 _ROW_TYPE_FILE  = "file"
 _ROW_TYPE_EMPTY = "empty"  # placeholder dossier vide
 # Un fichier que l'analyse n'a pas lu : montré grisé avec sa cause, jamais
@@ -523,6 +525,7 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
     def __init__(self, path: Path, start_virtual: bool = False) -> None:
         super().__init__()
         self._nav        = FileNavigator(path, start_virtual=start_virtual)
+        self._isos: set[Path] = set()    # les images de disque listées (IE-224)
         # Jeu de colonnes actuellement en place — volumes ou fichiers.
         self._colonnes_volumes = start_virtual
         self._decisions:  dict[Path, FileDecision] = {}
@@ -988,11 +991,12 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
             else:
                 table.add_row(
                     "",
-                    Text(f"{_DIR_ICON} {d.name}", style="bold blue"),
+                    Text(f"{_ISO_ICON if d in self._isos else _DIR_ICON} {d.name}",
+                         style="bold blue"),
                     "", "", "", "", "", "", "", "",
                     key=row_key,
                 )
-            self._rows.append((_ROW_TYPE_DIR, d))
+            self._rows.append((_ROW_TYPE_ISO if d in self._isos else _ROW_TYPE_DIR, d))
 
         # ── Fichiers ──────────────────────────────────────────────────────────
         self._dossier = [dec.info.path for dec in decisions]
@@ -1340,7 +1344,10 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
         self._nav.duree_min_titre = 60 * cfg_mod.get_min_title_minutes(self._app.cfg)
         if not self._nav.is_virtual and not self._connecter(epoch):
             return
-        subdirs = self._nav.list_subdirs()
+        # Les images de disque suivent les dossiers : `↵` les ouvre de même.
+        isos    = self._nav.list_isos()
+        self._isos |= set(isos)
+        subdirs = self._nav.list_subdirs() + isos
         videos  = self._nav.list_videos()
         volumes = (self._mesurer_volumes(subdirs)
                    if self._nav.is_virtual else None)
@@ -1629,7 +1636,8 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
             return
         table      = self.query_one(DataTable)
         cursor_row = table.cursor_row
-        subdirs    = [p for t, p in self._rows if t == _ROW_TYPE_DIR  and p is not None]
+        subdirs    = [p for t, p in self._rows
+                      if t in (_ROW_TYPE_DIR, _ROW_TYPE_ISO) and p is not None]
         # Tout le dossier, pas les seules lignes affichées : le filtre a pu
         # changer depuis la dernière construction.
         decisions  = [self._decisions[p] for p in self._dossier
@@ -1755,6 +1763,9 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
             self._selected.clear()
             self._precoche = None
             self._refresh_view()
+        elif row_type == _ROW_TYPE_ISO and path is not None:
+            self._flash_status(_("Opening {file}…").format(file=path.name))
+            self._ouvrir_iso(path)
         elif row_type == _ROW_TYPE_FILE:
             # C'est ↵ que le mode commande, et lui seul : `T` garde son sens
             # d'origine — l'écran des pistes — quel que soit le mode. Router la
@@ -1764,6 +1775,46 @@ class BrowserScreen(TableNavMixin, ColumnResizeMixin, Screen):
                 self.action_open_wizard()
             else:
                 self.action_open_tracks()
+
+    @work(thread=True, group="iso")
+    def _ouvrir_iso(self, image: Path) -> None:
+        """Ouvre une image de disque (IE-224) : un DVD se lit en place, le reste
+        est monté — hors du fil de l'interface, un NAS en veille se fait attendre."""
+        depart = self._nav.current
+        racine = image
+        cause = ""
+        try:
+            if not dvd.est_disque(image):
+                racine = iso.monter(image)
+                if not bluray.est_disque(racine):
+                    # Un DVD sans répertoire ISO 9660 : `dvdvideo` ne lit pas un
+                    # volume sans lettre (mesuré).
+                    cause = (_("{file}: this DVD image can only be read once mounted "
+                               "in Windows. Mount it yourself, then open its drive.")
+                             if dvd.est_disque(racine) else
+                             _("{file} holds neither a Blu-ray nor a DVD.")
+                             ).format(file=image.name)
+                    iso.demonter(image)
+        except ErreurAffichable as e:
+            cause = texte_erreur(e)
+        try:
+            self.app.call_from_thread(self._entrer_iso, depart, racine, cause)
+        except RuntimeError:
+            pass                            # IRIS s'est fermé entre-temps
+
+    def _entrer_iso(self, depart: Path, racine: Path, cause: str) -> None:
+        if cause:
+            self.notify(cause, severity="warning", timeout=8)
+        # L'utilisateur est parti ailleurs pendant le montage : il y reste.
+        if self._nav.is_virtual or self._nav.current != depart:
+            return
+        if cause:
+            self._update_status()
+            return
+        self._nav.enter(racine)
+        self._selected.clear()
+        self._precoche = None
+        self._refresh_view()
 
     def action_accueil(self) -> None:
         """La racine : les volumes du système, pas le dossier de travail."""

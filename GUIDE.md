@@ -1,6 +1,6 @@
 # IRIS ENCODE — User guide
 
-**Version**: 0.9.3.45
+**Version**: 0.9.3.47
 **Date**: 2026-12-20
 
 *[Version française : GUIDE.fr.md](GUIDE.fr.md)*
@@ -778,19 +778,21 @@ to resample. That is what makes this case much safer than an audio resync.
 
 ### 3.7 Encoding a disc image (ISO)
 
-1. In Windows, right-click the `.iso` → **Mount**: it appears as a drive.
-2. Open that drive from the volume list (`Ctrl+Home`).
-   - **Blu-ray**: the drive itself lists the disc's **titles**, one row per
+1. In the browser, `↵` on the `.iso` (💿) opens it: a DVD is read in place, a
+   Blu-ray is mounted without a drive letter (Windows only, a few seconds), then
+   dismounted when you quit IRIS ENCODE.
+2. The disc shows its titles.
+   - **Blu-ray**: the disc itself lists the disc's **titles**, one row per
      playlist (`01001.mpls`…), with their length. The longest is the movie;
      titles shorter than 2 minutes (menus, loops) are hidden — the limit is in
      Options (`Ctrl+O`, "Blu-ray titles"; `0` lists them all). A title
      made of several clips is joined by mkvmerge before encoding, in the
      output folder: allow its size in free space. The output is named after
-     the disc (the folder holding `BDMV`, or the drive label), with the
+     the disc (the `.iso` file, the folder holding `BDMV`, or the drive label), with the
      playlist number for titles other than the movie, and keeps the disc's
      chapters. An encrypted disc (AACS) is refused: decrypt it first.
      `BDMV\STREAM` still shows the raw clips.
-   - **DVD**: the drive itself lists the disc's **titles** (`TITLE_01.dvd`…),
+   - **DVD**: the disc itself lists the disc's **titles** (`TITLE_01.dvd`…),
      read from its IFO files, with the same length limit; the longest is the
      movie and comes pre-checked. Reading them needs the **DVD tool**, offered
      at startup (see README, chapter 4). A title is first extracted
@@ -800,11 +802,17 @@ to resample. That is what makes this case much safer than an audio resync.
      refused. External tracks are added to the output, not to the title — the
      same goes for a Blu-ray title made of several clips.
      `VIDEO_TS` still shows the raw `.VOB` files.
-3. Check the file, `F2`. The drive is read-only: IRIS asks for an **output
+3. Check the file, `F2`. The output is written next to the `.iso`. If that folder
+   is read-only, IRIS asks for an **output
    folder**. `↵` on the first row accepts the one offered (set in Options,
    `Ctrl+O`; your Videos folder by default); the other rows browse to
    another one.
-4. Once the batch is done, unmount the drive (right-click → **Eject**).
+
+An image you mounted yourself (right-click → **Mount**) opens from the volume list
+(`Ctrl+Home`), like a disc. Its drive is read-only, so IRIS asks for the output
+folder, and it is yours to eject. This is also the way for the rare DVD image without
+an ISO 9660 directory, which IRIS refuses to open directly. The recursive mode ignores
+`.iso` files.
 
 A disc folder copied to a hard drive (`Movie (2020)\BDMV\…` or
 `Movie (2020)\VIDEO_TS\…`) works the same way: open the folder that holds

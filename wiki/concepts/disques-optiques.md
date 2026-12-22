@@ -1,6 +1,6 @@
 ---
 type: concept
-maj: 2026-11-08
+maj: 2026-12-22
 sources:
   - "[[source-2026-10-08-disques]]"
 ---
@@ -99,8 +99,26 @@ de `bin/` (*mesuré*, voir [[ffmpeg#Versions]]). Sans JVM, libbluray signale
 
 `Mount-DiskImage` (clic droit → Monter) donne un lecteur **en lecture seule** :
 toute écriture y est refusée (`Errno 13`, *mesuré*), d'où le dossier de sortie
-demandé par IRIS. Depuis un lecteur monté, `.m2ts` et `.VOB` s'encodent avec les
+demandé par IRIS. Depuis la v0.9.3.46, IRIS monte elle-même un Blu-ray et lit un
+DVD dans l'image (spec § 15.7). Depuis un lecteur monté, `.m2ts` et `.VOB` s'encodent avec les
 outils de `bin/` (*mesuré*, 15 s).
+
+**Sans lettre** (`-NoDriveLetter`, racine `\\?\Volume{…}\` donnée par `Get-Volume`,
+`UniqueId`) : sans droits d'administrateur ; ffmpeg, ffprobe, mpv et mkvmerge
+(playlist de deux clips comprise) lisent ce chemin, `dvdvideo` non. Par une jonction
+vers ce volume (`mklink /J`), `dvdvideo` aussi (*mesuré*, 2026-12-22, DVD d'essai et
+Blu-ray synthétique UDF 2.50 fabriqué par IMAPI2FS). Python : `parent == soi` à cette
+racine, et `splitdrive` lui donne l'allure d'un partage réseau.
+
+## DVD lu dans l'image
+
+*mesuré*, 2026-12-22, `CURE_IN_ORANGE.ISO` : le répertoire ISO 9660 donne la place de
+chaque VOB, d'un seul tenant. `subfile,,start,N,end,M,,:<iso>` se lit par ffmpeg et
+ffprobe, saut compris, et par mpv derrière `lavf://` seulement (sans lui, « code 2 »).
+Virgules, crochets, apostrophes et cyrillique dans le nom passent. `dvdvideo` ouvre
+l'image ; sur un chemin accentué, libdvdnav écrit « Unable to open device file », sans
+effet : pistes, langue et durée sont lues. Une playlist `.mpls` fabriquée sans table des
+pistes (STN) est refusée par mkvmerge.
 
 ## Entrelacement
 

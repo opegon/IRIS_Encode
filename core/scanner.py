@@ -621,8 +621,8 @@ class VideoInfo:
     @property
     def dossier(self) -> Path:
         """Où la sortie s'écrit par défaut : à côté de la source, ou à côté
-        du dossier `BDMV` d'un disque, jamais dedans."""
-        return self.titre.racine if self.titre else self.path.parent
+        du dossier `BDMV` d'un disque ou de son `.iso`, jamais dedans."""
+        return self.titre.dossier if self.titre else self.path.parent
 
     @property
     def taille(self) -> int:

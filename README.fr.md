@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'installation
 
-**Version** : 0.9.3.45 — Windows (support macOS/Linux prévu)
+**Version** : 0.9.3.47 — Windows (support macOS/Linux prévu)
 
 *[English version: README.md](README.md)*
 
@@ -477,7 +477,7 @@ désactive une fonction, elle ne bloque jamais le lancement.
 | `dovi_tool` | contenus **Dolby Vision** (probe RPU, métadonnées HDR10) | ~2 Mo |
 | `mkvmerge` | **greffe de pistes externes** (VF, sous-titres), **jonction de parties** (`J`) et extraits de contrôle | ~22 Mo |
 | `mpv` | **visualisation** d'un fichier ou d'un recalage | ~50 Mo |
-| Outil DVD | lecture des **titres d'un DVD** (`VIDEO_TS`) | ~320 Mo |
+| Outil DVD | lecture des **titres d'un DVD** (`VIDEO_TS` ou `.iso`) | ~320 Mo |
 | Outil libplacebo | **tone mapping SDR** sur la carte graphique, **agrandissement**, conversion du **Dolby Vision profil 5** | ~165 Mo |
 | Shader de super-résolution | **agrandissement** (ArtCNN C4F16, demande un ffmpeg à `libplacebo`) | ~210 Ko |
 | Outil d'OCR | **sous-titres PGS et de DVD convertis en SRT** (`seconv` de Subtitle Edit, Windows) | ~45 Mo |

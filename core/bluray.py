@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from .iso import FichierIso, est_iso, origine
+
 _log = logging.getLogger("iris_encode.bluray")
 
 # Horloge des temps d'une playlist : 45 kHz.
@@ -45,7 +47,9 @@ class TitreDisque:
     """Un titre de disque : ce qui l'identifie, ses fichiers, sa durée, ses
     chapitres. Blu-ray : `chemin` est sa playlist `.mpls`, `clips` ses `.m2ts`.
     DVD (IE-121, `core/dvd.py`) : `chemin` est un nom fictif `TITLE_nn.dvd`
-    sous `VIDEO_TS`, `numero` le numéro du titre, `clips` les VOB de son VTS."""
+    sous `VIDEO_TS`, `numero` le numéro du titre, `clips` les VOB de son VTS.
+    DVD dans un `.iso` (IE-224) : `racine` est l'image, `clips` des
+    `FichierIso`."""
     chemin:    Path
     racine:    Path               # le dossier qui contient `BDMV` ou `VIDEO_TS`
     clips:     list[Path]
@@ -66,6 +70,16 @@ class TitreDisque:
     @property
     def est_dvd(self) -> bool:
         return self.numero > 0
+
+    @property
+    def dossier(self) -> Path:
+        """Où écrire à côté de ce disque : le dossier qui contient `BDMV` ou
+        `VIDEO_TS`, ou celui de son `.iso`, lu en place ou monté (IE-224)."""
+        image = origine(self.racine)
+        if image is not None:
+            return image.parent
+        dans_iso = bool(self.clips) and isinstance(self.clips[0], FichierIso)
+        return self.racine.parent if dans_iso else self.racine
 
     @property
     def a_extraire(self) -> bool:
@@ -204,7 +218,8 @@ _INTERDITS = set('<>:"/\\|?*') | {chr(c) for c in range(32)}
 def nom_disque(racine: Path, defaut: str = "BLURAY") -> str:
     """Le nom que prennent les sorties d'un disque.
 
-    Le dossier qui contient `BDMV` — un rip se range sous « Film (2020) ». À
+    Celui du `.iso` ouvert par IRIS (IE-224). Sinon le dossier qui contient
+    `BDMV` — un rip se range sous « Film (2020) ». À
     la racine d'un lecteur, un ISO monté, l'étiquette du volume, ses
     soulignés en espaces (`WITHIN_TEMPTATION_` → « WITHIN TEMPTATION »).
 
@@ -213,6 +228,9 @@ def nom_disque(racine: Path, defaut: str = "BLURAY") -> str:
     l'analyse (CR-04). Ces caractères deviennent des espaces, et les points
     et espaces finaux tombent.
     """
+    image = racine if est_iso(racine) else origine(racine)
+    if image is not None:
+        return image.stem
     if racine.parent != racine and racine.name:
         return racine.name
     etiquette = "".join(" " if c in _INTERDITS or c == "_" else c

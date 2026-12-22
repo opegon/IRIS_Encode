@@ -166,6 +166,9 @@ def main() -> None:
     try:
         app.run()
     finally:
+        # Les ISO montés par IRIS (IE-224), avant les partages qui les portent.
+        from core import iso
+        iso.demonter_tout()
         # Les partages ouverts depuis l'accueil se referment avec IRIS (IE-161).
         from core import emplacements
         emplacements.deconnecter_tout()

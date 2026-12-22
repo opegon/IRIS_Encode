@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.45 — document de référence courant
-**Date** : 2026-12-20
+**Version** : 0.9.3.47 — document de référence courant
+**Date** : 2026-12-22
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -2816,7 +2816,9 @@ commande lancée les remplace au démarrage. La prévision tourne dans un worker
 (`_prevoir_chaines`, v0.9.2.13, CR-124) — construire la commande peut lancer
 `mkvmerge -J`, ffprobe ou l'analyse d'entrelacement — et un tiret tient la
 place jusqu'à sa réponse ; elle ne remplace pas une chaîne déjà posée par
-l'encodage. Une reprise hors puce passe de
+l'encodage. Ce worker est unique par lot (v0.9.3.47, IE-225) et prend aussi les
+fichiers ajoutés pendant qu'il tourne : un par ajout remplissait le pool de fils
+de Textual, et le scan récursif de `R` ne démarrait plus. Une reprise hors puce passe de
 `GPU GPU GPU` à `GPU CPU GPU` : seuls les filtres changent de côté. · `tests/test_colonnes_chaine.py`
 
 **Durée** (v0.9.1.8). Entre « Profile » et « Size → est. », la durée de la
@@ -4833,6 +4835,36 @@ OpenSubtitles) et le nom du disque (`stem_sortie`), que `Client.chercher(…,
 nom=…)` cherche à la place de « 00800 » (CR-96) ; la fiche `I` cherche aussi
 le nom du disque (CR-100).
 
+### 15.7 Fichier `.iso` — `core/iso.py`
+
+(v0.9.3.46, IE-224) `FileNavigator.list_isos` liste les `.iso` du dossier, après les
+sous-dossiers (`_ROW_TYPE_ISO`, 💿). `↵` les ouvre (`BrowserScreen._ouvrir_iso`, hors du
+fil de l'interface) ; partir ailleurs pendant l'ouverture l'annule. Le mode récursif les
+ignore, `Ctrl+D` aussi.
+
+**DVD : lu dans l'image.** `lire_dossier(iso, "VIDEO_TS")` lit le répertoire ISO 9660
+(descripteur au secteur 16) et rend des `FichierIso` (place, taille), qui répondent aux
+appels de `Path` faits sur un clip : `stat`, `open`, `read_bytes`, `name`, `stem`,
+`parent`. `str()` en donne l'adresse `subfile,,start,…,end,…,,:<iso>`, que ffmpeg et
+ffprobe ouvrent ; mpv demande `lavf://` devant (`preview.adresse`). `dvd._fichiers` sert
+l'un ou l'autre (dossier, image) à la même lecture des IFO ; `TitreDisque.racine` est
+alors le `.iso`, que `dvdvideo` ouvre tel quel (`dvd.entree`). Un **dossier** nommé
+« Film.iso » reste un dossier (`est_iso`).
+
+**Blu-ray : monté.** `monter(iso)` lance `Mount-DiskImage -Access ReadOnly -NoDriveLetter`
+(Windows PowerShell, 60 s au plus, sans droits d'administrateur) et rend la racine du
+volume, `\\?\Volume{…}\`. Le chemin de l'image passe par la variable d'environnement
+`IRIS_ISO`, jamais par le texte du script. Sans lettre : celle que Windows attribue
+pourrait être celle d'un lecteur réseau. Une image déjà montée est reprise et laissée
+montée ; les autres sont démontées à la sortie (`main.py`, `demonter_tout`). Sans
+Blu-ray dedans, l'image est démontée aussitôt, avec un message ; un DVD sans répertoire
+ISO 9660 est refusé, `dvdvideo` ne lisant pas un volume sans lettre. `est_reseau` et
+`emplacements.serveur` ne prennent pas ce chemin pour un serveur. Ailleurs que sous
+Windows : refus avec message.
+
+**Nom et dossier de sortie** : ceux du `.iso` (`nom_disque`, `TitreDisque.dossier`), pour
+les deux ; le fil d'Ariane montre l'image (`chemin_affiche`).
+
 ## 16. Logging
 
 ### 16.1 Logging Python standard (opérationnel)
@@ -5015,6 +5047,8 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
 | 0.9.3.39 | 2026-12-16 | **Un ffmpeg mort sans message dit son code** (§ 14, IE-217) : `encoder.arret_muet` nomme un plantage Windows (NTSTATUS en hexadécimal) ou un arrêt sur une ligne de progression, à l'écran et au journal ; la cause n'était que la dernière progression (Berlin Station sur le portable) · `tests/test_capacites.py` |
 | 0.9.3.40 | 2026-12-19 | **Un passage d'une vidéo YouTube** (§ 9.9.0, IE-218) : champ Fin de `YouTubeScreen`, `youtube.lire_passage`, `--download-sections` sans réencodage, sous-titres recalés par `core/passage.py` · `Échap` arrête aussi les enfants de yt-dlp · `tests/test_youtube_passage.py`, `tests/test_passage_sous_titres.py`, `tests/test_youtube_passage_ecran.py` |
+| 0.9.3.47 | 2026-12-22 | **`R` n'est plus refusé quand la file est longue** (§ 12.1, IE-225) : la prévision des chaînes tient dans un seul worker par lot (`_prevoir_chaines`, `_prochaine_prevision`) · `tests/test_fil_workers.py` |
+| 0.9.3.46 | 2026-12-22 | **Ouvrir directement un `.iso`** (§ 15.7, IE-224) : DVD lu dans l'image (`core/iso.py`, `FichierIso`), Blu-ray monté sans lettre de lecteur et démonté à la sortie · sortie à côté du `.iso`, à son nom |
 | 0.9.3.45 | 2026-12-20 | **Arbre de décision relevé sur la v0.9.3.44** : pièce 10 (contrôle de la sortie, IE-223 ; ffmpeg muet, IE-217), renvois de ligne · `outils/arbre_decision.py` · aucun changement de l'application |
 | 0.9.3.44 | 2026-12-20 | **La durée de la sortie ne compte plus les sous-titres** (§ 14.7, IE-223) : `encoder.defaut_sortie` la mesure par `scanner._duree_image_et_son`, comme celle de la source ; un MKV complet à long sous-titre était effacé, un MKV écourté pouvait passer · `tests/test_duree_utile.py` |
 | 0.9.3.43 | 2026-12-20 | **Un passage YouTube commence avec son son** (§ 9.9.0, IE-222) : `passage.caler_sur_l_image`, une sonde d'une seconde situe l'image clé · `tests/test_youtube_passage_ecran.py`, `tests/test_passage_sous_titres.py` |

@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'utilisation
 
-**Version** : 0.9.3.45
+**Version** : 0.9.3.47
 **Date** : 2026-12-20
 
 *[English version: GUIDE.md](GUIDE.md)*
@@ -793,21 +793,22 @@ recalage audio.
 
 ### 3.7 Encoder une image disque (ISO)
 
-1. Dans Windows, clic droit sur le `.iso` → **Monter** : il apparaît comme un
-   lecteur.
-2. Ouvrir ce lecteur depuis la liste des volumes (`Ctrl+Home`).
-   - **Blu-ray** : le lecteur lui-même liste les **titres** du disque, une
+1. Dans le navigateur, `↵` sur le `.iso` (💿) l'ouvre : un DVD se lit en place, un
+   Blu-ray est monté sans lettre de lecteur (Windows seulement, quelques secondes),
+   puis démonté quand on quitte IRIS ENCODE.
+2. Le disque montre ses titres.
+   - **Blu-ray** : le disque lui-même liste les **titres** du disque, une
      ligne par playlist (`01001.mpls`…), avec leur durée. Le plus long est le
      film ; les titres de moins de 2 minutes (menus, boucles) sont masqués —
      la limite est dans les Options (`Ctrl+O`, « Titres de Blu-ray » ;
      `0` les liste tous). Un titre fait de plusieurs clips est assemblé par
      mkvmerge avant l'encodage, dans le dossier de sortie : prévoir sa taille
-     en espace libre. La sortie prend le nom du disque (le dossier qui
+     en espace libre. La sortie prend le nom du disque (le fichier `.iso`, le dossier qui
      contient `BDMV`, ou l'étiquette du lecteur), suivi du numéro de playlist
      hors du film, et garde les chapitres du disque. Un disque chiffré (AACS)
      est refusé : le déchiffrer d'abord. `BDMV\STREAM` montre toujours les
      clips bruts.
-   - **DVD** : le lecteur lui-même liste les **titres** du disque
+   - **DVD** : le disque lui-même liste les **titres** du disque
      (`TITLE_01.dvd`…), lus dans ses IFO, avec la même durée minimale ; le plus
      long est le film, coché d'office. Les lire demande l'**outil DVD**,
      proposé au lancement (voir README, chapitre 4). Un titre est d'abord
@@ -816,11 +817,17 @@ recalage audio.
      l'extraction est supprimée ensuite. Même nommage qu'un Blu-ray. Un DVD
      chiffré (CSS) est refusé. Les pistes externes se greffent sur la sortie,
      pas sur le titre — de même pour un titre de Blu-ray de plusieurs clips. `VIDEO_TS` montre toujours les `.VOB` bruts.
-3. Cocher le fichier, `F2`. Le lecteur est en lecture seule : IRIS demande un
+3. Cocher le fichier, `F2`. La sortie s'écrit à côté du `.iso`. Si ce dossier est
+   en lecture seule, IRIS demande un
    **dossier de sortie**. `↵` sur la première ligne retient celui proposé
    (réglé dans les Options, `Ctrl+O` ; le dossier Vidéos par défaut) ;
    les autres lignes naviguent vers un autre.
-4. Le lot fini, démonter le lecteur (clic droit → **Éjecter**).
+
+Une image montée soi-même (clic droit → **Monter**) s'ouvre depuis la liste des
+volumes (`Ctrl+Home`), comme un disque. Son lecteur est en lecture seule : IRIS
+demande le dossier de sortie, et c'est à vous de l'éjecter. C'est aussi la voie du
+rare DVD gravé sans répertoire ISO 9660, qu'IRIS refuse d'ouvrir directement. Le mode
+récursif ignore les `.iso`.
 
 Un dossier de disque copié sur un disque dur (`Film (2020)\BDMV\…` ou
 `Film (2020)\VIDEO_TS\…`) se traite pareil : ouvrir le dossier qui contient

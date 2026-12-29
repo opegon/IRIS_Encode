@@ -284,6 +284,8 @@ def build_strip_mp4(source: Path, output: Path, sous_titres: list[int],
     for n, st in enumerate(pistes_st or []):
         if st.langue_completee:
             cmd += [f"-metadata:s:s:{n}", f"language={st.language}"]
+        if st.nom_sortie:
+            cmd += [f"-metadata:s:s:{n}", f"title={st.nom_sortie}"]
     if chapitres is not None:
         cmd += ["-map_chapters", str(n_chap)]
     if sous_titres:

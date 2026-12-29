@@ -117,9 +117,9 @@ def test_donor_is_limited_to_requested_tracks(tmp_path: Path, vf: ExternalTrack)
     assert "--no-subtitles" in cmd     # aucun sous-titre demandé chez ce donneur
 
 
-def test_track_name_omitted_when_empty(tmp_path: Path, subs: ExternalTrack):
+def test_un_nom_vide_donne_la_langue(tmp_path: Path, subs: ExternalTrack):
     cmd = muxer.build_mux_command(tmp_path / "Film.mkv", [subs], tmp_path / "out.mkv")
-    assert "--track-name" not in cmd
+    assert cmd[cmd.index("--track-name") + 1] == "0:Français"    # IE-230
 
 
 # ─── Regroupement par fichier donneur ─────────────────────────────────────────

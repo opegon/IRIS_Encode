@@ -205,7 +205,8 @@ def test_srt_puis_ass_garde(tmp_path):
     assert _derniere_disposition(cmd, "s:2") == "0"
     assert _derniere_disposition(cmd, "s:3") == "0"
     # Les métadonnées de la piste vont au SRT, nom compris.
-    assert cmd[cmd.index("-disposition:s:0") - 1] == "title=FR"
+    assert "title=FR" in [cmd[num + 1] for num, arg in enumerate(cmd)
+                          if arg == "-metadata:s:s:0"]
     assert "0:t?" in cmd and not _polices_retirees(cmd)
 
 

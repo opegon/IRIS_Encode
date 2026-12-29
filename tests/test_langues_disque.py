@@ -231,6 +231,8 @@ def test_une_langue_completee_est_ecrite_dans_la_sortie(tmp_path):
     subs = [_s(0, "hdmv_pgs_subtitle", "eng")]
     subs[0].langue_completee = True
     cmd = build_command(decide(_info(tmp_path, audio=audio, subs=subs), _profile()), _PLAT)
-    assert "-metadata:s:a:1" in cmd and cmd[cmd.index("-metadata:s:a:1") + 1] == "language=eng"
-    assert "-metadata:s:s:0" in cmd
-    assert "-metadata:s:a:0" not in cmd      # lue dans le flux : ffmpeg la recopie
+    langues = {arg: cmd[num + 1] for num, arg in enumerate(cmd)
+               if cmd[num + 1:] and cmd[num + 1].startswith("language=")}
+    assert langues.get("-metadata:s:a:1") == "language=eng"
+    assert langues.get("-metadata:s:s:0") == "language=eng"
+    assert "-metadata:s:a:0" not in langues  # lue dans le flux : ffmpeg la recopie

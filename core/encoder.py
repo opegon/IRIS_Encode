@@ -19,6 +19,7 @@ from .decision import (AudioAction, DVAction, FileDecision, VideoAction,
                        conversion_p5, sorties_audio)
 from .entrelacement import FILTRE_BWDIF
 from .i18n import N_, ErreurAffichable, _
+from .noms_pistes import nom_sous_titre
 from .platform import GPU, PlatformProfile
 
 # Chemin de ffmpeg, posé au démarrage. Même raison que pour ffprobe : le
@@ -854,6 +855,10 @@ def audio_args(included_audio: list, debut: int = 0) -> list[str]:
     """
     args: list[str] = []
     for out_i, ad in enumerate(included_audio, start=debut):
+        # Toujours écrit : ffmpeg ne recopie pas le nom d'une piste MP4, et
+        # une piste sans nom en reçoit un (IE-230). Transcodée, un « TrueHD
+        # 5.1 » resterait sinon affiché sur une piste E-AC3.
+        args += [f"-metadata:s:a:{out_i}", f"title={ad.nom_sortie}"]
         if ad.action == AudioAction.COPY:
             args += [f"-c:a:{out_i}", "copy"]
             continue
@@ -875,11 +880,6 @@ def audio_args(included_audio: list, debut: int = 0) -> list[str]:
             # tombait donc systématiquement d'un cran, sans rien signaler.
             # Toutes les options voisines emploient déjà la forme par type.
             args += [f"-ar:a:{out_i}", "48000"]
-        # Le titre de piste survit au transcodage : sans réécriture, un
-        # « TrueHD 5.1 » resterait affiché sur une piste E-AC3.
-        titre = ad.output_title
-        if titre:
-            args += [f"-metadata:s:a:{out_i}", f"title={titre}"]
         args += effacer_statistiques(f"a:{out_i}")
     return args
 
@@ -1620,9 +1620,11 @@ def build_command(
     for n, (st, _refait, _double) in enumerate(pistes_out):
         if st.langue_completee:
             cmd += [f"-metadata:s:s:{n}", f"language={st.language}"]
+        if st.nom_sortie:
+            cmd += [f"-metadata:s:s:{n}", f"title={st.nom_sortie}"]
     # Une piste remplacée par un `.srt` refait (WebVTT brut, PGS passé à
-    # l'OCR) vient d'une entrée nue : sans ces lignes, elle perdait la langue,
-    # le nom et les drapeaux de la piste de la source. Un ASS gardé derrière
+    # l'OCR) vient d'une entrée nue : sans ces lignes, elle perdait la langue
+    # et les drapeaux de la piste de la source. Un ASS gardé derrière
     # son SRT cède à celui-ci le drapeau « défaut ».
     for n, (st, refait, double) in enumerate(pistes_out):
         if double:
@@ -1632,8 +1634,6 @@ def build_command(
             continue
         if st.language and not st.langue_completee:
             cmd += [f"-metadata:s:s:{n}", f"language={st.language}"]
-        if st.title:
-            cmd += [f"-metadata:s:s:{n}", f"title={st.title}"]
         drapeaux = [d for d, oui in (("default", st.default),
                                      ("forced", st.forced)) if oui]
         cmd += [f"-disposition:s:{n}", "+".join(drapeaux) or "0"]
@@ -1668,8 +1668,6 @@ def build_command(
         ad = audio_greffee(ext, profile)
         cmd += audio_args([ad], debut=out_i)
         cmd += [f"-metadata:s:a:{out_i}", f"language={ext.language}"]
-        if ext.track_name and not ad.output_title:
-            cmd += [f"-metadata:s:a:{out_i}", f"title={ext.track_name}"]
         flags = [f for f, on in (("default", ext.is_default),
                                  ("forced", ext.is_forced)) if on]
         cmd += [f"-disposition:a:{out_i}", "+".join(flags) if flags else "0"]
@@ -1677,8 +1675,9 @@ def build_command(
     for j, ext in enumerate(ext_subs):
         out_i = n_src_subs + j
         cmd += [f"-metadata:s:s:{out_i}", f"language={ext.language}"]
-        if ext.track_name:
-            cmd += [f"-metadata:s:s:{out_i}", f"title={ext.track_name}"]
+        nom = ext.track_name or nom_sous_titre(ext.language, ext.is_forced)
+        if nom:
+            cmd += [f"-metadata:s:s:{out_i}", f"title={nom}"]
         flags = [f for f, on in (("default", ext.is_default),
                                  ("forced", ext.is_forced)) if on]
         cmd += [f"-disposition:s:{out_i}", "+".join(flags) if flags else "0"]

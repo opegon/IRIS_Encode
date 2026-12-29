@@ -15,6 +15,7 @@ from typing import Optional
 
 from .i18n import N_, ErreurAffichable, _, pgettext
 from .muxer import MUX_SUFFIX, ExternalTrack, TrackKind
+from .noms_pistes import nom_audio
 from .profiles import Profile
 from .scanner import (MARQUE_IRIS, AudioTrack, VideoInfo, channel_layout_label,
                       deja_produit, normalize_language, porte_marque,
@@ -279,6 +280,18 @@ class AudioDecision:
             return None
         return retitle(self.track.title, self.output_codec,
                        self.track.channels, self.output_channels)
+
+    @property
+    def nom_sortie(self) -> str:
+        """Le nom écrit sur la sortie : celui de la piste, corrigé s'il le
+        faut, ou à défaut sa langue et son format de sortie (IE-230)."""
+        if self.track.title:
+            return self.output_title or self.track.title
+        canaux = self.output_channels or self.track.channels
+        if self.action == AudioAction.TRANSCODE:
+            return nom_audio(self.track.language, self.output_codec, canaux)
+        return nom_audio(self.track.language, self.track.codec, canaux,
+                         self.track.profile)
 
 
 # ─── Constantes partagées TUI (cycle codec / options bitrate / suffixes) ─────

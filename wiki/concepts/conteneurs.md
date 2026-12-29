@@ -1,6 +1,6 @@
 ---
 type: concept
-maj: 2026-11-24
+maj: 2026-12-28
 sources:
   - "[[source-spec]]"
   - "[[source-2026-09-30-hev1-hvc1]]"
@@ -149,7 +149,21 @@ Un MKV incomplet garde sa taille, ses trous remplis de zéros. Mesuré sur un é
   MP4) vient du **titre d'une piste**, que ffmpeg écrit dans une boîte `name`
   du `udta` de la piste — pas du titre global : un MP4 fabriqué de zéro avec
   une seule piste audio titrée suffit, le retirer le fait taire. Le titre est
-  relu (ffprobe le rend sous `name`) : sans effet. *(mesuré 2026-11-14)*
+  relu (ffprobe le rend sous `name`) : l'avertissement est sans effet.
+  *(mesuré 2026-11-14)*
+- **Un nom de piste se perd de MP4 à MP4** : écrit depuis `title`, relu sous
+  `name`, et ffmpeg ne recopie pas `name` vers la boîte ; seul un
+  `-metadata:s:a:N title=…` explicite le garde. Vers le Matroska, il finit en
+  étiquette `NAME`, pas en titre. Constaté sur une sortie 1080p tirée d'un MP4
+  IRIS : 7 pistes, plus aucun nom. Corrigé en v0.9.3.53 (IE-230).
+  Jellyfin 12.4 affiche bien le `name` d'un MP4. *(mesuré 2026-12-28, ffmpeg 8.1.2)*
+  mkvmerge, lui, lit ce `name` et le garde.
+- **Un MP4 se renomme sans réécrire ses données** : écrire en fin de fichier une
+  copie du `moov` avec les noms ajoutés, puis changer le type de l'ancien en
+  `free`. Le `mdat` ne bouge pas, ses adresses restent justes ; flux identiques,
+  noms relus. Prix : l'index passe en fin de fichier (`faststart` perdu).
+  *(mesuré 2026-12-29 sur un MP4 factice de 60 s, ffmpeg 8.1.2 ; ni gros
+  fichier, ni Dolby Vision, ni téléviseur essayés)*
 
 ## Voir aussi
 

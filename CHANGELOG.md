@@ -1,5 +1,19 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.53] — 2026-12-29
+
+### Les pistes de la sortie portent un nom (IE-230)
+
+- **Noms perdus de MP4 à MP4** : ffmpeg range le nom d'une piste MP4 sous `name` et
+  ne le recopie pas ; l'application ne lisait que `title`. Il est lu et réécrit.
+- **Une piste sans nom en reçoit un**, d'après ce que le fichier déclare :
+  « Français – E-AC3 5.1 », « English – AAC 2.0 », « Français – Forcés ». La langue
+  s'écrit dans la langue de la piste. VFF, VFQ et VFI ne sont pas devinés.
+- Un nom présent est toujours gardé. Vaut pour l'encodage, le remux, les chemins
+  Dolby Vision, l'ajout de pistes et les pistes greffées.
+- Les fichiers déjà produits ne changent pas (IE-231).
+- Tests : `tests/test_noms_pistes.py`. Spec § 8.5.
+
 ## [v0.9.3.52] — 2026-12-22
 
 ### Arbre de décision relevé sur la v0.9.3.51

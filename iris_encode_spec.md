@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.52 — document de référence courant
-**Date** : 2026-12-22
+**Version** : 0.9.3.53 — document de référence courant
+**Date** : 2026-12-29
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -58,6 +58,7 @@ iris_encode/
 │   ├── encoder.py                ← construction commande ffmpeg + exécution
 │   ├── dovi.py                   ← wrapper dovi_tool (probe, RPU, x265-params HDR10)
 │   ├── muxer.py                  ← wrapper mkvmerge (identify, mux, extrait)
+│   ├── noms_pistes.py            ← nom écrit sur une piste qui n'en a pas
 │   ├── annexes.py                ← .nfo, images et .trickplay Jellyfin d'une vidéo (supprimés avec elle)
 │   ├── sous_titres.py            ← sous-titres texte vers MP4 : longs silences comblés
 │   ├── joiner.py                 ← collage bout à bout de plusieurs parties
@@ -1685,6 +1686,20 @@ corrigé, ou `None` quand il n'y a rien à corriger ; l'encodeur le pose en
 disposition si elle change, retirer la mention `Atmos` — perdue de toute façon
 — et **ne rien toucher à un titre muet sur le format** (« English »), qui n'a
 jamais menti. Une piste copiée n'est jamais retitrée.
+
+**Nom des pistes de la sortie** (v0.9.3.53, IE-230). Toute piste audio ou de
+sous-titres écrite porte un nom, sauf un sous-titre ni forcé ni de langue
+connue. Un nom présent est gardé, corrigé comme ci-dessus. Il se lit dans
+`title`, ou dans `name` / `NAME` (`scanner._nom_piste`) : ffmpeg range le nom
+d'une piste MP4 dans une boîte qu'il relit sous `name` et ne recopie pas, et de
+MP4 à MP4 tous les noms se perdaient. Il est donc toujours réécrit
+(`AudioDecision.nom_sortie`, `SubtitleTrack.nom_sortie`). Sans nom,
+`core/noms_pistes.py` en compose un : « Français – E-AC3 5.1 » (langue, codec et
+canaux **de sortie**), « Français », « Français – Forcés ». La langue est
+écrite dans la langue de la piste, jamais dans celle de l'application ; un code
+inconnu sort tel quel, en capitales. VFF, VFQ et VFI ne sont pas devinés. Même
+règle pour les pistes greffées et sur les chemins mkvmerge
+(`muxer._nommer_sans_nom`, `_nom_greffe`).
 
 **Détection des variantes DTS.** ffprobe nomme `dts` toutes les déclinaisons et
 met la famille dans `profile` : « DTS », « DTS-ES », « DTS-HD HR »,
@@ -5068,6 +5083,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
 | 0.9.3.39 | 2026-12-16 | **Un ffmpeg mort sans message dit son code** (§ 14, IE-217) : `encoder.arret_muet` nomme un plantage Windows (NTSTATUS en hexadécimal) ou un arrêt sur une ligne de progression, à l'écran et au journal ; la cause n'était que la dernière progression (Berlin Station sur le portable) · `tests/test_capacites.py` |
 | 0.9.3.40 | 2026-12-19 | **Un passage d'une vidéo YouTube** (§ 9.9.0, IE-218) : champ Fin de `YouTubeScreen`, `youtube.lire_passage`, `--download-sections` sans réencodage, sous-titres recalés par `core/passage.py` · `Échap` arrête aussi les enfants de yt-dlp · `tests/test_youtube_passage.py`, `tests/test_passage_sous_titres.py`, `tests/test_youtube_passage_ecran.py` |
+| 0.9.3.53 | 2026-12-29 | **Les pistes de la sortie portent un nom** (§ 8.5, IE-230) : nom d'une piste MP4 lu sous `name` et réécrit ; piste sans nom nommée d'après sa langue, son codec et ses canaux (`core/noms_pistes.py`) · `tests/test_noms_pistes.py` |
 | 0.9.3.52 | 2026-12-22 | **Arbre de décision relevé sur la 0.9.3.51** (outil de documentation, aucun code de l'application) : pièces 3.1 (`.iso`), 5.2 (Video Basic en AAC), 6.3, 7.2 et 10 (source trouée gardée), vue A3 ; numéros de ligne recalés |
 | 0.9.3.51 | 2026-12-22 | **Video Basic sort tout son audio en AAC** (§ 6.1, § 8.5, § 8.6, IE-229) : `copier_pistes` ne recopie plus que l'AAC, `decision._aac_spec` convertit le reste au forfait sans dépasser la source, canaux gardés · `tests/test_copier_pistes.py` |
 | 0.9.3.50 | 2026-12-22 | **Une source abîmée est nommée, et gardée** (§ 14, IE-228) : `EncoderProcess.trous`, `encoder.source_abimee`, `run._abimee` · `tests/test_source_abimee.py` |

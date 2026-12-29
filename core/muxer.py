@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Optional
 
 from .i18n import N_, ErreurAffichable, _
+from .noms_pistes import nom_audio, nom_sous_titre
 from .scanner import (MARQUE_IRIS, normalize_language, stem_sans_groupe,
                       stem_sans_suffixe_produit)
 
@@ -93,6 +94,8 @@ class IdentifiedTrack:
     # PID dans un flux de transport (`properties.number`), None ailleurs :
     # c'est par lui que `scanner` retrouve la piste vue par ffprobe.
     number:     int | None = None
+    channels:   int = 0          # audio, 0 si inconnu
+    forced:     bool = False
 
     def display(self) -> str:
         lang = self.language or "?"
@@ -268,6 +271,8 @@ def identify(path: Path) -> list[IdentifiedTrack]:
             language=props.get("language", ""),
             track_name=props.get("track_name", ""),
             number=props.get("number") if isinstance(props.get("number"), int) else None,
+            channels=props.get("audio_channels") or 0,
+            forced=bool(props.get("forced_track")),
         ))
     # Un résultat vide n'est pas mémorisé : c'est aussi ce que rend un
     # mkvmerge absent, et l'installer en cours de session doit suffire.
@@ -370,14 +375,40 @@ def _sync_arg(t: ExternalTrack) -> str:
     return f"{t.source_tid}:{t.delay_ms}"
 
 
+def _nom_greffe(ext: ExternalTrack) -> str:
+    """Le nom d'une piste greffée à qui l'on n'en a pas donné (IE-230)."""
+    if ext.kind == TrackKind.SUBTITLE:
+        return nom_sous_titre(ext.language, ext.is_forced)
+    for lue in identify(ext.source_path):
+        if lue.tid == ext.source_tid:
+            return nom_audio(ext.language, lue.codec, lue.channels)
+    return ""
+
+
+def _nommer_sans_nom(fichier: Path) -> list[str]:
+    """Options mkvmerge qui nomment les pistes sans nom de `fichier` (à poser
+    avant le fichier) ; mkvmerge garde de lui-même les noms présents (IE-230)."""
+    args: list[str] = []
+    for piste in identify(fichier):
+        if piste.track_name:
+            continue
+        nom = (nom_audio(piste.language, piste.codec, piste.channels)
+               if piste.kind == TrackKind.AUDIO
+               else nom_sous_titre(piste.language, piste.forced))
+        if nom:
+            args += ["--track-name", f"{piste.tid}:{nom}"]
+    return args
+
+
 def _track_options(t: ExternalTrack) -> list[str]:
     """Options propres à une piste (précèdent le nom du fichier donneur)."""
     args: list[str] = []
     if t.has_sync:
         args += ["--sync", _sync_arg(t)]
     args += ["--language", f"{t.source_tid}:{t.language}"]
-    if t.track_name:
-        args += ["--track-name", f"{t.source_tid}:{t.track_name}"]
+    nom = t.track_name or _nom_greffe(t)
+    if nom:
+        args += ["--track-name", f"{t.source_tid}:{nom}"]
     # Toujours explicite : mkvmerge met le premier sous-titre en « default »
     # de lui-même si on ne dit rien.
     args += ["--default-track-flag", f"{t.source_tid}:{1 if t.is_default else 0}"]
@@ -449,7 +480,8 @@ def build_mux_command(
             )
 
     cmd = [_mkvmerge_path, "--gui-mode", "-o", str(output)]
-    cmd += _sans_defaut(source, types_par_defaut(tracks)) + [str(source)]
+    cmd += _sans_defaut(source, types_par_defaut(tracks))
+    cmd += _nommer_sans_nom(source) + [str(source)]
     cmd += _donor_args(tracks)
     return cmd
 
@@ -565,7 +597,8 @@ def build_strip_command(
     # L'audio vient de `audio_source` quand il est fourni : c'est sur lui que
     # le drapeau de la source se retire.
     types_source = defaut - {TrackKind.AUDIO} if audio_source is not None else defaut
-    cmd += _sans_defaut(source, types_source) + [str(source)]
+    cmd += _sans_defaut(source, types_source)
+    cmd += _nommer_sans_nom(source) + [str(source)]
 
     if audio_source is not None:
         cmd += ["--no-video", "--no-chapters", "--no-global-tags", "--no-subtitles"]

@@ -97,197 +97,197 @@ msgstr "Identifiant ou mot de passe refusé par OpenSubtitles."
 msgid "OpenSubtitles answered {status}."
 msgstr "OpenSubtitles a répondu {status}."
 
-#: core/decision.py:86
+#: core/decision.py:87
 msgid "manually excluded"
 msgstr "exclu manuellement"
 
 #. a track copied unchanged into the output ("→ copy").
-#: core/decision.py:93
-#: core/decision.py:170
+#: core/decision.py:94
+#: core/decision.py:171
 msgctxt "track action"
 msgid "copy"
 msgstr "copie"
 
 #. an image subtitle converted to SRT text by character recognition. "SRT" and "OCR" stay as they are.
-#: core/decision.py:101
+#: core/decision.py:102
 msgid "SRT (OCR)"
 msgstr "SRT (OCR)"
 
-#: core/decision.py:1111
+#: core/decision.py:1124
 msgid "HDR source"
 msgstr "source HDR"
 
-#: core/decision.py:1114
+#: core/decision.py:1127
 msgid "needs ffmpeg with libplacebo"
 msgstr "demande ffmpeg avec libplacebo"
 
-#: core/decision.py:1117
+#: core/decision.py:1130
 msgid "the libplacebo tool cannot encode on the graphics card"
 msgstr "l'outil libplacebo ne peut pas encoder sur la carte graphique"
 
-#: core/decision.py:1171
+#: core/decision.py:1184
 #, python-brace-format
 msgid "{reason} · no upscaling: {why}"
 msgstr "{reason} · pas d'agrandissement : {why}"
 
-#: core/decision.py:1183
+#: core/decision.py:1196
 #, python-brace-format
 msgid "Upscale {width}x{height} → {target_width}x{target_height} (super-resolution ×{factor:.2f}, two passes)"
 msgstr "Agrandi {width}x{height} → {target_width}x{target_height} (super-résolution ×{factor:.2f}, deux passes)"
 
-#: core/decision.py:1186
+#: core/decision.py:1199
 #, python-brace-format
 msgid "Upscale {width}x{height} → {target_width}x{target_height} (super-resolution ×{factor:.2f})"
 msgstr "Agrandi {width}x{height} → {target_width}x{target_height} (super-résolution ×{factor:.2f})"
 
-#: core/decision.py:1219
+#: core/decision.py:1232
 #, python-brace-format
 msgid "{dv} → {target}: needs the libplacebo tool (ffmpeg with libplacebo, in ./bin/dv/)"
 msgstr "{dv} → {target} : demande l'outil libplacebo (ffmpeg avec libplacebo, dans ./bin/dv/)"
 
-#: core/decision.py:1232
+#: core/decision.py:1245
 #, python-brace-format
 msgid "{dv} → {target}: {why}"
 msgstr "{dv} → {target} : {why}"
 
-#: core/decision.py:1277
+#: core/decision.py:1290
 #, python-brace-format
 msgid "{reason} · DV preserved, RPU reinjected"
 msgstr "{reason} · DV préservé, RPU réinjecté"
 
-#: core/decision.py:1279
+#: core/decision.py:1292
 #, python-brace-format
 msgid "{reason} · DV kept → video copied"
 msgstr "{reason} · DV conservé → vidéo copiée"
 
-#: core/decision.py:1288
+#: core/decision.py:1301
 #, python-brace-format
 msgid "Unknown bitrate → {target}k target"
 msgstr "Débit inconnu → cible {target}k"
 
-#: core/decision.py:1305
+#: core/decision.py:1318
 #, python-brace-format
 msgid "H.264 {bitrate}k → HEVC {target}k ({percent}% of the source)"
 msgstr "H.264 {bitrate}k → HEVC {target}k ({percent}% de la source)"
 
-#: core/decision.py:1319
+#: core/decision.py:1332
 #, python-brace-format
 msgid "Bitrate {bitrate}k > {target}k target +{tolerance}%"
 msgstr "Débit {bitrate}k > {target}k cible +{tolerance}%"
 
-#: core/decision.py:1335
+#: core/decision.py:1348
 #, python-brace-format
 msgid "Resolution {width}x{height} > {max_width}x{max_height}"
 msgstr "Résolution {width}x{height} > {max_width}x{max_height}"
 
-#: core/decision.py:1350
+#: core/decision.py:1363
 #, python-brace-format
 msgid "Codec {codec} not supported by the playback chain"
 msgstr "Codec {codec} non lu par la chaîne"
 
-#: core/decision.py:1366
+#: core/decision.py:1379
 #, python-brace-format
 msgid "{dv} → HDR10 without re-encoding"
 msgstr "{dv} → HDR10 sans réencodage"
 
-#: core/decision.py:1377
+#: core/decision.py:1390
 #, python-brace-format
 msgid "Bitrate within target ±{tolerance}%, resolution OK, codec {codec}"
 msgstr "Débit dans la cible ±{tolerance}%, résolution OK, codec {codec}"
 
-#: core/decision.py:1380
+#: core/decision.py:1393
 #, python-brace-format
 msgid "Bitrate OK, resolution OK, codec {codec}"
 msgstr "Débit OK, résolution OK, codec {codec}"
 
-#: core/decision.py:1564
+#: core/decision.py:1577
 msgid "unknown codec, no decoder (encrypted?) → excluded"
 msgstr "codec inconnu, sans décodeur (chiffré ?) → écartée"
 
-#: core/decision.py:1567
+#: core/decision.py:1580
 msgid "manual selection"
 msgstr "sélection manuelle"
 
-#: core/decision.py:1570
+#: core/decision.py:1583
 #, python-brace-format
 msgid "replaced by its {codec} core (track {index})"
 msgstr "remplacée par son cœur {codec} (piste {index})"
 
-#: core/decision.py:1574
+#: core/decision.py:1587
 #, python-brace-format
 msgid "core of track {index}, which already carries it"
 msgstr "cœur de la piste {index}, qui le porte déjà"
 
-#: core/decision.py:1578
+#: core/decision.py:1591
 #, python-brace-format
 msgid "original track (index {index})"
 msgstr "piste originale (index {index})"
 
-#: core/decision.py:1581
+#: core/decision.py:1594
 msgid "all tracks kept"
 msgstr "toutes les pistes gardées"
 
-#: core/decision.py:1586
+#: core/decision.py:1599
 msgid "language unknown → kept"
 msgstr "langue inconnue → gardée"
 
-#: core/decision.py:1589
+#: core/decision.py:1602
 #, python-brace-format
 msgid "language {language}"
 msgstr "langue {language}"
 
-#: core/decision.py:1592
+#: core/decision.py:1605
 #, python-brace-format
 msgid "language {language} not kept"
 msgstr "langue {language} non retenue"
 
-#: core/decision.py:1677
+#: core/decision.py:1690
 msgid "stereo AAC fallback"
 msgstr "secours AAC stéréo"
 
 #. "lossless", "copy" and the profile key preserve_hd_audio stay in English (glossary).
-#: core/decision.py:1705
+#: core/decision.py:1718
 #, python-brace-format
 msgid "{reason} · lossless + preserve_hd_audio → copy"
 msgstr "{reason} · lossless + preserve_hd_audio → copy"
 
-#: core/decision.py:1712
+#: core/decision.py:1725
 #, python-brace-format
 msgid "{reason} · lossless → {codec}"
 msgstr "{reason} · lossless → {codec}"
 
-#: core/decision.py:1722
+#: core/decision.py:1735
 #, python-brace-format
 msgid "{reason} · {codec} compatible → copy"
 msgstr "{reason} · {codec} compatible → copy"
 
-#: core/decision.py:1730
+#: core/decision.py:1743
 #, python-brace-format
 msgid "{reason} · → {codec}"
 msgstr "{reason} · → {codec}"
 
-#: core/decision.py:1752
+#: core/decision.py:1765
 #, python-brace-format
 msgid "Cannot read the audio track of “{file}” added to this file: the profile's audio rule cannot be applied to it."
 msgstr "Impossible de lire la piste audio de « {file} » greffée sur ce fichier : la règle audio du profil ne peut pas s'y appliquer."
 
-#: core/decision.py:1757
+#: core/decision.py:1770
 msgid "added track"
 msgstr "piste greffée"
 
-#: core/decision.py:2023
+#: core/decision.py:2036
 msgid "H264 does not carry HDR: this file will be converted to SDR (tone mapping, slower). Choose HEVC to keep HDR."
 msgstr "H264 ne porte pas le HDR : ce fichier sera converti en SDR (tone mapping, plus lent). Choisissez HEVC pour garder le HDR."
 
-#: core/decision.py:2061
+#: core/decision.py:2074
 msgid "Forced manually (was SKIP)"
 msgstr "Forcé manuellement (était SKIP)"
 
-#: core/decision.py:2063
+#: core/decision.py:2076
 msgid "Forced manually (was DV removal)"
 msgstr "Forcé manuellement (était retrait DV)"
 
-#: core/decision.py:2218
+#: core/decision.py:2231
 #, python-brace-format
 msgid "{reason} · {tracks} for the playback chain → remux"
 msgstr "{reason} · {tracks} pour la chaîne de lecture → remux"
@@ -427,81 +427,81 @@ msgstr "Windows a refusé d'enregistrer l'identité (erreur {code})."
 msgid "Windows refused to remove the identity (error {code})."
 msgstr "Windows a refusé de retirer l'identité (erreur {code})."
 
-#: core/encoder.py:420
+#: core/encoder.py:421
 msgid "This graphics card cannot encode this format. AV1 with NVENC needs an RTX 40 or newer; HEVC and H264 remain available."
 msgstr "Cette carte graphique ne sait pas encoder ce format. L'AV1 par NVENC demande une RTX 40 ou plus récente ; le HEVC et le H264 restent disponibles."
 
-#: core/encoder.py:423
+#: core/encoder.py:424
 msgid "NVENC refused: this ffmpeg needs a newer NVIDIA driver than the one installed. Update the driver, or use an ffmpeg built for an older NVENC API."
 msgstr "NVENC refusé : ce ffmpeg exige un pilote NVIDIA plus récent que celui installé. Mettre à jour le pilote, ou prendre un ffmpeg compilé pour une API NVENC plus ancienne."
 
-#: core/encoder.py:427
+#: core/encoder.py:428
 msgid "The encoder could not be opened on this computer. If it is AV1: NVENC only encodes it from the RTX 40 series."
 msgstr "L'encodeur n'a pas pu s'ouvrir sur cette machine. Si c'est de l'AV1 : NVENC ne l'encode qu'à partir des RTX 40."
 
-#: core/encoder.py:430
+#: core/encoder.py:431
 msgid "The NVIDIA driver cannot be found. Without it, no accelerated encoding is possible."
 msgstr "Le pilote NVIDIA est introuvable. Sans lui, aucun encodage accéléré n'est possible."
 
-#: core/encoder.py:433
+#: core/encoder.py:434
 msgid "The requested bitrate is outside what the encoder accepts. Choose a value within the range it announces."
 msgstr "Le débit demandé sort de ce que l'encodeur accepte. Choisissez une valeur dans la plage qu'il annonce."
 
-#: core/encoder.py:436
+#: core/encoder.py:437
 msgid "The chosen encoder does not support this channel layout or this pixel format."
 msgstr "L'encodeur choisi ne prend pas cette disposition de canaux ou ce format de pixels."
 
-#: core/encoder.py:439
+#: core/encoder.py:440
 msgid "The destination disk is full."
 msgstr "Le disque de destination est plein."
 
-#: core/encoder.py:441
+#: core/encoder.py:442
 msgid "Writing to this location is not allowed."
 msgstr "Écriture refusée à cet emplacement."
 
-#: core/encoder.py:530
+#: core/encoder.py:531
 msgid "Damaged source: unreadable data, file probably incomplete"
 msgstr "Source abîmée : données illisibles, fichier sans doute incomplet"
 
-#: core/encoder.py:532
+#: core/encoder.py:533
 #, python-brace-format
 msgid "{percent}% of the file"
 msgstr "{percent}% du fichier"
 
-#: core/encoder.py:536
+#: core/encoder.py:537
 #, python-brace-format
 msgid "({count} places)"
 msgstr "({count} endroits)"
 
-#: core/encoder.py:537
+#: core/encoder.py:538
 #, python-brace-format
 msgid "Damaged source around {places}: unreadable data, file probably incomplete"
 msgstr "Source abîmée vers {places} : données illisibles, fichier sans doute incomplet"
 
-#: core/encoder.py:554
+#: core/encoder.py:555
 #, python-brace-format
 msgid "ffmpeg crashed (code {code})"
 msgstr "ffmpeg a planté (code {code})"
 
-#: core/encoder.py:557
+#: core/encoder.py:558
 #, python-brace-format
 msgid "ffmpeg stopped without an error message (code {code})"
 msgstr "ffmpeg s'est arrêté sans message d'erreur (code {code})"
 
-#: core/encoder.py:713
+#: core/encoder.py:714
 msgid "the output file was not written"
 msgstr "le fichier de sortie n'a pas été écrit"
 
-#: core/encoder.py:715
+#: core/encoder.py:716
 msgid "the output file is empty"
 msgstr "le fichier de sortie est vide"
 
-#: core/encoder.py:721
+#: core/encoder.py:722
 #, python-brace-format
 msgid "the output file cannot be read: {detail}"
 msgstr "le fichier de sortie est illisible : {detail}"
 
-#: core/encoder.py:733
+#: core/encoder.py:734
 msgid "the output lasts {got:.0f} s, {expected:.0f} s expected: it is incomplete"
 msgstr "la sortie dure {got:.0f} s au lieu de {expected:.0f} s : elle est incomplète"
 
@@ -643,32 +643,32 @@ msgid "Cannot read the AlloCiné data (no JSON-LD)"
 msgstr "Impossible de lire les données AlloCiné (JSON-LD absent)"
 
 #. a track: codec, language code, then the track's name.
-#: core/muxer.py:102
+#: core/muxer.py:105
 #, python-brace-format
 msgid "{codec} {language} “{name}”"
 msgstr "{codec} {language} « {name} »"
 
-#: core/muxer.py:314
+#: core/muxer.py:319
 #, python-brace-format
 msgid "Track {track} of “{file}” cannot be found by mkvmerge (missing, unreadable or changed file): it will not be guessed."
 msgstr "mkvmerge ne retrouve pas la piste {track} de « {file} » (fichier absent, illisible ou modifié) : elle ne sera pas devinée."
 
-#: core/muxer.py:433
+#: core/muxer.py:464
 msgid "No external track to add."
 msgstr "Aucune piste externe à greffer."
 
-#: core/muxer.py:436
+#: core/muxer.py:467
 #, python-brace-format
 msgid "Output path identical to the source ({path}). Mux refused to avoid corrupting the source file."
 msgstr "Chemin de sortie identique à la source ({path}). Mux refusé pour éviter la corruption du fichier source."
 
 #. "und" is the code players show for an unknown language; keep it as is.
-#: core/muxer.py:445
+#: core/muxer.py:476
 #, python-brace-format
 msgid "Missing language for track {track} of {file}. Without a language, the track shows as “und” in every player."
 msgstr "Langue manquante pour la piste {track} de {file}. Sans langue, la piste apparaît en « und » dans tous les lecteurs."
 
-#: core/muxer.py:536
+#: core/muxer.py:568
 #, python-brace-format
 msgid "Output path identical to the source ({path}). Remux refused to avoid corrupting the source file."
 msgstr "Chemin de sortie identique à la source ({path}). Remux refusé pour éviter la corruption du fichier source."
@@ -1100,7 +1100,7 @@ msgstr[1] "profiles.toml illisible ({error}). Session tenue sur les {count} prof
 msgid "profiles.toml unreadable ({error}). Loading the built-in profile [{profile}]."
 msgstr "profiles.toml illisible ({error}). Chargement du profil [{profile}] intégré."
 
-#: core/scanner.py:1178
+#: core/scanner.py:1195
 msgid "no video stream"
 msgstr "aucun flux vidéo"
 

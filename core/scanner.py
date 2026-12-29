@@ -521,6 +521,13 @@ class SubtitleTrack:
         titre = self.title.lower()
         return self.forced or "forced" in titre or "forcé" in titre
 
+    @property
+    def nom_sortie(self) -> str:
+        """Le nom écrit sur la sortie : celui de la piste, ou à défaut sa
+        langue (IE-230)."""
+        from .noms_pistes import nom_sous_titre
+        return self.title or nom_sous_titre(self.language, self.forced)
+
 
 @dataclass
 class VideoInfo:
@@ -1112,6 +1119,16 @@ def _reconnaitre_webvtt_brut(path: Path, pistes: list[SubtitleTrack]) -> None:
 
 # ─── Scan principal ───────────────────────────────────────────────────────────
 
+def _nom_piste(tags: dict) -> str:
+    """Le nom d'une piste : `title`, ou `name` dans un MP4.
+
+    ffmpeg écrit le `title` d'une piste MP4 dans une boîte qu'il relit sous
+    `name`, et ne recopie pas : ne lire que `title` perdait tous les noms d'un
+    MP4 à l'autre (IE-230). Passé de MP4 à Matroska, il devient `NAME`.
+    """
+    return tags.get("title") or tags.get("name") or tags.get("NAME") or ""
+
+
 def _pistes_audio(streams: list) -> list[AudioTrack]:
     """Les pistes audio d'une sortie de ffprobe, numérotées par type."""
     pistes: list[AudioTrack] = []
@@ -1122,7 +1139,7 @@ def _pistes_audio(streams: list) -> list[AudioTrack]:
             codec=s.get("codec_name", "unknown"),
             channels=_safe_int(s.get("channels"), 2),
             language=tags.get("language", ""),
-            title=tags.get("title", ""),
+            title=_nom_piste(tags),
             bitrate=_audio_bitrate(s, tags),
             profile=s.get("profile", "") if isinstance(s.get("profile"), str) else "",
             pid=_pid(s),
@@ -1239,7 +1256,7 @@ def scan(path: Path) -> VideoInfo:
             index=i,
             codec=s.get("codec_name", "unknown"),
             language=tags.get("language", ""),
-            title=tags.get("title", "") or "",
+            title=_nom_piste(tags),
             forced=bool((s.get("disposition") or {}).get("forced")),
             default=bool((s.get("disposition") or {}).get("default")),
             pid=_pid(s),

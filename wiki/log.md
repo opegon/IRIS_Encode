@@ -972,3 +972,14 @@ l'audio converti. IE-228 livré en v0.9.3.50. Page mise à jour : [[conteneurs]]
 
 AC3 et DTS 5.1 convertis en AAC : disposition inconnue sans `-ac`. IE-229 livré en
 v0.9.3.51. Page mise à jour : [[audio]].
+
+## [2026-12-28] query | Noms de pistes absents dans Jellyfin
+
+Question de l'utilisateur. Le nom d'une piste se perd quand la source est un
+MP4 ; reproduit sur un fichier minimal. Correction proposée, code inchangé.
+Page mise à jour : [[conteneurs]].
+
+## [2026-12-29] ingest | Noms de pistes, et renommage d'un MP4 sur place
+
+IE-230 livré en v0.9.3.53. Prototype de renommage sans réécriture, pour le stock
+(IE-231). Page mise à jour : [[conteneurs]].

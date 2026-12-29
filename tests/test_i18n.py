@@ -332,6 +332,9 @@ def test_aucun_texte_francais_en_dur_dans_tui_ni_core():
     # profils migré avant la traduction porte encore (`core/profiles.py`),
     # lus puis traduits.
     noms_propres = {"AlloCiné", "Forcés", "forcé", "Série", "Série 4K"}
+    # Les noms de langues écrits dans le fichier (`core/noms_pistes.py`, IE-230).
+    from core.noms_pistes import _LANGUES
+    noms_propres |= set(_LANGUES.values())
     # Lettres accentuées, sans `×` ni `÷` (U+00D7, U+00F7) : `+120 ms ×25/24`.
     accent = __import__("re").compile(r"[À-ÖØ-öø-ÿ]")
     fautes = []

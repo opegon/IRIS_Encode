@@ -400,8 +400,8 @@ def build_porteur(pistes: list, chemins: list[Path], sortie: Path,
     for n, st in enumerate(pistes):
         if st.language:
             cmd += [f"-metadata:s:s:{n}", f"language={st.language}"]
-        if st.title:
-            cmd += [f"-metadata:s:s:{n}", f"title={st.title}"]
+        if st.nom_sortie:
+            cmd += [f"-metadata:s:s:{n}", f"title={st.nom_sortie}"]
         drapeaux = [d for d, oui in (("default", st.default),
                                      ("forced", st.forced)) if oui]
         cmd += [f"-disposition:s:{n}", "+".join(drapeaux) or "0"]

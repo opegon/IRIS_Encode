@@ -23,7 +23,7 @@ from core import config as cfg_mod
 from core.i18n import N_, _, ngettext, texte_erreur
 from core.joiner import (build_join_command, controler, derive_duree,
                          duree_attendue, join_output_path, ordre_naturel)
-from core.decision import dossier_inscriptible
+from core.decision import dossier_inscriptible, fichier_encours, nom_libre, publier
 from core.muxer import MuxProcess, mkvmerge_reussi
 from core.scanner import VideoInfo
 
@@ -273,12 +273,15 @@ class JoinScreen(TableNavMixin, Screen[bool]):
                                "be written next to the parts."))
             return
 
-        if self._output.exists():
+        # Pris aussi si un autre IRIS ENCODE l'écrit (IE-232).
+        if nom_libre(self._output, set()) != self._output:
+            pris = (self._output if self._output.exists()
+                    else fichier_encours(self._output))
             self.app.bell()
             self._set("#join-state",
                       "✗ " + _("{file} already exists. Rename or delete it ({key}) "
                                "before joining again.").format(
-                                   file=self._output.name, key=touche("ctrl+d")))
+                                   file=pris.name, key=touche("ctrl+d")))
             return
 
         self._lance = True
@@ -286,9 +289,10 @@ class JoinScreen(TableNavMixin, Screen[bool]):
 
     @work(thread=True, name="joiner")
     def _run(self) -> None:
-        parts = [i.path for i in self._infos]
+        parts   = [i.path for i in self._infos]
+        encours = fichier_encours(self._output)
         try:
-            cmd = build_join_command(parts, self._output)
+            cmd = build_join_command(parts, encours)
         except ValueError as e:
             self._done = True
             self.app.call_from_thread(self._set, "#join-state", f"✗ {texte_erreur(e)}")
@@ -312,11 +316,19 @@ class JoinScreen(TableNavMixin, Screen[bool]):
 
         rc            = proc.wait()
         # Code 1 : des avertissements, la sortie vaut (CR-89).
-        self._ok      = mkvmerge_reussi(rc, self._output)
-        self._done    = True
+        reussi        = mkvmerge_reussi(rc, encours)
         self._process = None
+        defaut = ""
+        if reussi:
+            self._output, defaut = publier(encours, self._output, set())
+        self._ok      = reussi and not defaut
+        self._done    = True
 
+        if defaut:
+            self.app.call_from_thread(self._set, "#join-state", f"✗ {defaut}")
+            return
         if not self._ok:
+            encours.unlink(missing_ok=True)
             detail = proc.errors[0] if proc.errors else _("code {code}").format(code=rc)
             self.app.call_from_thread(
                 self._set, "#join-state", "✗ " + _("Join failed: {detail}").format(detail=detail))
@@ -369,7 +381,7 @@ class JoinScreen(TableNavMixin, Screen[bool]):
             self._process.terminate()
             self._process.wait()
             try:
-                self._output.unlink(missing_ok=True)
+                fichier_encours(self._output).unlink(missing_ok=True)
             except OSError:
                 pass
 

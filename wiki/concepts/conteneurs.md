@@ -1,6 +1,6 @@
 ---
 type: concept
-maj: 2026-12-28
+maj: 2026-12-31
 sources:
   - "[[source-spec]]"
   - "[[source-2026-09-30-hev1-hvc1]]"
@@ -164,6 +164,18 @@ Un MKV incomplet garde sa taille, ses trous remplis de zéros. Mesuré sur un é
   noms relus. Prix : l'index passe en fin de fichier (`faststart` perdu).
   *(mesuré 2026-12-29 sur un MP4 factice de 60 s, ffmpeg 8.1.2 ; ni gros
   fichier, ni Dolby Vision, ni téléviseur essayés)*
+
+## MP4 coupé en cours d'écriture
+
+ffmpeg écrit l'index (`moov`) à la fin : tué avant, il laisse un MP4 que rien ne lit,
+« moov atom not found » (*mesuré* le 2026-12-31, ffmpeg tué pendant l'encodage). Six
+sorties de ce genre ont été trouvées dans la bibliothèque le 2026-12-30 ; les originaux
+avaient survécu à la coupure. Depuis la v0.9.3.54 la sortie s'écrit sous
+`.iris_encours` (IE-232).
+
+Sous Windows, renommer un fichier en lui-même échoue tant que ffmpeg l'écrit et
+réussit une fois ffmpeg mort (*mesuré*, disque local) : c'est ainsi qu'IRIS distingue
+un encodage en cours ailleurs du reste d'une coupure.
 
 ## Voir aussi
 

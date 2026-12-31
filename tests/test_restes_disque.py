@@ -106,7 +106,7 @@ def test_chaque_appel_de_mkvmerge_accepte_ses_avertissements(fichier):
 def test_un_mux_raté_efface_sa_sortie():
     """CR-90."""
     texte = (RACINE / "tui" / "screens" / "mux_run.py").read_text(encoding="utf-8")
-    assert "self._output.unlink(missing_ok=True)" in texte
+    assert "self._encours.unlink(missing_ok=True)" in texte
 
 
 # ─── Annexes partagées ────────────────────────────────────────────────────────
@@ -127,6 +127,7 @@ def test_seule_elle_garde_ses_annexes(tmp_path):
 
 # ─── La file : nettoyage sur toutes les sorties ───────────────────────────────
 
+from core.decision import fichier_encours  # noqa: E402
 from tests.test_arret_encodage import _App, _dec, _FauxFfmpeg, faux  # noqa: E402,F401
 
 
@@ -174,13 +175,14 @@ async def _encoder(tmp_path, geste):
         await pilot.pause(0.5)
         lot = app.lot
         sortie = lot.statuts[0].decision.output_path
-        assert sortie.exists(), "le faux ffmpeg a commencé d'écrire"
+        encours = fichier_encours(sortie)
+        assert encours.exists(), "le faux ffmpeg a commencé d'écrire"
         geste(lot)
         for _i in range(20):
             await pilot.pause(0.2)
             if lot.termine:
                 break
-        return lot.statuts[0].state, sortie.exists()
+        return lot.statuts[0].state, sortie.exists() or encours.exists()
 
 
 def test_un_échec_de_ffmpeg_efface_la_sortie_partielle(faux, tmp_path):

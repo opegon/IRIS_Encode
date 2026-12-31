@@ -61,8 +61,7 @@ def test_le_fichier_muxé_se_relit_hors_du_fil_d_interface(tmp_path, monkeypatch
         info.entrelacement_lu = True
 
     monkeypatch.setattr(mux_run, "MuxProcess", _FauxMux)
-    monkeypatch.setattr(mux_run, "build_mux_command", lambda s, t, o: ["mkvmerge"])
-    monkeypatch.setattr(mux_run, "mkvmerge_reussi", lambda rc, sortie: True)
+    monkeypatch.setattr(mux_run, "build_mux_command", lambda s, t, o: o.write_bytes(b"mkv") and ["mkvmerge"])
     monkeypatch.setattr(mux_run, "dossier_inscriptible", lambda d: True)
     monkeypatch.setattr(scanner, "scan", _scan)
     monkeypatch.setattr(scanner, "analyser_entrelacement", _entrelacement)

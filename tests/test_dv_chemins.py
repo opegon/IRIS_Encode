@@ -200,6 +200,7 @@ class _Ecran:
     _porter_sous_titres = RunScreen._porter_sous_titres
     _ecrire_chapitres   = RunScreen._ecrire_chapitres
     _supprimer_source   = RunScreen._supprimer_source
+    _publier            = RunScreen._publier
     _demarrer           = RunScreen._demarrer
     _arreter            = RunScreen._arreter
     _executer           = RunScreen._executer

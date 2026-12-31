@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'utilisation
 
-**Version** : 0.9.3.53
+**Version** : 0.9.3.54
 **Date** : 2026-12-20
 
 *[English version: GUIDE.md](GUIDE.md)*
@@ -1302,6 +1302,11 @@ répliques, en MP4 comme en MKV.
   droite. La confirmation dit ce qui tourne — encodage, mux, jonction,
   mesure — et ce que quitter lui fait, ou « Aucun traitement en cours ». Un encodage, un mux ou une jonction est
   arrêté et sa sortie partielle effacée.
+- Pendant un encodage, un mux ou une jonction, la sortie s'appelle `<nom>.iris_encours.mp4` (ou
+  `.mkv`). Elle prend son nom définitif une fois finie et contrôlée, et la
+  source n'est supprimée qu'ensuite, si le profil le demande. Un fichier qui
+  porte encore ce nom alors que rien ne tourne a été coupé — session fermée,
+  panne de courant : relancez l'opération, il est remplacé, ou supprimez-le.
 - `Début` `Fin` `Page ↑` `Page ↓` naviguent dans les tables, et `Tab` `⇧Tab`
   `<` `>` choisissent et redimensionnent les colonnes là où elles le sont
   (accueil, pistes, aperçu ; la barre d'état nomme la colonne active). Ces

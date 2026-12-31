@@ -83,6 +83,7 @@ class _Ecran:
     def _transcoder_greffes(self, *_): return []
     def _playlist_chapitres(self, _dec): return None
     def _audio_vide(self, *_): return ""
+    def _publier(self, *_): return ""
     def _supprimer_source(self, *_): pass
     def _encode_next(self): pass
 

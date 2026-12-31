@@ -16,7 +16,8 @@ from textual.screen import Screen
 from textual.widgets import Label, ProgressBar, Static
 
 from core.i18n import N_, _, ngettext, texte_erreur
-from core.decision import FileDecision, dossier_inscriptible, force_skip_to_encode
+from core.decision import (FileDecision, dossier_inscriptible, fichier_encours,
+                           force_skip_to_encode, publier)
 from core.muxer import MuxProcess, build_mux_command, mkvmerge_reussi, sortie_mux_libre
 
 from ..common import confier_a_la_file, barre_etat, actions_ecran, footer_line2, retour_accueil, touche
@@ -83,6 +84,7 @@ class MuxScreen(Screen[bool]):
         # Libre au départ : un mux ne remplace ni n'efface jamais un fichier
         # qu'il n'a pas écrit (CR-113).
         self._output   = sortie_mux_libre(self._source)
+        self._encours  = fichier_encours(self._output)      # IE-232
         self._process: MuxProcess | None = None
         self._done     = False
         self._ok       = False
@@ -145,7 +147,7 @@ class MuxScreen(Screen[bool]):
                          "written next to the source."))
             return
         try:
-            cmd = build_mux_command(self._source, self._tracks, self._output)
+            cmd = build_mux_command(self._source, self._tracks, self._encours)
         except ValueError as e:
             self._done = True
             self.app.call_from_thread(
@@ -167,11 +169,15 @@ class MuxScreen(Screen[bool]):
 
         rc         = proc.wait()
         # Code 1 : des avertissements, la sortie vaut (CR-89).
-        self._ok   = mkvmerge_reussi(rc, self._output)
+        reussi     = mkvmerge_reussi(rc, self._encours)
+        self._process = None
+        defaut = ""
+        if reussi:
+            self._output, defaut = publier(self._encours, self._output, set())
+        self._ok   = reussi and not defaut
         # Réussi, il n'est fini qu'une fois relu : `F1` / `F2` viseraient
         # encore la source d'origine.
         self._done = not self._ok
-        self._process = None
 
         if self._ok:
             self.app.call_from_thread(self._set_progress, 100)
@@ -191,9 +197,10 @@ class MuxScreen(Screen[bool]):
                 return
             self.app.call_from_thread(self._adopt_output, info)
             self._done = True
+        elif defaut:
+            self.app.call_from_thread(self._set, "#mux-state", f"✗ {defaut}")
         else:
-            # Une sortie partielle porterait le nom d'un mux réussi (CR-90).
-            self._output.unlink(missing_ok=True)
+            self._encours.unlink(missing_ok=True)       # partielle (CR-90)
             detail = proc.errors[0] if proc.errors else _("code {code}").format(code=rc)
             self.app.call_from_thread(
                 self._set, "#mux-state", "✗ " + _("Mux failed: {detail}").format(detail=detail))
@@ -271,7 +278,7 @@ class MuxScreen(Screen[bool]):
             self._process.terminate()
             self._process.wait()
             try:
-                self._output.unlink(missing_ok=True)
+                self._encours.unlink(missing_ok=True)
             except OSError:
                 pass
 

@@ -26,7 +26,7 @@ from textual.widgets import DataTable, Label, ProgressBar, Static
 from core.i18n import N_, _, ngettext, pgettext, texte_erreur
 from core.annexes import supprimer_annexes
 from core.decision import (AudioAction, FileDecision, VideoAction,
-                           resoudre_sorties)
+                           fichier_encours, publier, resoudre_sorties)
 from core.encoder import (
     EncoderProcess, audio_pass_needed, audio_prepass_needed,
     arret_muet, build_audio_command, build_command, diagnostiquer,
@@ -782,10 +782,11 @@ class RunScreen(TableNavMixin, Screen):
             return
 
         chapitres = self._ecrire_chapitres(dec)
+        encours   = fichier_encours(dec.output_path)
         try:
             cmd = build_command(dec, self._platform, audio_source=audio_tmp,
                                 sous_titres_porteur=porteur, chapitres=chapitres,
-                                sous_titres_refaits=refaits)
+                                sous_titres_refaits=refaits, sortie=encours)
         except ValueError as e:
             s.state     = FileState.ERROR
             s.last_line = texte_erreur(e)
@@ -853,7 +854,7 @@ class RunScreen(TableNavMixin, Screen):
             cmd = build_command(dec, self._platform, audio_source=audio_tmp,
                                 sous_titres_porteur=porteur,
                                 chapitres=chapitres, tout_puce_permis=False,
-                                sous_titres_refaits=refaits)
+                                sous_titres_refaits=refaits, sortie=encours)
             self.app.call_from_thread(self._update_cmd_lines, " ".join(cmd))
             self.app.call_from_thread(self._afficher_chaine, next_idx, cmd)
             annonce = _("Video parameters change mid-file: restarting "
@@ -865,21 +866,25 @@ class RunScreen(TableNavMixin, Screen):
         # il ne se déduit pas du code de retour. Une sortie absente, vide ou
         # écourtée n'est pas un succès : la source serait supprimée (CR-127).
         if success:
-            defaut = (defaut_sortie(dec.output_path, dec.info.duration)
-                      or self._audio_vide(dec, dec.output_path))
+            defaut = (defaut_sortie(encours, dec.info.duration)
+                      or self._audio_vide(dec, encours))
             if defaut:
                 success = False
                 s.last_line = defaut
 
         # Une sortie qui n'a pas abouti — échec de ffmpeg, piste vidée, `S` —
-        # porterait le nom d'une sortie réussie : Jellyfin l'indexerait, le
-        # réessai écrirait à côté un `(2)`. Le nom est le nôtre, figé à la mise
-        # en file sur un fichier qui n'existait pas (CR-57).
+        # s'efface (CR-57). Celle qui a passé les contrôles prend son nom, et
+        # seulement ensuite la source peut partir (IE-232).
         if not success or s.state == FileState.SKIPPED:
             try:
-                dec.output_path.unlink(missing_ok=True)
+                encours.unlink(missing_ok=True)
             except OSError:
                 pass
+        else:
+            defaut = self._publier(dec, encours)
+            if defaut:
+                success = False
+                s.last_line = defaut
 
         if success and s._last_progress:
             # Sous l'encodeur de la commande, et rien pour une copie (CR-126).
@@ -940,6 +945,15 @@ class RunScreen(TableNavMixin, Screen):
             "nevertheless finished without error. The file is unusable "
             "as it is, and this case is outside the known scope — "
             "please report it.").format(tracks=" · ".join(vides))
+
+    def _publier(self, dec: FileDecision, encours: Path) -> str:
+        """Donne son nom à la sortie finie et contrôlée ; "" si c'est fait,
+        sinon le message d'échec (`decision.publier`) : la source reste."""
+        nom, defaut = publier(encours, dec.output_path,
+                              {st.decision.output_path for st in self._statuses})
+        if nom != dec.output_path:
+            dec.output_override = nom
+        return defaut
 
     def _supprimer_source(self, dec: FileDecision, s: FileRunStatus) -> None:
         """Supprime la source d'une sortie réussie, si le profil le demande.
@@ -1466,7 +1480,8 @@ class RunScreen(TableNavMixin, Screen):
 
         s      = self._statuses[index]
         source = dec.info.lecture
-        sortie = dec.output_path
+        sortie = fichier_encours(dec.output_path)
+        gardee = False              # complète, mais impossible à renommer
 
         def echouer(resume: str, detail: str) -> None:
             # `S` ou `X` a déjà tranché : l'étape interrompue échoue, mais le
@@ -1707,6 +1722,13 @@ class RunScreen(TableNavMixin, Screen):
             if defaut:
                 echouer(defaut, defaut)
                 return
+            if s.state == FileState.SKIPPED:
+                return
+            defaut = self._publier(dec, sortie)
+            if defaut:
+                gardee = True
+                echouer(defaut, defaut)
+                return
 
             self._supprimer_source(dec, s)
 
@@ -1722,7 +1744,7 @@ class RunScreen(TableNavMixin, Screen):
             echouer(texte_erreur(e), texte_erreur(e))
         finally:
             self._process = None
-            if s.state != FileState.SUCCESS:
+            if s.state != FileState.SUCCESS and not gardee:
                 sortie.unlink(missing_ok=True)      # partielle (CR-57)
             # Les deux flux bruts pèsent chacun le poids du film : les laisser
             # traîner remplirait le disque, que l'opération ait abouti ou non.
@@ -1762,7 +1784,8 @@ class RunScreen(TableNavMixin, Screen):
 
         s      = self._statuses[index]
         source = dec.info.lecture
-        sortie = dec.output_path
+        sortie = fichier_encours(dec.output_path)
+        gardee = False              # complète, mais impossible à renommer
 
         def echouer(resume: str, detail: str) -> None:
             # `S` ou `X` a déjà tranché : l'étape interrompue échoue, mais le
@@ -1993,6 +2016,13 @@ class RunScreen(TableNavMixin, Screen):
             if defaut:
                 echouer(defaut, defaut)
                 return
+            if s.state == FileState.SKIPPED:
+                return
+            defaut = self._publier(dec, sortie)
+            if defaut:
+                gardee = True
+                echouer(defaut, defaut)
+                return
 
             self._supprimer_source(dec, s)
 
@@ -2008,7 +2038,7 @@ class RunScreen(TableNavMixin, Screen):
             echouer(texte_erreur(e), texte_erreur(e))
         finally:
             self._process = None
-            if s.state != FileState.SUCCESS:
+            if s.state != FileState.SUCCESS and not gardee:
                 sortie.unlink(missing_ok=True)      # partielle (CR-57)
             # Deux flux bruts de la taille de la vidéo encodée : les laisser
             # traîner remplirait le disque, que l'opération ait abouti ou non.
@@ -2030,7 +2060,7 @@ class RunScreen(TableNavMixin, Screen):
         sans rien écrire (CR-82).
         """
         s      = self._statuses[index]
-        sortie = dec.output_path
+        sortie = fichier_encours(dec.output_path)
         try:
             if not getattr(self.app, "mkvmerge_available", False):
                 s.state, s.error_msg = FileState.ERROR, _("mkvmerge required")
@@ -2059,8 +2089,13 @@ class RunScreen(TableNavMixin, Screen):
             self._mux = None
             # mkvmerge rend 1 pour de simples avertissements : la sortie vaut.
             if mkvmerge_reussi(code, sortie):
+                defaut = self._publier(dec, sortie)
                 if s.state != FileState.SKIPPED:
-                    s.state, s.percent = FileState.SUCCESS, 1.0
+                    if defaut:
+                        s.state, s.error_msg, s.last_line = (FileState.ERROR,
+                                                             defaut[:60], defaut)
+                    else:
+                        s.state, s.percent = FileState.SUCCESS, 1.0
                 return
             sortie.unlink(missing_ok=True)
             if s.state == FileState.SKIPPED:          # `S` ou `X` (CR-61)
@@ -2563,8 +2598,9 @@ class RunScreen(TableNavMixin, Screen):
             return                    # fini juste avant l'arrêt : on garde
         if 0 <= self._current_idx < len(self._statuses):
             try:
-                self._statuses[self._current_idx].decision.output_path.unlink(
-                    missing_ok=True)
+                fichier_encours(
+                    self._statuses[self._current_idx].decision.output_path
+                ).unlink(missing_ok=True)
             except OSError:
                 pass
 

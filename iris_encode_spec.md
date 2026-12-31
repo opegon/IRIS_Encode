@@ -1,7 +1,7 @@
 # IRIS ENCODE — Spécification Fonctionnelle
 
-**Version** : 0.9.3.53 — document de référence courant
-**Date** : 2026-12-29
+**Version** : 0.9.3.54 — document de référence courant
+**Date** : 2026-12-31
 **Statut** : stable
 
 > Ce document suit la version de l'application (`version.py`). Toute implémentation
@@ -2129,7 +2129,8 @@ l'empilement masquait : la cible peut être la source elle-même
 un fichier déjà présent (`Film.av1-iris.mkv` réencodé en HEVC quand un
 `Film.hevc-iris.mkv` existe). Dans les deux cas, `decision.resoudre_sorties()`
 numérote : `Film.hevc-iris(2).mkv`. Rien n'est écrasé, rien n'est refusé. Le
-compteur repart avec la marque au passage suivant — `Film.hevc-iris(2)` réencodé
+compteur (IE-232 : un provisoire tenu par un autre processus compte comme un nom
+pris) repart avec la marque au passage suivant — `Film.hevc-iris(2)` réencodé
 redonne `Film.hevc-iris`, sans quoi l'empilement reviendrait par cette porte.
 
 **Le nom est figé une fois.** `resoudre_sorties()` est appelé à la construction
@@ -2438,7 +2439,7 @@ codecs, sa définition et son jeu de pistes.
 ### 9bis.4 Commande type
 
 ```
-mkvmerge --gui-mode -o "D:/films/Film.join-iris.mkv"
+mkvmerge --gui-mode -o "D:/films/Film.join-iris.iris_encours.mkv"
          "D:/films/Film part1.mkv" + "D:/films/Film part2.mkv"
 ```
 
@@ -3038,8 +3039,19 @@ clés `hevc`, `h264`, `av1` ne sont plus lues.
 - Sortie partielle supprimée en cas d'échec — **sur tous les chemins**
   (v0.8.9.99, CR-57, CR-90) : passe principale (échec de ffmpeg, piste audio
   vidée, `S`), retrait et réencodage Dolby Vision (`finally` : état autre que
-  SUCCESS), mux. Le nom est le nôtre, figé à la mise en file sur un fichier qui
-  n'existait pas. Avant, seul l'arrêt (`X`, `F10`) l'effaçait.
+  SUCCESS), mux. Avant, seul l'arrêt (`X`, `F10`) l'effaçait.
+- **Nom provisoire** (v0.9.3.54, IE-232) — la file écrit chaque sortie sous
+  `<sortie>.iris_encours.<ext>` (`decision.fichier_encours`) : passe principale,
+  retrait et réencodage Dolby Vision, ajout de pistes. `decision.publier` lui
+  donne son nom **après** les contrôles (`defaut_sortie`, `_audio_vide`) et
+  **avant** `_supprimer_source`. Une session coupée ne laisse donc jamais un
+  fichier tronqué sous le nom d'une sortie réussie, et le réessai remplace le
+  reste au lieu d'écrire un `(2)`. Un nom pris entre-temps n'est pas écrasé : la
+  sortie est numérotée. Renommage refusé cinq fois, à une seconde d'écart : échec
+  annoncé, sortie complète et source gardées. Les annexes que Jellyfin aurait
+  créées pour le nom provisoire partent. L'écran de mux (`F3`) et la
+  jonction suivent la même règle ; la jonction, qui n'a qu'un nom, refuse de
+  partir si un autre IRIS ENCODE écrit le sien. L'aperçu garde son propre nom.
 - **Intermédiaires** (v0.8.9.99) — une seule forme, `<nom>.iris_<étape>.<ext>`
   (`scanner.intermediaire`, reconnue par `est_intermediaire`) : `titre`,
   `audio`, `st`/`st<n>`, `chap`, `dv`, `enc`, `p8`, `premux`, `recale`…
@@ -5083,6 +5095,7 @@ file d'encodage, § 14.7), Dolby Vision au remux mkvmerge (vérifié le
 | 0.9.3.38 | 2026-12-15 | **Débit vidéo sur la durée de l'image et du son** (§ 15.1, IE-216) : le débit du conteneur, avant soustraction des autres pistes, se reprend sur `duration` quand un sous-titre allonge le conteneur ; Genius S01E10 passe de 8 733k à 9 448k (9 446k mesurés) · `tests/test_duree_utile.py` |
 | 0.9.3.39 | 2026-12-16 | **Un ffmpeg mort sans message dit son code** (§ 14, IE-217) : `encoder.arret_muet` nomme un plantage Windows (NTSTATUS en hexadécimal) ou un arrêt sur une ligne de progression, à l'écran et au journal ; la cause n'était que la dernière progression (Berlin Station sur le portable) · `tests/test_capacites.py` |
 | 0.9.3.40 | 2026-12-19 | **Un passage d'une vidéo YouTube** (§ 9.9.0, IE-218) : champ Fin de `YouTubeScreen`, `youtube.lire_passage`, `--download-sections` sans réencodage, sous-titres recalés par `core/passage.py` · `Échap` arrête aussi les enfants de yt-dlp · `tests/test_youtube_passage.py`, `tests/test_passage_sous_titres.py`, `tests/test_youtube_passage_ecran.py` |
+| 0.9.3.54 | 2026-12-31 | **Une sortie ne prend son nom qu'une fois finie** (§ 12.4, IE-232) : `.iris_encours` pendant l'écriture (file, mux `F3`, jonction), `decision.publier` après les contrôles et avant la suppression de la source ; `decision.nom_libre`, `build_command(sortie=…)` · arbre de décision relevé · `tests/test_sortie_encours.py` |
 | 0.9.3.53 | 2026-12-29 | **Les pistes de la sortie portent un nom** (§ 8.5, IE-230) : nom d'une piste MP4 lu sous `name` et réécrit ; piste sans nom nommée d'après sa langue, son codec et ses canaux (`core/noms_pistes.py`) · `tests/test_noms_pistes.py` |
 | 0.9.3.52 | 2026-12-22 | **Arbre de décision relevé sur la 0.9.3.51** (outil de documentation, aucun code de l'application) : pièces 3.1 (`.iso`), 5.2 (Video Basic en AAC), 6.3, 7.2 et 10 (source trouée gardée), vue A3 ; numéros de ligne recalés |
 | 0.9.3.51 | 2026-12-22 | **Video Basic sort tout son audio en AAC** (§ 6.1, § 8.5, § 8.6, IE-229) : `copier_pistes` ne recopie plus que l'AAC, `decision._aac_spec` convertit le reste au forfait sans dépasser la source, canaux gardés · `tests/test_copier_pistes.py` |

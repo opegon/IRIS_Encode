@@ -1235,10 +1235,14 @@ def build_command(
     chapitres: Path | None = None,
     tout_puce_permis: bool = True,
     sous_titres_refaits: dict[int, Path] | None = None,
+    sortie: Path | None = None,
 ) -> list[str]:
     """
     Retourne la liste d'arguments ffmpeg pour un FileDecision.
     Retourne [] si l'action est SKIP.
+
+    `sortie` : où écrire, à la place de `output_path` — le nom provisoire
+    d'un encodage en cours (`decision.fichier_encours`).
 
     `tout_puce_permis=False` écarte la chaîne tout-puce : c'est la reprise
     d'un encodage qu'elle a fait échouer (`relancer_hors_puce`).
@@ -1736,7 +1740,7 @@ def build_command(
     # … x265-QTZ ») : recopié, il mentait sur la sortie. Vide, le lecteur
     # affiche le nom du fichier (IE-198). Les titres de piste restent.
     cmd += ["-metadata", "title="]
-    cmd += ["-y", str(decision.output_path)]
+    cmd += ["-y", str(sortie or decision.output_path)]
 
     return cmd
 

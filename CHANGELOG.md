@@ -1,5 +1,23 @@
 # CHANGELOG — IRIS ENCODE
 
+## [v0.9.3.54] — 2026-12-31
+
+### Une sortie ne prend son nom qu'une fois finie (IE-232)
+
+- **Une session coupée ne laisse plus un fichier tronqué sous le nom d'une sortie
+  réussie.** Pendant l'encodage, le fichier s'appelle `<sortie>.iris_encours.mp4` (ou
+  `.mkv`) ; il prend son nom après les contrôles, avant la suppression de la source.
+  Vaut pour l'encodage, le remux, les chemins Dolby Vision, l'ajout de pistes,
+  l'écran de mux (`F3`) et la jonction.
+- **Le réessai reprend le bon nom** au lieu d'écrire un `(2)` : il remplace le reste
+  de la coupure. Un provisoire qu'un autre IRIS ENCODE est en train d'écrire est laissé.
+- Un renommage impossible est un échec annoncé : sortie complète et source gardées.
+- Une jonction en échec efface son fichier partiel, comme le mux.
+- Arbre de décision relevé sur cette version (`IRIS_Encode_arbre_de_decision_v0.9.3.54.pdf`
+  et sa vue A3) : pièces 1, 5.3, 7.2, 8.3, 8.4 et 10, renvois de ligne repris.
+- La source était déjà protégée d'une coupure : cela ne change pas.
+- Tests : `tests/test_sortie_encours.py`. Spec § 12.4.
+
 ## [v0.9.3.53] — 2026-12-29
 
 ### Les pistes de la sortie portent un nom (IE-230)

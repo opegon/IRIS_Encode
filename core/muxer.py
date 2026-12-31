@@ -687,12 +687,8 @@ def sortie_mux_libre(source: Path) -> Path:
     mkvmerge le remplaçait, et un arrêt l'effaçait (CR-113). Un nom libre au
     départ est le seul fichier que ce mux peut effacer.
     """
-    vise = candidat = mux_output_path(source)
-    n = 1
-    while candidat.exists():
-        n += 1
-        candidat = vise.with_name(f"{vise.stem}({n}){vise.suffix}")
-    return candidat
+    from .decision import nom_libre
+    return nom_libre(mux_output_path(source), set())
 
 
 # ─── Mux préalable à un encodage ──────────────────────────────────────────────

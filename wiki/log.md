@@ -983,3 +983,8 @@ Page mise à jour : [[conteneurs]].
 
 IE-230 livré en v0.9.3.53. Prototype de renommage sans réécriture, pour le stock
 (IE-231). Page mise à jour : [[conteneurs]].
+
+## [2026-12-31] ingest | MP4 coupé et nom provisoire
+
+Six sorties tronquées trouvées par les journaux de Jellyfin. IE-232 livré en
+v0.9.3.54 : nom `.iris_encours` jusqu'aux contrôles. Page mise à jour : [[conteneurs]].

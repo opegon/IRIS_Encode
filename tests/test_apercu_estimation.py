@@ -54,7 +54,7 @@ def _sans_defaut(*_args):
 def test_une_copie_n_entre_pas_dans_la_vitesse_mesuree(faux, tmp_path, monkeypatch):
     def _build(d, plateforme, **options):
         codec = "copy" if d.info.path.name == "a.mkv" else "libx265"
-        return ["ffmpeg", "-i", str(d.info.path), "-c:v", codec, str(d.output_path)]
+        return ["ffmpeg", "-i", str(d.info.path), "-c:v", codec, str(options["sortie"])]
 
     monkeypatch.setattr(run_mod, "EncoderProcess", _FfmpegReussi)
     monkeypatch.setattr(run_mod, "build_command", _build)

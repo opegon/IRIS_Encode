@@ -8,17 +8,19 @@ from __future__ import annotations
 
 import re
 import subprocess
+import time
 from dataclasses import dataclass, field, replace
 from enum import Enum, auto
 from pathlib import Path
 from typing import Optional
 
+from .annexes import supprimer_annexes
 from .i18n import N_, ErreurAffichable, _, pgettext
 from .muxer import MUX_SUFFIX, ExternalTrack, TrackKind
 from .noms_pistes import nom_audio
 from .profiles import Profile
 from .scanner import (MARQUE_IRIS, AudioTrack, VideoInfo, channel_layout_label,
-                      deja_produit, normalize_language, porte_marque,
+                      deja_produit, intermediaire, normalize_language, porte_marque,
                       stem_marques_remplacees,
                       stem_agrandi, stem_marques_retirees, stem_resolution_ramenee,
                       stem_sans_groupe, stem_sans_marque_codec,
@@ -1838,15 +1840,73 @@ def resoudre_sorties(decisions: list[FileDecision]) -> None:
 
 
 def _sans_collision(dec: FileDecision, reserves: set) -> Path:
-    vise     = dec.output_path
+    return nom_libre(dec.output_path, reserves | {dec.info.path})
+
+
+def nom_libre(vise: Path, pris: set) -> Path:
+    """`vise`, numéroté s'il est dans `pris`, sur le disque, ou en cours
+    d'écriture par un autre IRIS ENCODE."""
     candidat = vise
     n        = 1
-    while (candidat == dec.info.path
-           or candidat in reserves
-           or candidat.exists()):
+    while (candidat in pris
+           or candidat.exists()
+           or _en_ecriture(fichier_encours(candidat))):
         n += 1
         candidat = vise.with_name(f"{vise.stem}({n}){vise.suffix}")
     return candidat
+
+
+def fichier_encours(sortie: Path) -> Path:
+    """Le nom sous lequel `sortie` s'écrit : `<sortie>.iris_encours.<ext>`.
+
+    Elle ne prend le sien qu'une fois finie et contrôlée (IE-232). Une session
+    coupée laissait un fichier tronqué sous le nom d'une sortie réussie, et le
+    réessai écrivait à côté un `(2)`. C'est un intermédiaire comme un autre
+    (`est_intermediaire`) : grisé, hors de `A`, et le réessai le remplace.
+    """
+    return sortie.with_name(intermediaire(sortie.stem, "encours") + sortie.suffix)
+
+
+def _en_ecriture(fichier: Path) -> bool:
+    """Un processus tient-il ce fichier ? Windows refuse de renommer, fût-ce en
+    lui-même, un fichier ouvert ; le reste d'une coupure, lui, est libre."""
+    try:
+        fichier.rename(fichier)
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+    return False
+
+
+# Un antivirus ou Jellyfin peut tenir quelques instants un fichier neuf.
+_ESSAIS_NOM = 5
+
+
+def publier(encours: Path, sortie: Path, pris: set) -> tuple[Path, str]:
+    """Donne son nom à une sortie finie ; rend (nom donné, "") si c'est fait.
+
+    Sinon le second terme est le message d'échec : le fichier, complet, garde
+    son nom provisoire. Un fichier apparu entre-temps sous le nom visé n'est
+    pas écrasé : la sortie est numérotée.
+    """
+    if sortie.exists():
+        sortie = nom_libre(sortie, pris)
+    detail = ""
+    for essai in range(_ESSAIS_NOM):
+        if essai:
+            time.sleep(1)
+        try:
+            encours.rename(sortie)
+        except OSError as err:
+            detail = err.strerror or str(err)
+        else:
+            # Ce que Jellyfin a pu écrire pour le nom provisoire.
+            supprimer_annexes(encours)
+            return sortie, ""
+    return sortie, _("The output is complete but could not be renamed: it stays "
+                     "under “{name}” ({detail}).").format(
+                         name=encours.name, detail=detail)
 
 
 def sortie_prevue(dec: FileDecision) -> Path:

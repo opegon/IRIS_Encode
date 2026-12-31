@@ -1,6 +1,6 @@
 # IRIS ENCODE — Guide d'installation
 
-**Version** : 0.9.3.53 — Windows (support macOS/Linux prévu)
+**Version** : 0.9.3.54 — Windows (support macOS/Linux prévu)
 
 *[English version: README.md](README.md)*
 

@@ -22,7 +22,8 @@ import pytest
 from textual.app import App
 from textual.screen import Screen
 
-from core.decision import DVAction, FileDecision, VideoAction, VideoDecision
+from core.decision import (DVAction, FileDecision, VideoAction, VideoDecision,
+                           fichier_encours)
 from core.platform import GPU, OS, PlatformProfile
 from core.profiles import Profile
 from core.scanner import VideoInfo
@@ -134,7 +135,7 @@ def faux(monkeypatch):
     monkeypatch.setattr(run_mod, "EncoderProcess", _FauxFfmpeg)
     monkeypatch.setattr(run_mod, "audio_prepass_needed", lambda d: False)
     monkeypatch.setattr(run_mod, "build_command",
-                        lambda d, p, **k: ["ffmpeg", str(d.output_path)])
+                        lambda d, p, **k: ["ffmpeg", str(k["sortie"])])
     # L'accueil de test n'est pas un BrowserScreen : il est déjà la racine.
     monkeypatch.setattr(run_mod, "retour_accueil", lambda app: None)
     # La sortie du faux n'est pas une vidéo : ffprobe la refuse, ce qui est
@@ -170,7 +171,7 @@ async def _scenario(tmp_path: Path, touches: tuple[str, ...]) -> dict:
         releve["mode"]    = app.current_mode
         releve["arretes"] = [p.arrete for p in _FauxFfmpeg.lances]
         releve["lances"]  = len(_FauxFfmpeg.lances)
-        releve["sortie_a"] = lot.statuts[0].decision.output_path.exists()
+        releve["sortie_a"] = fichier_encours(lot.statuts[0].decision.output_path).exists()
         releve["termine"] = lot.termine
         lot._abandon = True                       # ne rien laisser tourner
         for p in _FauxFfmpeg.lances:
@@ -349,7 +350,7 @@ def test_quitter_pendant_un_encodage_l_annonce_et_l_arrete(faux, tmp_path):
     assert pendant == ["L'encodage en cours sera arrêté, sa sortie partielle effacée.",
                        "1 fichier en attente ne sera pas encodé."]
     assert [p.arrete for p in _FauxFfmpeg.lances] == [True]
-    assert not sortie.exists()
+    assert not sortie.exists() and not fichier_encours(sortie).exists()
 
 
 # ─── UX-16 : la fin du lot dit la suite ──────────────────────────────────────

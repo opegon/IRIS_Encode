@@ -1,6 +1,6 @@
 # IRIS ENCODE — User guide
 
-**Version**: 0.9.3.53
+**Version**: 0.9.3.54
 **Date**: 2026-12-20
 
 *[Version française : GUIDE.fr.md](GUIDE.fr.md)*
@@ -1277,6 +1277,11 @@ alike.
   confirmation says what is running — encode, mux, join, measurement — and
   what quitting does to it, or "No task in progress." An encode, a mux or a join is stopped and its partial output
   deleted.
+- While an encode, a mux or a join runs, its output is called `<name>.iris_encours.mp4` (or
+  `.mkv`). It takes its final name once finished and checked, and only then is
+  the source deleted, if the profile says so. A file still named that way when
+  nothing is running was cut off — session closed, power loss: run it again
+  and it is replaced, or delete it.
 - `Home` `End` `PgUp` `PgDn` move through tables, and `Tab` `⇧Tab` `<` `>`
   pick and resize columns where they can be resized (Home, Tracks, dry run;
   the status bar names the active column). These conventions are no longer

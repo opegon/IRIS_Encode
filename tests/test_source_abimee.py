@@ -84,7 +84,7 @@ def _encoder(tmp_path, monkeypatch, code: int):
     dec.delete_source_override = True
     monkeypatch.setattr(run_mod, "EncoderProcess", _Ffmpeg)
     monkeypatch.setattr(run_mod, "build_command", lambda decision, plat, **kw: [
-        "ffmpeg", "-i", str(decision.info.path), str(decision.output_path)])
+        "ffmpeg", "-i", str(decision.info.path), str(kw["sortie"])])
     monkeypatch.setattr(run_mod, "chaine_prevue",
                         lambda decision, plat: (None, None, None))
     monkeypatch.setattr(run_mod, "defaut_sortie", lambda sortie, duree: "")
